@@ -17,6 +17,7 @@
 - [Art Files and Organization](art/art-organization.md)
 - [Color Theory and Palette Design](art/color-theory.md)
 - [Tileset Palette Design](art/tileset-palette.md)
+- [World and Color Script](art/color-script.md)
 - [Character Designs: Knight](art/characters/knight.md)
 - [Enemy Archetypes](enemy-archetypes.md)
 - [Game Feel — Feedback Anchors](game-feel.md)

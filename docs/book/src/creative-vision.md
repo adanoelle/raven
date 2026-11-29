@@ -17,6 +17,12 @@ small, deliberate engine so the game can go wherever SDL goes.
 
 ## The World
 
+> **Setting under revision (2026-11-29).** The
+> [World and Color Script](art/color-script.md) replaces the setting below
+> with the aftermath of a misaligned AI: a run goes from the forest edge of
+> a ruined city to the datacenters under its AI labs. This section has not
+> been rewritten yet.
+
 The game takes place in **the ruins of an ancient runic civilization**, long
 overgrown, now repurposed as shelter by people hiding from a new alien
 threat.
