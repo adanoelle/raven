@@ -11,9 +11,10 @@ Key files: `src/rendering/renderer.hpp`, `src/rendering/renderer.cpp`,
 
 > **Proposed change (2026-11-24).**
 > [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) would
-> add a shader pass that resolves the target through a palette table, and
-> move the renderer to SDL's `gpu` backend. This page describes the
-> pipeline as it is today.
+> add a light buffer and a shader pass that lights the tiles before
+> sprites are drawn, on SDL's `gpu` renderer. It exists behind the build
+> flag `RAVEN_ENABLE_SHADER_LIGHTING`, off by default. This page describes
+> the pipeline with the flag off.
 
 ---
 

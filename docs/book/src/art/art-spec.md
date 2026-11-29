@@ -337,12 +337,13 @@ display size:
 - Background tiles use lower saturation and contrast than foreground sprites.
 - Keep a `.pal` or `.gpl` palette file alongside the art.
 
-> **Proposed change (2026-11-24).**
+> **Proposed change (2026-11-24, revised 2026-11-29).**
 > [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) would
-> resolve colour through the palette in a shader. If it is accepted, the
-> 16–32 budget is replaced by a larger one, art is drawn in Indexed colour
-> mode, and world sprites lose translucent pixels. The rules above stand
-> until then.
+> light tiles by moving their colours along palette ramps in a shader. Art
+> is drawn and exported as it is today. If it is accepted, tiles that take
+> light must use exact palette colours with no translucent pixels, and the
+> 16–32 budget grows by the lit and shadowed steps of each material. The
+> rules above stand until then.
 
 ---
 
