@@ -4,10 +4,36 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
 namespace raven {
+
+/// @brief One set of lookup tables: a directory holding ramps.png and
+/// reverse.png, and table.json when Pigment wrote them.
+struct LightingTableSet {
+    const char* name;      ///< What the debug overlay calls it.
+    const char* directory; ///< Relative to the executable, as paths::asset() takes it.
+};
+
+/// The table sets the prototype can switch between.
+inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
+    {"Whole game (guessed from the art)", "assets/data/lighting"},
+    {"Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
+};
+
+/// @brief The table set the game starts with.
+///
+/// The first, unless the environment variable RAVEN_LIGHTING_TABLES names
+/// another by its index, as `just lit-live` does.
+/// @return An index into LIGHTING_TABLE_SETS.
+[[nodiscard]] inline int default_table_set() {
+    const char* value = SDL_getenv("RAVEN_LIGHTING_TABLES");
+    const int last =
+        static_cast<int>(sizeof(LIGHTING_TABLE_SETS) / sizeof(LIGHTING_TABLE_SETS[0])) - 1;
+    return value ? std::clamp(SDL_atoi(value), 0, last) : 0;
+}
 
 /// @brief Tunable values for the shader lighting prototype (ADR-0028).
 ///
@@ -32,22 +58,9 @@ struct LightingSettings {
     int fire_radius = 54;       ///< Radius of the light a placed fire gives, in pixels.
     int fire_level = 44;        ///< That light's strength at its centre, sixteenths of a step.
     int fire_flicker = 6;       ///< How far the strength swells and sinks, sixteenths of a step.
-    int table_set = 0;          ///< Which lookup tables to light with; an index
-                                ///< into LIGHTING_TABLE_SETS.
-    int table_reloads = 0;      ///< Raise to read the tables from disk again.
-};
-
-/// @brief One set of lookup tables: a directory holding ramps.png and
-/// reverse.png, and table.json when Pigment wrote them.
-struct LightingTableSet {
-    const char* name;      ///< What the debug overlay calls it.
-    const char* directory; ///< Relative to the executable, as paths::asset() takes it.
-};
-
-/// The table sets the prototype can switch between.
-inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
-    {"Whole game (guessed from the art)", "assets/data/lighting"},
-    {"Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
+    int table_set = default_table_set(); ///< Which lookup tables to light with;
+                                         ///< an index into LIGHTING_TABLE_SETS.
+    int table_reloads = 0;               ///< Raise to read the tables from disk again.
 };
 
 /// @brief One light for one frame, in virtual-resolution pixels.

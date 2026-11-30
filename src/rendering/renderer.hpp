@@ -127,8 +127,10 @@ class Renderer {
     bool vsync_enabled_ = false;           ///< True if the driver accepted vsync.
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
     LightingPass lighting_;                 ///< Prototype lighting shader (ADR-0028).
-    int table_set_ = 0;                     ///< Index into LIGHTING_TABLE_SETS now loaded.
+    int table_set_ = default_table_set();   ///< Index into LIGHTING_TABLE_SETS now loaded.
     int table_reloads_ = 0;                 ///< LightingSettings::table_reloads when it was loaded.
+    SDL_Time tables_modified_ = 0;          ///< When the loaded table.json was written; 0 if none.
+    int table_watch_frame_ = 0;             ///< Frames since the tables' file was last looked at.
     SDL_Texture* lit_target_ = nullptr;     ///< Receives the lit world; the HUD draws onto it.
     SDL_Texture* current_target_ = nullptr; ///< The target end_frame() presents.
 #endif

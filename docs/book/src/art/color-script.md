@@ -180,8 +180,13 @@ Things that stay unlit, such as bullets, pickups and the HUD, need no lit ramp.
    `assets/data/lighting/forest-edge/`, plus the `.gpl` to draw with in
    Aseprite.
 6. Look at it in the game: `just run-lit`, F1, and pick "Forest edge (from
-   Pigment)" in the lighting panel. "Reload tables" reads the files again after
-   another export, without restarting.
+   Pigment)" in the lighting panel.
+
+To do steps 5 and 6 continuously, run `just lit-live`. It starts the game on the
+forest edge's tables and rebuilds them each time the project is saved in
+Pigment; the game reads them again within a second, with no restart. A palette
+the tool refuses (two ramps sharing a color) leaves the last good tables in
+place and prints why.
 
 ### What Pigment may need
 

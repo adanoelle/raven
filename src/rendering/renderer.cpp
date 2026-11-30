@@ -10,6 +10,17 @@
 
 namespace {
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+/// Frames between looks at the tables' file for a change.
+constexpr int TABLE_WATCH_FRAMES = 30;
+
+/// When the file was last written, or 0 where there is no such file.
+SDL_Time modified_time(const std::string& path) {
+    SDL_PathInfo info{};
+    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
+}
+#endif
+
 /// @brief Create the 480x270 texture the game draws into.
 SDL_Texture* create_virtual_target(SDL_Renderer* renderer) {
     SDL_Texture* target =
@@ -179,6 +190,7 @@ void Renderer::init_lighting() {
     lighting_.init(renderer_, paths::asset(directory + "/ramps.png"),
                    paths::asset(directory + "/reverse.png"),
                    paths::asset(directory + "/table.json"), VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    tables_modified_ = modified_time(paths::asset(directory + "/table.json"));
 }
 #endif
 
@@ -219,6 +231,17 @@ void Renderer::apply_lighting(const LightingSettings& settings, const std::vecto
         table_set_ = set;
         table_reloads_ = settings.table_reloads;
         init_lighting();
+    }
+    // Tables written again while the game runs (`just lighting-watch`) are
+    // picked up without a restart. Pigment writes table.json last.
+    if (++table_watch_frame_ >= TABLE_WATCH_FRAMES) {
+        table_watch_frame_ = 0;
+        const std::string description =
+            paths::asset(std::string(LIGHTING_TABLE_SETS[table_set_].directory) + "/table.json");
+        if (modified_time(description) != tables_modified_) {
+            spdlog::info("Lighting: the tables changed on disk; reading them again");
+            init_lighting();
+        }
     }
     if (!lighting_.ready() || !render_target_ || !lit_target_ ||
         current_target_ != render_target_) {
