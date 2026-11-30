@@ -126,21 +126,31 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path) {
     const LightingSettings settings; // as the game starts
     const std::vector<Light> none;
     const std::vector<Light> lights = {
-        {PLAIN_X, LIGHT_Y, RADIUS, 48, false},
-        {COOL_X, LIGHT_Y, RADIUS, 48, true},
+        {PLAIN_X, LIGHT_Y, RADIUS, 48, LightTint::None},
+        {COOL_X, LIGHT_Y, RADIUS, 48, LightTint::Cool},
+    };
+    // The plain light again, as firelight
+    const std::vector<Light> warm_lights = {
+        {PLAIN_X, LIGHT_Y, RADIUS, 48, LightTint::Warm},
     };
     Frame drawn;
     Frame ambient;
     Frame lit;
-    Frame buffer; // the light buffer behind the lit frame
+    Frame warm;
+    Frame buffer;      // the light buffer behind the lit frame
+    Frame warm_buffer; // and behind the warm one
     // Each is drawn twice: the first frame after start-up may not be whole
     for (int i = 0; i < 2; ++i) {
         Frame discard_drawn;
         Frame discard_ambient;
         Frame discard_lit;
         Frame discard_buffer;
+        Frame discard_warm;
+        Frame discard_warm_buffer;
         if (!draw(renderer, room, nullptr, none, i == 0 ? discard_drawn : drawn) ||
             !draw(renderer, room, &settings, none, i == 0 ? discard_ambient : ambient) ||
+            !draw(renderer, room, &settings, warm_lights, i == 0 ? discard_warm : warm,
+                  i == 0 ? &discard_warm_buffer : &warm_buffer) ||
             !draw(renderer, room, &settings, lights, i == 0 ? discard_lit : lit,
                   i == 0 ? &discard_buffer : &buffer)) {
             return 1;
@@ -216,6 +226,23 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path) {
     ok &= expect(blue_after - blue_before > 2 * plain_blue, "a plain light does not tint as a "
                                                             "cool one does");
     ok &= expect(stray == 0, "pixels out of reach of the lights are left alone");
+
+    // Firelight: the same light as the plain one, in the same place. It
+    // must leave red-over-blue higher than the plain light does.
+    const int buffer_warm_blue = warm_buffer.surface ? warm_buffer.pixel(px, y)[2] : -1;
+    ok &= expect(buffer_warm_blue >= 44, "a warm light is marked as warm in the light buffer");
+    if (renderer.lighting_has_warm()) {
+        const Region warm_after = warm.sum(px, y, NEAR);
+        const long warm_red = warm_after.red - warm_after.blue;
+        const long plain_red = plain_after.red - plain_after.blue;
+        std::printf("  warm light: red over blue %+.1f a pixel, against %+.1f under a plain one\n",
+                    static_cast<double>(warm_red) / static_cast<double>(area),
+                    static_cast<double>(plain_red) / static_cast<double>(area));
+        ok &= expect(warm_red - plain_red > area * 4,
+                     "a warm light makes its surroundings warmer than a plain one does");
+    } else {
+        std::printf("  skip these tables have no layer for warm light; it only brightens\n");
+    }
 
     // FNV-1a over the lit frame's colours, to compare between platforms
     std::uint64_t hash = 1469598103934665603ull;

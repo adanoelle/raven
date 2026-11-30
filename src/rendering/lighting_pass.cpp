@@ -21,8 +21,8 @@ namespace {
 /// Matches the cbuffer in lighting.frag.hlsl.
 struct Uniforms {
     float frame[4]; // target w, target h, ambient shift, step count
-    float extra[4]; // x: dither band, w: light ceiling
-    float tint[4];  // x: ramps in one layer, y: cool light for a full tint
+    float extra[4]; // x: dither band, y: cool layer, z: warm layer, w: light ceiling
+    float tint[4];  // x: ramps in one layer, y: cool light for a full tint, z: warm
 };
 
 } // namespace
@@ -119,9 +119,11 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         shutdown();
         return false;
     }
-    // Tables from Pigment say how many layers they hold. Without that, the
-    // ramps are there twice: as drawn, then under the cool light.
+    // Tables from Pigment name their layers. Without that, the ramps are
+    // there twice: as drawn, then under the cool light.
     layers_ = 2;
+    cool_layer_ = 1;
+    warm_layer_ = 0;
     if (const auto text = fs::read_text(description_path)) {
         const auto description = nlohmann::json::parse(*text, nullptr, false);
         const auto layers =
@@ -129,6 +131,16 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         if (description.is_object() && layers != description.end() && layers->is_array() &&
             !layers->empty()) {
             layers_ = static_cast<int>(layers->size());
+            cool_layer_ = 0;
+            for (int i = 1; i < layers_; ++i) {
+                const auto& name = (*layers)[static_cast<size_t>(i)];
+                if (name.is_string() && name.get_ref<const std::string&>() == COOL_LAYER_NAME) {
+                    cool_layer_ = i;
+                } else if (name.is_string() &&
+                           name.get_ref<const std::string&>() == WARM_LAYER_NAME) {
+                    warm_layer_ = i;
+                }
+            }
         } else {
             spdlog::warn("Lighting: '{}' names no layers; taking the ramps to have two",
                          description_path);
@@ -182,8 +194,10 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         shutdown();
         return false;
     }
-    spdlog::info("Lighting pass ready on GPU driver '{}': {} ramps of {} steps in {} layer(s)",
-                 SDL_GetGPUDeviceDriver(device_), ramps_count_, steps_, layers_);
+    spdlog::info("Lighting pass ready on GPU driver '{}': {} ramps of {} steps in {} layer(s); "
+                 "cool light reads layer {}, warm light layer {} (0 is none)",
+                 SDL_GetGPUDeviceDriver(device_), ramps_count_, steps_, layers_, cool_layer_,
+                 warm_layer_);
     return true;
 }
 
@@ -231,9 +245,12 @@ void LightingPass::draw_light_buffer(const std::vector<Light>& lights) {
         if (x + reach <= 0.f || y + reach <= 0.f || x - reach >= width || y - reach >= height) {
             continue; // wholly off the frame
         }
-        // Red carries the strength, green the part of it that is cool light
+        // Red carries the strength; green the part of it that is cool
+        // light, blue the part that is warm
         const float strength = static_cast<float>(std::min(light.level, MAX_LEVEL)) / 255.f;
-        SDL_SetTextureColorModFloat(white_, strength, light.cool ? strength : 0.f, 0.f);
+        SDL_SetTextureColorModFloat(white_, strength,
+                                    light.tint == LightTint::Cool ? strength : 0.f,
+                                    light.tint == LightTint::Warm ? strength : 0.f);
         const SDL_FRect square{x - reach, y - reach, 2.f * reach, 2.f * reach};
         SDL_RenderTexture(renderer_, white_, nullptr, &square);
     }
@@ -265,8 +282,11 @@ void LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const Lightin
     u.extra[0] = static_cast<float>(std::clamp(settings.dither_band, 0, 8));
     u.extra[3] = static_cast<float>(std::clamp(settings.light_ceiling, 0, MAX_LEVEL));
     u.tint[0] = static_cast<float>(ramps_count_);
-    // With one layer there are no tinted ramps: cool light only brightens.
-    u.tint[1] = layers_ >= 2 ? static_cast<float>(std::max(settings.cool_full, 0)) : 0.f;
+    // A coloured light whose layer the tables lack only brightens
+    u.extra[1] = static_cast<float>(cool_layer_);
+    u.extra[2] = static_cast<float>(warm_layer_);
+    u.tint[1] = static_cast<float>(std::max(settings.cool_full, 0));
+    u.tint[2] = static_cast<float>(std::max(settings.warm_full, 0));
 
     SDL_SetGPURenderStateFragmentUniforms(state_, 0, &u, sizeof(u));
     SDL_SetRenderTarget(renderer_, target);

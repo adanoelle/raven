@@ -391,7 +391,7 @@ void GameScene::apply_lighting(Game& game, float alpha) {
             x = prev->x + (tf.x - prev->x) * alpha;
             y = prev->y + (tf.y - prev->y) * alpha;
         }
-        return Light{x, y, static_cast<float>(radius), level, false};
+        return Light{x, y, static_cast<float>(radius), level, LightTint::None};
     };
 
     // Fires placed in the room ("Fire" entities in LDtk). The light swells
@@ -411,7 +411,7 @@ void GameScene::apply_lighting(Game& game, float alpha) {
         lights.push_back({fires_[i].x + 1.5f * sway, fires_[i].y + 0.8f * breath,
                           static_cast<float>(settings.fire_radius) + 0.5f * flicker * breath,
                           settings.fire_level + static_cast<int>(std::lround(flicker * breath)),
-                          false});
+                          LightTint::Warm});
     }
 
     for (auto [entity, player, tf] : reg.view<Player, Transform2D>().each()) {
@@ -433,7 +433,9 @@ void GameScene::apply_lighting(Game& game, float alpha) {
         Light light = light_at(entity, tf, settings.bullet_radius,
                                settings.bullet_level + jump * settings.bullet_crackle / 2);
         // Enemy fire is electric: its light is the cool one
-        light.cool = bullet.owner == Bullet::Owner::Enemy;
+        if (bullet.owner == Bullet::Owner::Enemy) {
+            light.tint = LightTint::Cool;
+        }
         lights.push_back(light);
     }
     game.renderer().apply_lighting(settings, lights);

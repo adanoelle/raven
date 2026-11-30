@@ -3,11 +3,13 @@
 // Input texture: the world as the game drew it, in ordinary colour.
 // u_reverse: colour to (ramp, step). A 64x64x64 colour cube as 8x8 slices;
 //   R = ramp, G = step, A = 1 where the colour is known.
-// u_ramps: one texel per (step, ramp). The ramps appear twice: rows
-//   0..ramps-1 as they are, then the same ramps under the cool light.
+// u_ramps: one texel per (step, ramp), in layers of the same ramps: rows
+//   0..ramps-1 as they are, then once more for each coloured light, as
+//   they look under it.
 // u_light: the light buffer, the size of the frame. Red is the light at
 //   that pixel in sixteenths of a step, summed over the lights stamped
-//   into it (light.frag.hlsl). Green is the part of it that is cool light.
+//   into it (light.frag.hlsl). Green is the part of it that is cool light
+//   and blue the part that is warm light.
 //
 // A known colour is moved along its ramp by the ambient shift plus the
 // light at that pixel. An unknown colour is left as drawn. All arithmetic
@@ -16,9 +18,12 @@
 cbuffer Context : register(b0, space3) {
     float4 frame; // target w, target h, ambient shift (steps), step count
     float4 extra; // x: dither band half-width, sixteenths of a step (0..8)
+                  // y: layer of u_ramps for cool light; 0 is none
+                  // z: layer of u_ramps for warm light; 0 is none
                   // w: most light one pixel takes, in sixteenths of a step
     float4 tint;  // x: number of ramps (rows in one layer of u_ramps)
                   // y: cool light for a full tint, sixteenths of a step; 0 is no tint
+                  // z: the same for warm light
 };
 
 Texture2D u_texture : register(t0, space2);
@@ -75,6 +80,7 @@ PSOutput main(PSInput input) {
     float4 light = u_light.Load(int3(px, 0));
     int level16 = int(round(light.r * 255.0));
     int cool16 = int(round(light.g * 255.0));
+    int warm16 = int(round(light.b * 255.0));
 
     // Where many lights overlap, stop short of the top of the ramp
     level16 = min(level16, int(extra.w));
@@ -91,15 +97,26 @@ PSOutput main(PSInput input) {
             shift += (float(f) > threshold) ? 1 : 0;
         }
     }
-    // Cool light picks the tinted layer. How much of it there is decides
+    // Coloured light picks a tinted layer. Where cool and warm light
+    // meet, the stronger takes the pixel. How much of it there is decides
     // how many pixels take the tint, dithered on a pattern offset from the
     // one above so the two do not line up.
     int row = ramp;
-    int full = int(tint.y);
-    if (cool16 > 0 && full > 0) {
-        float cool_threshold = bayer[((px.y + 2) & 3) * 4 + ((px.x + 1) & 3)];
-        if (float(min(cool16 * 16 / full, 16)) > cool_threshold) {
-            row += int(tint.x);
+    int cool_layer = int(extra.y);
+    int warm_layer = int(extra.z);
+    if (cool_layer <= 0 || int(tint.y) <= 0) {
+        cool16 = 0;
+    }
+    if (warm_layer <= 0 || int(tint.z) <= 0) {
+        warm16 = 0;
+    }
+    if (cool16 > 0 || warm16 > 0) {
+        bool cool = cool16 >= warm16;
+        int amount = cool ? cool16 : warm16;
+        int full = cool ? int(tint.y) : int(tint.z);
+        float tint_threshold = bayer[((px.y + 2) & 3) * 4 + ((px.x + 1) & 3)];
+        if (float(min(amount * 16 / full, 16)) > tint_threshold) {
+            row += (cool ? cool_layer : warm_layer) * int(tint.x);
         }
     }
     if (shift == 0 && row == ramp) {

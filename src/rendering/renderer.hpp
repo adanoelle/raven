@@ -95,6 +95,10 @@ class Renderer {
     /// @brief Whether the lighting pass is available.
     /// @return True when apply_lighting() has an effect.
     [[nodiscard]] bool lighting_ready() const { return lighting_.ready(); }
+
+    /// @brief Whether the loaded lighting tables can tint warm light.
+    /// @return True when a LightTint::Warm light colours what it lights.
+    [[nodiscard]] bool lighting_has_warm() const { return lighting_.has_warm_layer(); }
 #endif
 
     /// @brief Present the rendered frame. Call after any overlays have drawn.
