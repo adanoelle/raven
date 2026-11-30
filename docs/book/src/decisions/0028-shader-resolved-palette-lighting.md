@@ -1,6 +1,14 @@
 # 28. Shader-Resolved Palette and Lighting
 
-Date: 2026-11-24 Status: Proposed (draft for discussion)
+Date: 2026-11-24, revised 2026-11-29 Status: Proposed
+
+The first version of this record proposed drawing the world as
+*(ramp, step)* index values and resolving them to colour in a shader
+(option C below). A spike and then a prototype in the game followed. The
+prototype reached the same look without index-encoded art, and this
+revision proposes what it does instead (option E).
+[What changed in this revision](#what-changed-in-this-revision) lists the
+differences.
 
 ## Context
 
@@ -11,187 +19,265 @@ not available when the engine was written, and
 [ADR-0012](0012-concussion-shot-vfx.md) chose its effect partly because it
 needed none.
 
-Three things have changed since:
+Raven requires SDL 3.4 ([ADR-0020](0020-bundled-dependency-fallback.md)
+pins 3.4.12), which lets the 2D renderer run a custom fragment shader
+through `SDL_CreateGPURenderState` and `SDL_SetGPURenderState`.
 
-- Raven requires SDL 3.4 ([ADR-0020](0020-bundled-dependency-fallback.md)
-  pins 3.4.12). SDL 3.4 lets the 2D renderer run a custom fragment shader
-  through `SDL_CreateGPURenderState` and `SDL_SetGPURenderState`, and adds
-  palettised textures (`SDL_SetTexturePalette`). Both are in the 3.4.0
-  headers.
-- Pigment, the palette tool, now has a core library that can be used
-  without the app. It already builds the colour-to-colour table for each
-  lighting variant, and it knows which swatches belong to which ramp and in
-  what order. Its open issues include a lookup-table export
-  (pigment #38) and batch-recoloured sprite sheets (pigment #37), which
-  solve the same problem in two ways.
-- The art is still mostly placeholder. `art/palettes/` and `art/tiles/` are
-  empty and only the Knight has source art, so a change of direction costs
-  almost no rework now and a lot later.
-
-The art documents already ask for things that are awkward without shaders:
+The art documents ask for things that are awkward without shaders:
 
 - sky colour as "an ambient light tint" on shadows, and runic glow that
   comes "from within the stone" ([Tileset Palette](../art/tileset-palette.md));
-- four environment moods from one set of sprites: Dark Ruins, Overgrown
-  Ruins, Open Daylight and Underground Shelter
+- four environment moods from one set of sprites
   ([Creative Vision](../creative-vision.md));
 - "muted environments, saturated actors, glowing projectiles", the colour
   hierarchy behind the Readable Chaos pillar
   ([Color Theory](../art/color-theory.md)).
 
-The question is whether Raven embraces shaders, and if so what art
-direction they should serve.
+The aims stated for the look since then: fires placed in rooms that glow
+on the surfaces around them; light from bullets, pickups and effects; rooms
+that differ in mood; a style that stands apart in the genre; and a cost
+that can be measured and that a Switch can pay.
+
+The question is whether Raven embraces shaders, and if so in what form.
 
 ## Options
 
 ### A. No shaders: baked sheets per environment
 
-Pigment recolours every sprite sheet for each environment at build time
-(pigment #37). The renderer does not change.
+Every sprite sheet is recoloured for each environment at build time. The
+renderer does not change.
 
 - Works on every SDL backend, the Switch included.
-- Four copies of every sheet on disk and in memory.
-- An environment is fixed per file. No cross-fades, no light that changes
-  within a room, no per-entity swaps.
+- A copy of every sheet per environment, on disk and in memory.
+- An environment is fixed per file. No light that changes within a room.
 
 ### B. No shaders: swap at load time or with palettised textures
 
-Pigment exports a lookup table. Raven recolours textures on the CPU when a
-room loads, or uses indexed textures and swaps their `SDL_Palette`.
+Raven recolours textures on the CPU when a room loads, or uses indexed
+textures and swaps their `SDL_Palette`.
 
 - Works on every backend. One set of sheets on disk.
-- Per-entity swaps (hit flash, tints) and palette cycling become possible.
 - Still one palette per texture at a time: no light that varies across the
-  screen, and a cross-fade means rebuilding palettes every frame.
+  screen.
 
-### C. One shader pass that resolves the palette (proposed)
+### C. Index-encoded art, resolved by one shader pass
 
-Sprites and tiles are drawn into the 480x270 target as *(ramp, step)*
-values, not colours. One full-screen fragment shader then turns each pixel
-into a colour by sampling a lookup table exported by Pigment.
+Sprites and tiles are exported as *(ramp, step)* values, not colours, and
+drawn into the 480x270 target as such. One full-screen shader turns each
+pixel into a colour through a table, moved along its ramp by the light at
+that pixel.
 
-- **Environments** are rows of the table. Changing the row changes the
-  mood; blending two rows cross-fades between them.
-- **Light** is a second low-resolution texture that moves a pixel up or
-  down its ramp. Because the ramps are hue-shifted, shadows turn cool and
-  highlights turn warm with no extra work, and every pixel stays on the
-  palette. Rune glow that lights nearby stone, canopy dapple that scrolls,
-  and pools of lamp warmth are all drawn into this light texture.
-- **Emissive things** (bullets, runes, VFX) are drawn after the resolve, in
-  ordinary colour, with additive blending. Only they may glow.
+- Every pixel is exactly on the palette, by construction.
+- The art pipeline changes: sheets must be exported as index data, and
+  artists see final colours only in a preview or in the game.
+- The index pass forbids what Raven's renderer does today. The spike
+  found the rule: nearest sampling and no colour or alpha modulation while
+  indices are drawn. A blended index is a different, valid, wrong index.
 
 ### D. Shaders per sprite and soft light at window resolution
 
 Each sprite draws with its own shader state, and glow and gradients are
-drawn at window resolution over the pixel art, in the manner of Hyper
-Light Drifter.
+drawn at window resolution over the pixel art.
 
 - The most atmospheric option and the least strict: colours leave the
   palette, and the 480x270 grid is no longer the whole picture.
-- A shader state change per sprite, where C needs one pass per frame.
+- A shader state change per sprite.
+
+### E. Art in colour, resolved by colour lookup (proposed)
+
+The world is drawn in ordinary colour, as it is today. One full-screen
+shader then looks each pixel's colour up in a table to find which ramp it
+is on and at which step, moves it along that ramp by the light at that
+pixel, and writes the new colour.
+
+- The art pipeline does not change. Sheets stay as Aseprite exports them
+  and look in the editor as they do in the game with no light.
+- A colour that is not in the table is left as drawn. That is how bullets,
+  the HUD and anything blended stay as they are, and it removes the index
+  pass's rule: a blended pixel is merely not lit, never wrong.
+- The same picture as C wherever the art is on the palette.
+- Colours stand for their ramp, so two ramps cannot share a colour; see
+  Consequences.
 
 ## Decision
 
-**Proposed: option C. The world is resolved through the palette at
-480x270; soft glow is allowed only on projectiles and runes.**
+**Proposed: option E.** The rule in one line, unchanged from the first
+version: *the palette is the light*. The environment is never tinted or
+multiplied. It moves along ramps, so every lit pixel is a palette colour.
 
-The rule in one line: *the palette is the light*. The environment is never
-tinted or multiplied; it moves along ramps that Pigment generated. Actors
-keep their signature colours. Projectiles and runic glow are the only
-things drawn outside the palette.
+### How a frame is drawn
 
-Things this makes possible, to be designed one at a time and not all
-adopted here:
+1. Tiles are drawn into the 480x270 target in colour.
+2. Lights are stamped into a **light buffer**, a second 480x270 target:
+   each light is one square drawn with additive blending and a small
+   shader that gives it a smooth falloff. The buffer's red channel is the
+   light at each pixel in sixteenths of a ramp step; green is the part of
+   it that is cool light.
+3. The **resolve pass** draws the tile target into a second target through
+   the lighting shader. For each pixel it finds *(ramp, step)* from the
+   colour, adds the room's ambient shift and the light from the buffer,
+   and reads the result from the table of ramps. Fractions of a step are
+   dithered with an ordered 4x4 pattern.
+4. Sprites, bullets and effects are drawn on top, in colour, unlit.
+5. The HUD is drawn last.
 
-- A stolen weapon whose palette drains or dithers out as its decay timer
-  runs, and a Legendary weapon that shimmers by palette cycling (pillar 1,
-  Risk is the Economy).
-- A palette that drifts with depth in the run (pillar 4).
-- A distortion ring for the Concussion Shot in place of the sprite strip of
-  ADR-0012, water ripple and heat shimmer.
-- Outlines drawn by the shader in each character's signature colour.
+### Rules
 
-What the renderer would need:
+- **Light acts on the environment only.** Players, enemies, bullets and
+  pickups keep their drawn colours, which keeps them readable against lit
+  and unlit floor alike. Whether characters should take any light is open
+  (question 2).
+- **Things that are light are not lit.** A bullet or a flame is drawn in
+  full colour and gives light to the tiles around it.
+- **Light has a ceiling.** Where many lights overlap, the sum stops short
+  of the top of the ramp, so a stream of bullets cannot bleach the floor
+  under it.
+- **Light has a colour only through the palette.** A cool light does not
+  add blue. It picks a second version of each ramp, authored for that
+  light. The shader dithers between the two versions.
+- **Lights animate on simulated time**, so they hold still when the game
+  is paused and repeat under replay ([ADR-0026](0026-record-and-replay-playtests.md)).
+- **Flicker is small and slow by default.** Many small lights changing
+  strength several times a second is a photosensitivity risk. A setting
+  that reduces or stops it is to be added before release.
 
-- Create the renderer on SDL's `gpu` backend, which is the backend the
-  render-state API belongs to, and keep the present path working when that
-  backend is missing (see the fallback below).
-- A build step that compiles each shader for Vulkan (SPIR-V), Direct3D 12
-  (DXIL) and Metal (MSL).
-- A second render target, so the frame is: index pass, resolve, emissive
-  pass, HUD.
-- Sprite sheets exported as *(ramp, step)* data. `just export-art` would
-  call Pigment for this.
+### The fallback
 
-What Pigment would need (to be recorded there, not here):
+The shader needs SDL's `gpu` renderer. Where that cannot be created, Raven
+creates the default renderer and draws the frame as in step 1, 4 and 5:
+the art as drawn, with no light.
 
-- pigment #38 becomes an index-to-colour table with one row per lighting
-  variant, carrying ramp order, instead of a colour-to-colour table.
-- pigment #37 becomes "export index-encoded sheets" instead of one
-  recoloured sheet per variant.
-- pigment #36 can then check the colour rules in every variant, for
-  example that runic glow never shares a hue with enemy fire.
+**Every room must read with no shader.** Nothing the player needs to know
+is carried only by light, and a room's mood is first of all in how its
+tiles are drawn. Light is added on top. This is a rule for drawing and
+level design, and it is what makes the fallback cost nothing to build.
 
-**Fallback.** Option B uses the same exported table. If the `gpu` backend
-is unavailable on a platform, Raven can resolve the palette on the CPU at
-room load and lose only the screen-varying light and the cross-fades. The
-art and the Pigment export are the same either way, which is why C is safe
-to draw for.
+A fallback that computes the same lookup on the CPU is possible at this
+resolution and has not been tried. It is not planned unless a platform
+that matters turns out to lack the `gpu` renderer.
+
+### What is not decided here
+
+The build flag `RAVEN_ENABLE_SHADER_LIGHTING` stays off by default until
+this record is accepted and the items under [Next steps](#next-steps) that
+are marked as blocking are done. Effects the first version listed as
+possible (palette drain on a decaying weapon, palette drift with depth, a
+distortion ring, shader-drawn outlines) remain possible and are each their
+own piece of work.
+
+## What has been tried
+
+**The spike** (`tools/shader_spike/` on the branch `spike/shader-palette`)
+drew index-encoded placeholder art and resolved it, to test option C:
+
+- The `gpu` renderer takes a custom fragment shader with extra textures,
+  and the result matched a CPU reference on every pixel.
+- On a renderer that is not `gpu`, `SDL_CreateGPURenderState` returns
+  null. The ImGui overlay draws on the `gpu` renderer.
+- A render state's extra textures are fixed when it is created.
+- Fully dithered falloff was preferred to flat rings.
+- Bullets lost contrast on brightly lit floor, and sprites outside a light
+  nearly vanished in a dark room.
+
+**The prototype** (in the game, behind the flag) does option E as
+described above, with the first tileset drawn for the game:
+
+- Fires placed in LDtk as `Fire` entities, and light from bullets. Enemy
+  bullets give cool light.
+- Lighting tiles only fixed both readability problems the spike found.
+- The first version computed lights in a loop in the resolve shader, with
+  a limit of 32. The light buffer replaced it: no limit, and cheaper.
+
+**Cost**, measured with `just bench-lit` on a laptop with an Intel
+integrated GPU, Release build. The figure is the time one more lighting
+pass adds to a frame, lights included:
+
+| Lights | Radius | One pass |
+| -----: | -----: | -------: |
+| 32     | 20 px  | 0.19 ms  |
+| 300    | 20 px  | 0.29 ms  |
+| 1000   | 20 px  | 0.65 ms  |
+| 300    | 80 px  | 0.57 ms  |
+
+A frame at 60 Hz is 16.7 ms. There is no measurement on slow hardware.
+
+**Platforms**, checked by `raven --check-lighting`, which draws a room
+unlit, with ambient light, and with a plain and a cool light, reads the
+frames back and tests each:
+
+| Driver                          | Where                | Result |
+| ------------------------------- | -------------------- | ------ |
+| Vulkan, Intel integrated GPU    | Development laptop   | Passes |
+| Vulkan, Mesa software driver    | CI, Linux            | Passes |
+| Direct3D 12, software adapter   | CI, Windows          | Passes |
+| Metal                           | Nowhere              | Not run |
+
+The two CI drivers produce the same frame, pixel for pixel. The laptop's
+differs from them in 2 pixels of 129,600.
+
+The Windows run found a fault that Linux could not show. The resolve
+shader ignored one of its two inputs; the translation to Direct3D dropped
+the unused input; the other then arrived holding the wrong data, and the
+room was black. A shader's inputs must all be used. CI now runs the check
+on both drivers.
 
 ## Consequences
 
 **Positive:**
 
-- Every sprite is drawn once and serves all four environments.
-- Lighting cannot produce an off-palette colour, so the "limited palette is
-  a feature" rule is kept by the renderer and not by discipline.
-- The colour hierarchy is structural: the environment cannot glow, because
-  it is resolved before the emissive pass.
-- One shader pass per frame at 480x270 is cheap, and the per-sprite draw
-  path does not change.
+- One set of art serves every lighting condition, and artists draw and
+  export exactly as before.
+- Lighting cannot produce an off-palette colour.
+- The colour hierarchy is structural: the environment takes light, actors
+  and projectiles do not, so projectiles are the brightest things on
+  screen by construction.
+- The number of lights is not limited, and their cost is the area they
+  cover.
+- With the flag off, or with no `gpu` renderer, the game is as it was.
 
 **Negative:**
 
-- Alpha and additive blending do not work on *(ramp, step)* values.
-  Anything translucent has to be drawn in the emissive pass, or dithered.
-- Artists see final colours only in Pigment's preview or in the game, not
-  in the exported sheets. Aseprite still shows one variant.
-- A shader toolchain enters the build, with three output formats to keep
-  working in CI.
-- The Switch port plan assumes plain `SDL_Renderer`, so it needs revising
-  (see Platform support below).
-- Raven's build would depend on a Pigment binary, which Pigment has not
-  decided to ship (pigment #35, #42).
+- **A colour stands for one ramp.** If two materials share a colour, light
+  moves both along the same ramp. The palette must give each lit material
+  its own colours. The table also keeps 6 bits of each channel, so two
+  palette colours closer than 4 levels in every channel are one colour to
+  the shader.
+- **Blended pixels are not lit.** A tile drawn with alpha modulation, as
+  LDtk layer opacity does today, leaves the palette and is passed through
+  unlit (question 3).
+- **The ramps must be authored.** Each lit material needs its steps above
+  and below the colours the art uses, and again for each coloured light.
+  Today they are generated by a script as a first guess.
+- A shader toolchain enters the repository: `shadercross`, pinned in the
+  flake, three compiled formats committed as headers, and a CI job that
+  fails when they are stale.
+- Two render paths exist, lit and unlit, and rooms must be judged on both.
+- The Switch port plan assumes plain `SDL_Renderer` and needs revising.
 
 ## Platform support
 
-Researched 2026-11-24 from SDL's public documentation. Nothing here has
-been run.
+What SDL documents, researched 2026-11-24, with what has since been run:
 
-| Platform           | `gpu` backend        | Requirement, as documented                         |
-| ------------------ | -------------------- | -------------------------------------------------- |
-| Windows            | Direct3D 12, Vulkan  | Windows 10+; D3D12 Feature Level 11_0, or Vulkan 1.0 |
-| Linux, Steam Deck  | Vulkan               | Vulkan 1.0 plus a short list of common features    |
-| macOS              | Metal                | macOS 10.14+; Apple Silicon or a "Mac2 family" Intel GPU |
-| Nintendo Switch    | Vulkan               | Listed as supported in SDL's GPU documentation     |
-| Nintendo Switch 2  | Not stated           | See below                                          |
+| Platform           | `gpu` backend        | Requirement, as documented                         | Run |
+| ------------------ | -------------------- | -------------------------------------------------- | --- |
+| Windows            | Direct3D 12, Vulkan  | Windows 10+; D3D12 Feature Level 11_0, or Vulkan 1.0 | Direct3D 12 on a software adapter only |
+| Linux, Steam Deck  | Vulkan               | Vulkan 1.0 plus a short list of common features    | Linux yes; Steam Deck no |
+| macOS              | Metal                | macOS 10.14+; Apple Silicon or a "Mac2 family" Intel GPU | No |
+| Nintendo Switch    | Vulkan               | Listed as supported in SDL's GPU documentation     | No |
+| Nintendo Switch 2  | Not stated           | See below                                          | No |
 
 - **There is no OpenGL path.** A machine with neither Vulkan nor Direct3D 12
   cannot run the `gpu` backend. In practice that is hardware from before
-  about 2013, and some virtual machines.
+  about 2013, and some virtual machines. Such a machine gets the fallback.
 - **Switch and Switch 2.** SDL's Switch page says both consoles are
   supported and that commercial games ship on the port. The port is a
   separate repository, free under the zlib licence to developers under
   Nintendo's NDA, and is obtained from its maintainer. SDL's GPU page names
   "Nintendo Switch" under the Vulkan backend. It does not name the
-  Switch 2, and the Switch page says nothing about rendering. So the
-  Switch 2 answer is likely yes, but it is not written down anywhere
-  public. It can only be confirmed by asking the port's maintainer once
-  Raven is under NDA.
-- **The shader calls and the `gpu` backend.** SDL's documentation says
-  `SDL_SetGPURenderState` "allows using custom shaders with the GPU
-  renderer". It does not say what the call does on another backend. The
-  spike should check the return value on the default renderer too.
+  Switch 2, and nothing public says whether the 2D renderer's shader calls
+  work on either. It can only be confirmed under NDA.
+- **macOS** is not a priority. The Metal shaders are compiled and
+  committed, and have never run.
 
 Sources: [SDL3 GPU category](https://wiki.libsdl.org/SDL3/CategoryGPU),
 [SDL3 on Nintendo Switch](https://wiki.libsdl.org/SDL3/README-switch),
@@ -199,104 +285,95 @@ Sources: [SDL3 GPU category](https://wiki.libsdl.org/SDL3/CategoryGPU),
 
 ## Risks
 
-### Could stop the proposal
+### Could change the decision
 
-- **Platform support.** As above: no OpenGL path, and the Switch 2 is
-  unconfirmed. The fallback (option B) covers a platform without the `gpu`
-  backend, but then there are two render paths to maintain, and a room
-  designed around moving light will not read the same on the fallback.
-- **Index values corrupted before the resolve.** The resolve pass needs
-  every pixel in the target to be an exact *(ramp, step)* value. Raven does
-  three things today that blend or alter pixel values:
-  `SDL_SCALEMODE_PIXELART` on sprite textures, sub-pixel sprite positions
-  from interpolation, and texture colour and alpha modulation. Any of them
-  can turn an index into a different, wrong index. The index pass will
-  need nearest sampling, whole-pixel positions and no modulation, and that
-  has to be shown to work.
-- **A new API.** The render-state calls arrived in SDL 3.4.0 and are thinly
-  documented. How they behave with render targets and logical presentation
-  is not known.
+- **The Switch.** Whether the `gpu` renderer and its shader calls exist on
+  the Switch port is unknown, and so is the cost there. Research put the
+  first version's pass at 1 to 4 ms on a handheld Switch at this
+  resolution; that is an estimate from published fill rates, not a
+  measurement, and it is for the loop the light buffer replaced. The
+  fallback bounds the worst case: the Switch runs unlit.
+- **Real graphics hardware on Windows.** Direct3D 12 has only run on the
+  software adapter. Drivers differ.
 
 ### Cost time
 
-- **Dependence on unbuilt Pigment work.** The table export, the
-  index-encoded sheets and a way to run them from `just export-art` do not
-  exist, and Pigment's own release is paused. Two solo projects become
-  coupled.
-- **Shader toolchain.** Compiling for three backends needs extra tools in
-  the nix shell, on Windows and in CI. CI machines have no GPU, so anything
-  that renders needs a software Vulkan driver or stays untested.
+- **Authoring ramps.** The look depends on ramps nobody has drawn yet, for
+  every lit material and every coloured light.
+- **Two paths to judge.** Every room has to be looked at lit and unlit.
 - **Scope.** Shaders make many effects possible while the game is still
-  pre-content. The effects listed under Decision are candidates, and each
-  is its own piece of work.
+  pre-content.
 
 ### About the look
 
-- **Stepped light may look harsh.** With ramps of three to five steps, a
-  light is a hard-edged shape one step brighter. It will probably need
-  dithered edges and longer ramps, and may still disappoint.
-- **Readability.** Light that changes the environment's value changes its
-  contrast with bullets and characters. A dark corner or a bright pool
-  could hide a projectile, which works against Readable Chaos.
-- **Stricter drawing.** Indexed colour mode, headroom at both ends of each
-  ramp, no translucent pixels, and final colours visible only after
-  export. A real cost if another artist joins.
+- **Readability.** Light changes the floor's contrast with bullets and
+  characters. Lighting tiles only, the light ceiling, and a floor on how
+  dark a room may be are the controls. The research found players dislike
+  dark rooms in the one documented case in this genre.
+- **Flicker.** See the rule above.
+- **Dither grain.** Large flat fills show the dither pattern; textured
+  tiles hide it. Ramps of 24 steps keep the grain fine.
 
 ## Going ahead before Nintendo developer access
 
-Decided 2026-11-24: the spike and the work that follows do not wait for the
-Switch 2 answer. Developer access has no known timeline, desktop and the
-Steam Deck ship first, and the worst case is bounded: if the Switch 2 port
-has no `gpu` backend, that platform runs the fallback and loses
-screen-varying light and cross-fades. The art, the palette and the Pigment
-export are the same on both paths, so nothing is redrawn.
-
-Three rules keep that worst case small:
-
-1. **The fallback is built early and kept running**, with a debug toggle
-   between the two paths.
-2. **Every room must read on the fallback.** Nothing the player needs to
-   know is carried only by shader lighting.
-3. **Developer access is applied for now**, so the answer arrives while the
-   work is in progress
-   ([Switch Port Plan](../guide/switch-port-plan.md), step 3).
-
-This ADR stays Proposed until the spike below has run. Going ahead means
-starting the spike, not accepting option C.
+Decided 2026-11-24 and unchanged: the work does not wait for the Switch
+answer. Developer access has no known timeline, desktop and the Steam Deck
+ship first, and the worst case is bounded by the fallback. Developer access
+is applied for now, so the answer arrives while the work is in progress
+([Switch Port Plan](../guide/switch-port-plan.md), step 3).
 
 ## Open questions
 
-1. Does the `gpu` backend work on the Switch 2 port of SDL3? (Ask the
-   port's maintainer under NDA.) What is the oldest desktop hardware Raven
-   should support, given there is no OpenGL path?
-2. Must the palette change within a room (light pools, dapple), or is a
-   change per room enough? If per room is enough, option B does the job
-   without shaders.
-3. How are *(ramp, step)* values encoded: two channels of an RGBA sheet, or
-   an indexed PNG plus a table?
-4. What happens to a sprite pixel that is not in the palette? Pigment's
-   sprite analysis can report these; the export should fail and not guess.
-5. Does the ImGui overlay's SDL renderer backend still work on the `gpu`
-   renderer?
+1. Do the `gpu` renderer and its shader calls work on the Switch and
+   Switch 2 ports of SDL3, and what does the pass cost there? (Under NDA.)
+2. Do characters take light? Today they take none. Options tried only in
+   the spike: none, ambient only, or full. (raven #38)
+3. What does LDtk layer opacity mean when tiles are lit? A faded tile
+   leaves the palette and goes unlit. Either opacity is dropped for lit
+   layers, or faded layers are drawn after the resolve. (raven #35)
+4. How does a room say what its light is: ambient level, which coloured
+   lights it uses, a floor on darkness? Per-level fields in LDtk are the
+   likely place.
+5. What is the ramp format an artist edits, and does Pigment produce it?
+   The tables are built from one image of ramps and one colour-to-ramp
+   image; the first could be drawn by hand.
+6. What is the oldest desktop hardware Raven should support, given there
+   is no OpenGL path?
 
-## First step
+## Next steps
 
-A spike on placeholder art, with no dependence on Pigment:
+Blocking before the flag is on by default:
 
-1. Create the renderer on the `gpu` backend and compile one fragment
-   shader for the backends in use.
-2. Encode one placeholder sheet as *(ramp, step)* values by hand, with a
-   small hand-written lookup table of two variants.
-3. Draw it moving at sub-pixel positions into an index target, with the
-   pixel-art scale mode and colour modulation that Raven uses today, and
-   find out which of them must be turned off.
-4. Resolve through the table in one full-screen pass, and cross-fade
-   between the two variants.
-5. Add one hard-coded light that shifts ramp steps.
-6. Draw the ImGui overlay on top.
+1. Ramps authored for the ruins tileset and for the cool light, replacing
+   the generated ones.
+2. A run on real Windows graphics hardware.
+3. Questions 2, 3 and 4 answered.
+4. The setting that reduces flicker.
+5. Every shipped room checked on the fallback.
 
-Run it on Linux, Windows and the Mac. It answers the three risks that
-could stop the proposal (except the Switch 2, which needs the NDA port),
-answers question 5, and gives a first look at stepped light. A simpler
-spike that only swaps colour to colour would not exercise the index
-problem. If the spike fails, options A and B are untouched.
+Not blocking:
+
+- A measurement on slow hardware.
+- Light from pickups, effects and power-ups.
+- The Switch answer, and the CPU fallback if it is needed.
+- macOS.
+
+## What changed in this revision
+
+- **The proposal moved from option C to option E.** Art stays in colour
+  and the shader finds the ramp from the colour. Index-encoded sheets, the
+  index pass and its drawing rules are no longer needed, and Raven's build
+  does not depend on a Pigment export. Pigment's part becomes authoring
+  ramps (question 5).
+- **Light acts on tiles only.** The first version lit the whole world and
+  kept projectiles apart in an emissive pass.
+- **Lights go through a light buffer**, which the first version described
+  as "a second low-resolution texture" without saying how it was filled.
+- **Coloured light** is a second set of ramps, not a tint.
+- **Environments as rows of the table and cross-fades between them are
+  not built.** A room's mood is its ambient level and its lights for now
+  (question 4).
+- **The fallback is the unlit game**, not a CPU resolve. With art in
+  colour there is nothing to resolve when the shader is absent.
+- The first version's first step, the spike, is done; its findings are
+  under [What has been tried](#what-has-been-tried).

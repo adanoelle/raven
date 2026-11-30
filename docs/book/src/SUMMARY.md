@@ -83,6 +83,7 @@
 - [Full Code Review Before the Content Phase](devlog/2026-10-08-pre-content-review.md)
 - [Second Code Review: Open PRs and the First Playtest](devlog/2026-11-12-second-review.md)
 - [Shader Direction: Proposal, Research and Plan](devlog/2026-11-24-shader-direction.md)
+- [Shader Lighting: From Spike to Prototype](devlog/2026-11-29-shader-lighting-prototype.md)
 
 ---
 
