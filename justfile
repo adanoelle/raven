@@ -39,8 +39,70 @@ bench-lit:
 # Needs Pigment's command-line tool: `just cli` in the Pigment repository,
 # then put the binary on PATH or name it in PIGMENT.
 lighting-tables:
-    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2
+    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2 --light Ember=#e8843a:40
     ${PIGMENT:-pigment} export art/palettes/forest-edge.pigment --name "Raven forest edge" --gpl art/palettes/forest-edge.gpl --png-grid art/palettes/forest-edge.png
+
+# Rebuild the forest edge's placeholder tiles and test room from its palette.
+# Run after `just lighting-tables` when a ramp's swatches have changed.
+forest-edge-room:
+    python3 tools/forest_edge_test_room.py
+
+# Make a blank screen-sized Aseprite file with the forest edge's palette, for
+# painting a mockup of the area. Will not overwrite one that exists.
+forest-edge-mockup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=art/mockups/forest-edge.aseprite
+    if [ -e "$out" ]; then echo "$out exists; delete it to start again" >&2; exit 1; fi
+    mkdir -p art/mockups
+    # The ground starts as the middle swatch of Grass
+    fill=$(python3 -c 'import json; d=[r for r in json.load(open("assets/data/lighting/forest-edge/table.json"))["ramps"] if r["name"]=="Grass"][0]["drawn"]; print(d[len(d)//2]["color"][1:])')
+    aseprite -b --script-param palette="$PWD/art/palettes/forest-edge.gpl" --script-param fill="$fill" \
+        --script-param out="$PWD/$out" --script tools/gen_mockup.lua
+
+# Make the forest edge's tileset file, art/tiles/forest-edge.aseprite, filled
+# with the placeholder tiles to draw over. Will not overwrite one that exists.
+# From then on the tiles come from that file: `just export-tiles`.
+forest-edge-template:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=art/tiles/forest-edge.aseprite
+    if [ -e "$out" ]; then echo "$out exists; delete it to start again from placeholders" >&2; exit 1; fi
+    python3 tools/forest_edge_test_room.py
+    aseprite -b --script-param sheet="$PWD/assets/tilesets/forest-edge.png" \
+        --script-param palette="$PWD/art/palettes/forest-edge.gpl" \
+        --script-param ground="$(python3 tools/forest_edge_test_room.py --layout | sed -n 1p)" \
+        --script-param overlay="$(python3 tools/forest_edge_test_room.py --layout | sed -n 2p)" \
+        --script-param out="$PWD/$out" --script tools/gen_tileset_template.lua
+
+# After changing the forest edge's palette: move the colors already drawn in
+# its tileset and mockup files to the new swatches, and export the tiles.
+# `old` is the git revision holding the palette the art was drawn with, so
+# run this before committing the changed palette (or name an older revision).
+recolor-forest-edge old="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    project=art/palettes/forest-edge.pigment
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+    git show "{{old}}:$project" > "$work/old.pigment"
+    ${PIGMENT:-pigment} remap "$project" --from "$work/old.pigment" | tee "$work/map"
+    just lighting-tables
+    for file in art/tiles/forest-edge.aseprite art/mockups/forest-edge.aseprite; do
+        if [ -e "$file" ]; then
+            aseprite -b "$file" --script-param map="$work/map" \
+                --script-param palette="$PWD/art/palettes/forest-edge.gpl" \
+                --script tools/recolor_aseprite.lua
+        fi
+    done
+    if [ -e art/tiles/forest-edge.aseprite ]; then
+        just export-tiles art/tiles/forest-edge.aseprite
+    fi
+
+# Check the forest edge's tiles use only its palette's colors, as the
+# lighting will see them. Needs Pigment's command-line tool.
+check-forest-edge:
+    ${PIGMENT:-pigment} check art/palettes/forest-edge.pigment --lit --sheet assets/tilesets/forest-edge.png
 
 # Rebuild the forest edge's tables each time its Pigment project is saved,
 # or Pigment's command-line tool is rebuilt (`just cli-watch` in Pigment).
@@ -72,7 +134,47 @@ lit-live:
     just lighting-watch &
     watcher=$!
     trap 'kill $watcher 2>/dev/null' EXIT
-    RAVEN_LIGHTING_TABLES=1 just run-lit
+    RAVEN_START_ROOM=Forest_Edge just run-lit
+
+# Play a painted mockup under the lighting: the picture stands in for the
+# forest edge test room's tiles, and changes in the game each time the file
+# is saved. Takes an Aseprite file (its visible layers) or a PNG.
+mockup-lit file="art/mockups/forest-edge.aseprite":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src="{{file}}"
+    if [ ! -e "$src" ]; then
+        echo "$src does not exist (just forest-edge-mockup makes the forest edge's)" >&2
+        exit 1
+    fi
+    case "$src" in
+    *.png) picture=$(realpath "$src") ;;
+    *)
+        mkdir -p build-lit/mockup
+        picture="$PWD/build-lit/mockup/$(basename "${src%.*}").png"
+        export_picture() {
+            # Written beside the picture and moved, so the game never reads half a file
+            aseprite -b "$src" --save-as "${picture%.png}.new.png" >/dev/null &&
+                mv "${picture%.png}.new.png" "$picture"
+        }
+        export_picture
+        (
+            last=$(stat -c %Y "$src")
+            while sleep 1; do
+                now=$(stat -c %Y "$src" 2>/dev/null || echo "$last")
+                if [ "$now" != "$last" ]; then
+                    last=$now
+                    export_picture && echo "mockup exported"
+                fi
+            done
+        ) &
+        exporter=$!
+        ;;
+    esac
+    just lighting-watch &
+    watcher=$!
+    trap 'kill $watcher ${exporter:-} 2>/dev/null' EXIT
+    RAVEN_MOCKUP="$picture" RAVEN_START_ROOM=Forest_Edge just run-lit
 
 # Compile the shaders in src/rendering/shaders/ to the committed headers
 shaders:

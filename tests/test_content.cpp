@@ -444,6 +444,30 @@ TEST_CASE("Every sound effect has a config entry and a file", "[content]") {
 
 // ── LDtk import rules (the shipped map serves as the fixture) ───────
 
+TEST_CASE("A level's own lighting fields are read", "[tilemap]") {
+    SoftwareRenderer sw;
+    REQUIRE(sw.renderer);
+    const std::string project = SOURCE_DIR + "assets/maps/raven.ldtk";
+
+    // The forest edge names its tables and leaves the ambient light alone
+    Tilemap forest;
+    REQUIRE(forest.load(sw.renderer, project, "Forest_Edge"));
+    const std::string* lighting = forest.level_field(Tilemap::LIGHTING_FIELD);
+    REQUIRE(lighting);
+    CHECK(*lighting == "forest-edge");
+    CHECK(forest.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+
+    // A level that sets neither field has neither
+    Tilemap plain;
+    REQUIRE(plain.load(sw.renderer, project, "Test_Room"));
+    CHECK(plain.level_field(Tilemap::LIGHTING_FIELD) == nullptr);
+    CHECK(plain.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+
+    // Loading another level forgets the last one's fields
+    REQUIRE(forest.load(sw.renderer, project, "Test_Room"));
+    CHECK(forest.level_field(Tilemap::LIGHTING_FIELD) == nullptr);
+}
+
 TEST_CASE("Hidden LDtk layers keep their collision and entities", "[tilemap]") {
     SoftwareRenderer sw;
     auto map = load_modified_test_room(sw.renderer, [](nlohmann::json& project) {

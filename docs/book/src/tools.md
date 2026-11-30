@@ -103,11 +103,17 @@ audio, no separate installs needed:
 | Tool | What it's for |
 | --- | --- |
 | **LibreSprite** | Free Aseprite fork — a fallback pixel editor if a machine doesn't have an Aseprite license (templates open fine; only the generator script needs real Aseprite) |
-| **LDtk** | The level editor — `assets/maps/raven.ldtk` is the game's map source ([Tilemaps and LDtk](architecture/tilemaps.md)) |
 | **Audacity** | Audio editing — trimming, loudness checks against the [audio spec](audio-spec.md) targets |
 | **ffmpeg** | Format conversion — e.g. rendering a DAW export down to OGG Vorbis for the [music tracks](music-track-list.md) |
 
-Aseprite itself is the one tool that's a personal install (it's paid
+LDtk, the level editor, is a personal install too:
+`assets/maps/raven.ldtk` is the game's map source
+([Tilemaps and LDtk](architecture/tilemaps.md)). It is left out of the
+dev shell because the nixpkgs package starts it inside a sandbox that
+Ubuntu 24.04 blocks, and a copy in the shell would hide a machine's
+working one. Any LDtk 1.5 will do.
+
+Aseprite itself is the other tool that's a personal install (it's paid
 software; compiling it from source is also licensed for personal use).
 
 ---

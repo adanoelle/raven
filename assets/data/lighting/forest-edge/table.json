@@ -6,13 +6,19 @@
   "ladderStep": 0.04,
   "layers": [
     "palette",
-    "Electric"
+    "Electric",
+    "Ember"
   ],
   "lights": [
     {
       "amount": 0.7,
       "color": "#6aa5d2",
       "name": "Electric"
+    },
+    {
+      "amount": 0.4,
+      "color": "#e8843a",
+      "name": "Ember"
     }
   ],
   "outlineBelow": 0.15,

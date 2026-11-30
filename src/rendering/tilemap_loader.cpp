@@ -105,6 +105,22 @@ bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
     width_px_ = level->size.x;
     height_px_ = level->size.y;
 
+    // The level's own fields. The loader cannot list them, so each is asked
+    // for by name; asking for one the project does not define throws.
+    level_fields_.clear();
+    try {
+        if (const auto& field = level->getField<std::string>(LIGHTING_FIELD); !field.is_null()) {
+            level_fields_[LIGHTING_FIELD] = field.value();
+        }
+    } catch (const std::exception&) { // NOLINT(bugprone-empty-catch): the field is optional
+    }
+    try {
+        if (const auto& field = level->getField<int>(AMBIENT_FIELD); !field.is_null()) {
+            level_fields_[AMBIENT_FIELD] = std::to_string(field.value());
+        }
+    } catch (const std::exception&) { // NOLINT(bugprone-empty-catch): the field is optional
+    }
+
     // Resolve base directory from ldtk_path (no std::filesystem)
     std::string base_dir;
     auto last_slash = ldtk_path.find_last_of('/');
@@ -247,5 +263,43 @@ bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
                  grid_h_);
     return true;
 }
+
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+bool Tilemap::show_picture(SDL_Renderer* renderer, const std::string& picture_path) {
+    SDL_Surface* surface = IMG_Load(picture_path.c_str());
+    if (!surface) {
+        spdlog::error("Failed to load picture '{}': {}", picture_path, SDL_GetError());
+        return false;
+    }
+    const int width = surface->w;
+    const int height = surface->h;
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_DestroySurface(surface);
+    if (!texture) {
+        spdlog::error("Failed to create a texture for '{}': {}", picture_path, SDL_GetError());
+        return false;
+    }
+    SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_PIXELART);
+
+    for (SDL_Texture* old : textures_) {
+        SDL_DestroyTexture(old);
+    }
+    textures_.assign(1, texture);
+    TileData picture{};
+    picture.src = {0, 0, width, height};
+    tiles_.assign(1, picture);
+
+    for (int gy = 0; gy < grid_h_; ++gy) {
+        for (int gx = 0; gx < grid_w_; ++gx) {
+            const bool edge = gx == 0 || gy == 0 || gx == grid_w_ - 1 || gy == grid_h_ - 1;
+            collision_grid_[static_cast<size_t>(gy) * static_cast<size_t>(grid_w_) +
+                            static_cast<size_t>(gx)] = edge;
+        }
+    }
+    spdlog::info("Showing picture '{}' ({}x{}) in place of the level's tiles", picture_path, width,
+                 height);
+    return true;
+}
+#endif
 
 } // namespace raven

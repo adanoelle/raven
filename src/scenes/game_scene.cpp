@@ -40,6 +40,21 @@
 
 namespace raven {
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+namespace {
+
+/// Fixed steps between looks at the mockup's file for a change.
+constexpr int MOCKUP_WATCH_STEPS = 60;
+
+/// When a file was last written, or 0 where there is no such file.
+SDL_Time picture_time(const std::string& path) {
+    SDL_PathInfo info{};
+    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
+}
+
+} // namespace
+#endif
+
 GameScene::GameScene(ClassId::Id player_class) : selected_class_(player_class) {}
 
 void GameScene::on_enter(Game& game) {
@@ -77,8 +92,23 @@ void GameScene::on_enter(Game& game) {
 
     // Enter first room
     const auto* stage = stage_loader_.get(current_stage_);
-    if (stage) {
-        enter_room(game, stage->level);
+    std::string first_room = stage ? stage->level : std::string{};
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    // The prototype can start in another room, to look at a palette lit:
+    // `just lit-live` names the forest edge's test room. The first stage's
+    // waves still run there.
+    if (const char* room = SDL_getenv("RAVEN_START_ROOM"); room && *room) {
+        first_room = room;
+    }
+    // A painted mockup can stand in for that room's tiles: `just mockup-lit`.
+    mockup_path_.clear();
+    if (const char* picture = SDL_getenv("RAVEN_MOCKUP"); picture && *picture) {
+        mockup_path_ = picture;
+        mockup_room_ = first_room;
+    }
+#endif
+    if (!first_room.empty()) {
+        enter_room(game, first_room);
     } else {
         // Fallback: load the test room if no stages available
         tilemap_.load(game.renderer().sdl_renderer(), paths::asset("assets/maps/raven.ldtk"),
@@ -150,6 +180,32 @@ void GameScene::enter_room(Game& game, const std::string& level) {
     }
 
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    // A level names its own lighting in LDtk: which tables, and how dark.
+    // A level that names none gets the defaults. The debug overlay can
+    // still change either until the next room.
+    {
+        auto& lighting = game.registry().ctx().emplace<LightingSettings>();
+        lighting.table_set = default_table_set();
+        if (const std::string* name = tilemap_.level_field(Tilemap::LIGHTING_FIELD)) {
+            if (const int set = table_set_named(*name); set >= 0) {
+                lighting.table_set = set;
+            } else {
+                spdlog::warn("Room '{}' asks for lighting '{}', which is not a table set", level,
+                             *name);
+            }
+        }
+        lighting.ambient = LightingSettings{}.ambient;
+        if (const std::string* ambient = tilemap_.level_field(Tilemap::AMBIENT_FIELD)) {
+            lighting.ambient = SDL_atoi(ambient->c_str());
+        }
+        spdlog::info("Room '{}' is lit with the '{}' tables at ambient {}", level,
+                     LIGHTING_TABLE_SETS[lighting.table_set].id, lighting.ambient);
+    }
+    showing_mockup_ = !mockup_path_.empty() && level == mockup_room_;
+    if (showing_mockup_) {
+        mockup_time_ = picture_time(mockup_path_);
+        tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
+    }
     fires_.clear();
     for (const auto* fire : tilemap_.find_all_spawns("Fire")) {
         fires_.push_back({fire->x, fire->y});
@@ -231,6 +287,15 @@ void GameScene::update(Game& game, float dt) {
     const auto& input = game.input().state();
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
     light_time_ = std::fmod(light_time_ + dt, 3600.f);
+    // Show the mockup again when its file is written, so saving in the
+    // paint program changes the room.
+    if (showing_mockup_ && ++mockup_watch_ >= MOCKUP_WATCH_STEPS) {
+        mockup_watch_ = 0;
+        if (const SDL_Time now = picture_time(mockup_path_); now != 0 && now != mockup_time_) {
+            mockup_time_ = now;
+            tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
+        }
+    }
 #endif
 
     // Run ECS systems in order
@@ -382,7 +447,7 @@ void GameScene::apply_lighting(Game& game, float alpha) {
             x = prev->x + (tf.x - prev->x) * alpha;
             y = prev->y + (tf.y - prev->y) * alpha;
         }
-        return Light{x, y, static_cast<float>(radius), level, false};
+        return Light{x, y, static_cast<float>(radius), level, LightTint::None};
     };
 
     // Fires placed in the room ("Fire" entities in LDtk). The light swells
@@ -402,7 +467,7 @@ void GameScene::apply_lighting(Game& game, float alpha) {
         lights.push_back({fires_[i].x + 1.5f * sway, fires_[i].y + 0.8f * breath,
                           static_cast<float>(settings.fire_radius) + 0.5f * flicker * breath,
                           settings.fire_level + static_cast<int>(std::lround(flicker * breath)),
-                          false});
+                          LightTint::Warm});
     }
 
     for (auto [entity, player, tf] : reg.view<Player, Transform2D>().each()) {
@@ -424,7 +489,9 @@ void GameScene::apply_lighting(Game& game, float alpha) {
         Light light = light_at(entity, tf, settings.bullet_radius,
                                settings.bullet_level + jump * settings.bullet_crackle / 2);
         // Enemy fire is electric: its light is the cool one
-        light.cool = bullet.owner == Bullet::Owner::Enemy;
+        if (bullet.owner == Bullet::Owner::Enemy) {
+            light.tint = LightTint::Cool;
+        }
         lights.push_back(light);
     }
     game.renderer().apply_lighting(settings, lights);

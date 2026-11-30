@@ -206,9 +206,12 @@ None of these has been checked against what Pigment does today.
 5. **What the old setting leaves behind.** The runic glow, the Runic Golem
    character and the four environment moods in the Creative Vision belong to the
    earlier setting. Each needs a replacement or a place in the new one.
-6. **Tables per area.** The prototype can switch between table sets from its
-   debug panel. Choosing the set by area, from level data, has not been built.
-7. **The light's colors.** A colored light is a layer of the tables, made by
-   Pigment's `--light` option from one color. The forest edge has one, the
-   prototype's blue (`#6aa5d2`). Which lights each area has, and their colors,
-   is undecided.
+6. **Tables per area.** A level names its lighting tables, and optionally its
+   ambient light, in two fields on the level in LDtk (`lighting` and `ambient`).
+   The forest edge test room does. What is not built: more than two table sets,
+   and lights that differ by area beyond the colors in the tables.
+7. **The lights' colors.** A colored light is a layer of the tables, made by
+   Pigment's `--light` option from one color. The forest edge has two: the
+   prototype's blue (`#6aa5d2`) for electric light, and an orange (`#e8843a` at
+   40%) for fire. Both are first guesses. Which lights each area has, and their
+   colors, is undecided; the lighting pass can hold three per area.

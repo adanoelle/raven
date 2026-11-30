@@ -3,8 +3,8 @@
 //
 // Drawn as a square over the light's reach with additive blending. The
 // colour modulation carries the light's strength at its centre: red is
-// sixteenths of a ramp step, over 255, and green is the part of that
-// which is cool light. The falloff is (1 - (d/r)^2)^2: smooth at the
+// sixteenths of a ramp step, over 255; green is the part of that which
+// is cool light and blue the part which is warm light. The falloff is (1 - (d/r)^2)^2: smooth at the
 // centre and at the edge.
 
 Texture2D u_texture : register(t0, space2);

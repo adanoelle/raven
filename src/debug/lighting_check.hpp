@@ -10,8 +10,10 @@ class Renderer;
 
 /// @brief Check that the lighting pass works on this machine's GPU driver.
 ///
-/// Draws one room three ways (as drawn, with ambient light only, and with
-/// a plain light and a cool light) and reads the frames back. The pass
+/// Draws one room four ways (as drawn, with ambient light only, with a
+/// plain light and a cool light, and with a warm light) and reads the
+/// frames back. Where the tables have a layer for warm light, the warm
+/// light must leave its surroundings warmer than the plain one does. The pass
 /// works when the ambient shift changed the room, the plain light made
 /// its surroundings lighter, the cool light made its surroundings bluer,
 /// and pixels out of reach of both lights were left alone. Those hold

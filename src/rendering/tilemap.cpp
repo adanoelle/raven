@@ -25,8 +25,9 @@ Tilemap::~Tilemap() {
 Tilemap::Tilemap(Tilemap&& other) noexcept
     : textures_(std::exchange(other.textures_, {})), tiles_(std::move(other.tiles_)),
       collision_grid_(std::move(other.collision_grid_)), spawns_(std::move(other.spawns_)),
-      width_px_(other.width_px_), height_px_(other.height_px_), cell_size_(other.cell_size_),
-      grid_w_(other.grid_w_), grid_h_(other.grid_h_), loaded_(other.loaded_) {
+      level_fields_(std::move(other.level_fields_)), width_px_(other.width_px_),
+      height_px_(other.height_px_), cell_size_(other.cell_size_), grid_w_(other.grid_w_),
+      grid_h_(other.grid_h_), loaded_(other.loaded_) {
     other.loaded_ = false;
 }
 
@@ -37,6 +38,7 @@ Tilemap& Tilemap::operator=(Tilemap&& other) noexcept {
         tiles_ = std::move(other.tiles_);
         collision_grid_ = std::move(other.collision_grid_);
         spawns_ = std::move(other.spawns_);
+        level_fields_ = std::move(other.level_fields_);
         width_px_ = other.width_px_;
         height_px_ = other.height_px_;
         cell_size_ = other.cell_size_;
@@ -135,6 +137,11 @@ std::optional<int> SpawnPoint::field_int(const std::string& field) const {
         return std::nullopt;
     }
     return value;
+}
+
+const std::string* Tilemap::level_field(const std::string& field) const {
+    const auto it = level_fields_.find(field);
+    return it != level_fields_.end() ? &it->second : nullptr;
 }
 
 const SpawnPoint* Tilemap::find_spawn(const std::string& name) const {

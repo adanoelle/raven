@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace raven {
@@ -13,17 +14,32 @@ namespace raven {
 /// @brief One set of lookup tables: a directory holding ramps.png and
 /// reverse.png, and table.json when Pigment wrote them.
 struct LightingTableSet {
+    const char* id;        ///< What a level calls it, in its "lighting" field in LDtk.
     const char* name;      ///< What the debug overlay calls it.
     const char* directory; ///< Relative to the executable, as paths::asset() takes it.
 };
 
 /// The table sets the prototype can switch between.
 inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
-    {"Whole game (guessed from the art)", "assets/data/lighting"},
-    {"Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
+    {"whole-game", "Whole game (guessed from the art)", "assets/data/lighting"},
+    {"forest-edge", "Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
 };
 
-/// @brief The table set the game starts with.
+/// @brief Find a table set by the name levels use for it.
+/// @param id The value of a level's "lighting" field.
+/// @return An index into LIGHTING_TABLE_SETS, or -1 if no set has that name.
+[[nodiscard]] inline int table_set_named(std::string_view id) {
+    int index = 0;
+    for (const auto& set : LIGHTING_TABLE_SETS) {
+        if (id == set.id) {
+            return index;
+        }
+        ++index;
+    }
+    return -1;
+}
+
+/// @brief The table set for a level that names none.
 ///
 /// The first, unless the environment variable RAVEN_LIGHTING_TABLES names
 /// another by its index, as `just lit-live` does.
@@ -52,6 +68,7 @@ struct LightingSettings {
                                 ///< overlap, in sixteenths of a step.
     int cool_full = 24;         ///< Cool light at which a pixel is fully tinted,
                                 ///< sixteenths of a step; 0 turns the tint off.
+    int warm_full = 24;         ///< The same for warm light.
     bool light_sprites = false; ///< Light sprites as well as tiles. Off, the pass
                                 ///< runs before sprites are drawn: players,
                                 ///< enemies and bullets keep their drawn colours.
@@ -63,13 +80,27 @@ struct LightingSettings {
     int table_reloads = 0;               ///< Raise to read the tables from disk again.
 };
 
+/// @brief What colour a light gives to what it brightens.
+///
+/// Each coloured kind reads a layer of the ramps table, found by the name
+/// Pigment gave it. Tables without that layer leave the light plain.
+enum class LightTint {
+    None, ///< Brightens only.
+    Cool, ///< Electric light: the layer named COOL_LAYER_NAME.
+    Warm, ///< Firelight: the layer named WARM_LAYER_NAME.
+};
+
+/// The names of the coloured lights' layers, as `pigment table --light` is given them.
+inline constexpr const char* COOL_LAYER_NAME = "Electric";
+inline constexpr const char* WARM_LAYER_NAME = "Ember";
+
 /// @brief One light for one frame, in virtual-resolution pixels.
 struct Light {
-    float x = 0.f;      ///< Centre X.
-    float y = 0.f;      ///< Centre Y.
-    float radius = 0.f; ///< Reach in pixels.
-    int level = 0;      ///< Light added at the centre, in sixteenths of a ramp step.
-    bool cool = false;  ///< Cool light: tints what it lights blue-white.
+    float x = 0.f;                    ///< Centre X.
+    float y = 0.f;                    ///< Centre Y.
+    float radius = 0.f;               ///< Reach in pixels.
+    int level = 0;                    ///< Light added at the centre, in sixteenths of a ramp step.
+    LightTint tint = LightTint::None; ///< The colour it gives what it lights.
 };
 
 /// @brief Resolves the drawn world through the lighting shader.
@@ -106,6 +137,10 @@ class LightingPass {
     /// @return True if apply() will do anything.
     [[nodiscard]] bool ready() const { return state_ != nullptr; }
 
+    /// @brief Whether the loaded tables have a layer for warm light.
+    /// @return True if a LightTint::Warm light tints what it lights.
+    [[nodiscard]] bool has_warm_layer() const { return warm_layer_ > 0; }
+
     /// @brief Draw `source` into `target` through the lighting shader.
     /// @param source The world as drawn, in colour.
     /// @param target The render target that receives the lit frame.
@@ -117,7 +152,7 @@ class LightingPass {
     /// @brief Read back the light buffer as apply() last drew it.
     ///
     /// For checks: red is the light at each pixel in sixteenths of a step,
-    /// green the cool part of it.
+    /// green the cool part of it and blue the warm part.
     /// @return A new surface the caller destroys, or null on failure.
     [[nodiscard]] SDL_Surface* read_light_buffer();
 
@@ -137,8 +172,9 @@ class LightingPass {
     SDL_Texture* white_ = nullptr; ///< One white pixel: the texture a light square draws.
     int steps_ = 0;                ///< Width of the ramps table.
     int ramps_count_ = 0;          ///< Ramps in one layer of the table.
-    int layers_ = 2;               ///< Layers of the ramps table. The second, where
-                                   ///< there is one, is the ramps under cool light.
+    int layers_ = 2;               ///< Layers of the ramps table.
+    int cool_layer_ = 1;           ///< The layer cool light reads; 0 if there is none.
+    int warm_layer_ = 0;           ///< The layer warm light reads; 0 if there is none.
 
     /// @brief Create a fragment shader from whichever format the device takes.
     SDL_GPUShader* create_shader(const unsigned char* spv, size_t spv_size,

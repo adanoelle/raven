@@ -49,6 +49,13 @@ class Tilemap {
     /// @brief Identifier of the IntGrid layer whose non-zero cells are solid.
     static constexpr const char* COLLISION_LAYER = "Collision";
 
+    /// @brief The level's lighting table set: a String field, an id from
+    /// LIGHTING_TABLE_SETS. Null leaves the default.
+    static constexpr const char* LIGHTING_FIELD = "lighting";
+    /// @brief The level's ambient light in ramp steps: an Int field,
+    /// negative darkens. Null leaves the default.
+    static constexpr const char* AMBIENT_FIELD = "ambient";
+
     Tilemap() = default;
     ~Tilemap();
 
@@ -63,6 +70,19 @@ class Tilemap {
     /// @param level_name Name of the level to load.
     /// @return True on success.
     bool load(SDL_Renderer* renderer, const std::string& ldtk_path, const std::string& level_name);
+
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    /// @brief Draw one picture in place of the level's tiles.
+    ///
+    /// For looking at a painted mockup of an area under the game's lighting
+    /// before it is cut into tiles. The loaded level keeps its entities;
+    /// only its outermost ring of cells stays solid, since the picture's
+    /// layout is not the level's.
+    /// @param renderer SDL renderer for texture creation.
+    /// @param picture_path Path to a PNG, drawn from the level's top left.
+    /// @return True if the picture was loaded; the level is unchanged if not.
+    bool show_picture(SDL_Renderer* renderer, const std::string& picture_path);
+#endif
 
     /// @brief Initialise the collision grid directly (for tests and procedural gen).
     /// @param w Grid width in cells.
@@ -105,6 +125,13 @@ class Tilemap {
     /// @return Vector of pointers to matching spawn points.
     [[nodiscard]] std::vector<const SpawnPoint*> find_all_spawns(const std::string& name) const;
 
+    /// @brief Read one of the level's own custom fields, set on the level in LDtk.
+    ///
+    /// Only the fields in LEVEL_FIELDS are read; Int fields come as text.
+    /// @param field The field's identifier in LDtk.
+    /// @return The value, or nullptr if the level has no such field or it is null.
+    [[nodiscard]] const std::string* level_field(const std::string& field) const;
+
     /// @brief Level width in pixels.
     [[nodiscard]] int width_px() const { return width_px_; }
 
@@ -128,6 +155,7 @@ class Tilemap {
     std::vector<TileData> tiles_;
     std::vector<bool> collision_grid_; ///< Row-major, true = solid.
     std::vector<SpawnPoint> spawns_;
+    std::unordered_map<std::string, std::string> level_fields_;
     int width_px_ = 0;
     int height_px_ = 0;
     int cell_size_ = 0;
