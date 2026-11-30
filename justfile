@@ -35,6 +35,45 @@ bench-lit:
     cmake --build build-bench -j$(nproc)
     ./build-bench/bin/raven --bench-lighting lighting-benchmark.csv
 
+# Rebuild the forest edge's lighting tables from its Pigment project.
+# Needs Pigment's command-line tool: `just cli` in the Pigment repository,
+# then put the binary on PATH or name it in PIGMENT.
+lighting-tables:
+    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2
+    ${PIGMENT:-pigment} export art/palettes/forest-edge.pigment --name "Raven forest edge" --gpl art/palettes/forest-edge.gpl --png-grid art/palettes/forest-edge.png
+
+# Rebuild the forest edge's tables each time its Pigment project is saved,
+# or Pigment's command-line tool is rebuilt (`just cli-watch` in Pigment).
+# The running game reads them again by itself. Ctrl+C stops it.
+lighting-watch:
+    #!/usr/bin/env bash
+    project=art/palettes/forest-edge.pigment
+    tool=$(command -v "${PIGMENT:-pigment}")
+    if [ -z "$tool" ]; then
+        echo "No '${PIGMENT:-pigment}' on PATH: run 'just cli' in Pigment, or name the binary in PIGMENT" >&2
+        exit 1
+    fi
+    echo "Watching $project and $tool"
+    last=
+    while true; do
+        # -L: the tool is usually a link to Pigment's build directory
+        now="$(stat -c %Y "$project" 2>/dev/null) $(stat -L -c %Y "$tool" 2>/dev/null)"
+        if [ "$now" != "$last" ]; then
+            last=$now
+            just lighting-tables || echo "The tables were not rebuilt; the game keeps the last good ones"
+        fi
+        sleep 0.5
+    done
+
+# Run the lighting prototype with the forest edge's tables rebuilt as its
+# Pigment project is saved: edit a ramp, save, and the game changes.
+lit-live:
+    #!/usr/bin/env bash
+    just lighting-watch &
+    watcher=$!
+    trap 'kill $watcher 2>/dev/null' EXIT
+    RAVEN_LIGHTING_TABLES=1 just run-lit
+
 # Compile the shaders in src/rendering/shaders/ to the committed headers
 shaders:
     nix develop .#shaders -c src/rendering/shaders/build.sh

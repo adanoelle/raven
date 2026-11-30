@@ -1,0 +1,116 @@
+# Working with Pigment
+
+How to work on Raven's palettes and lighting with Pigment open beside the game,
+and how to change Pigment itself while doing so. For what Pigment is, see
+[Pigment — Palette Tool](pigment.md); for which colors and why, see
+[World and Color Script](color-script.md).
+
+Pigment is developed alongside Raven, and Raven is its first user. The rules for
+what goes into Pigment, and where, are a decision record in Pigment's own book
+(ADR-0021 there). This page covers only the day-to-day.
+
+---
+
+## What lives where
+
+Raven depends on files that Pigment writes, never on Pigment's code. All of them
+are committed here, so the game builds without Pigment installed.
+
+| File                                | What it is                                  | Made by          |
+| ----------------------------------- | ------------------------------------------- | ---------------- |
+| `art/palettes/forest-edge.pigment`  | The palette: the source of truth. Edit this | You, in Pigment  |
+| `art/palettes/forest-edge.gpl`      | The same swatches as a palette for Aseprite | `pigment export` |
+| `art/palettes/forest-edge.png`      | The swatches as an image, one ramp a row    | `pigment export` |
+| `assets/data/lighting/forest-edge/` | The lookup tables the lighting shader reads | `pigment table`  |
+
+Never edit the last three by hand: the next export overwrites them. The layout
+of the tables is described in Pigment's command-line reference.
+
+In Pigment, **open** the `.pigment` file (Ctrl+O). Importing the `.gpl` builds
+new ramps from its colors and is not the same palette.
+
+## One-time setup
+
+1. Check Pigment out at `~/src/pigment` and run `just cli` there. That builds
+   the command-line tool, `pigment`.
+2. Have `pigment` on your `PATH`. The Nix configuration's `gamedev` aspect links
+   `~/.local/bin/pigment` to that build. Without it, set `PIGMENT` to the
+   binary's path when running the recipes below.
+
+## The loop
+
+| You want to                   | Run              | Where   |
+| ----------------------------- | ---------------- | ------- |
+| See lighting change as you go | `just lit-live`  | Raven   |
+| Edit the palette              | `just dev`       | Pigment |
+| Change the tool itself        | `just cli-watch` | Pigment |
+
+`just lit-live` starts the game on the forest edge's tables and watches two
+things: the palette's project file and the `pigment` binary. When either changes
+it rebuilds the tables and the Aseprite palette, and the running game reads the
+tables again within a second.
+
+So there are two loops, and both end in the game:
+
+- **Edit a ramp** in Pigment and save. The game changes.
+- **Edit Pigment's code** with `just cli-watch` running. The tool is rebuilt,
+  the tables are rebuilt, the game changes.
+
+The pieces also run on their own: `just lighting-tables` rebuilds once,
+`just lighting-watch` is the watcher without the game, and in the game's F1
+panel "Reload tables" reads the files again.
+
+## Changing the light
+
+A colored light is one layer of the tables, made from one color. The forest edge
+has one, named in the `lighting-tables` recipe in the `justfile`:
+
+```
+--light Electric=#6aa5d2
+```
+
+Change the color, or add `:40` after it to move colors 40% of the way to it
+where the default is 70%. Ramps that light should not act on are named there
+too, with `--unlit`.
+
+## When Pigment refuses a palette
+
+`pigment table` writes nothing when one color would stand for two ramps, because
+the shader finds a pixel's ramp from its color alone. The terminal names the two
+ramps and the color, and the game keeps the last good tables.
+
+The usual causes:
+
+- **Linked ramps.** Linking shares dark swatches between ramps on purpose. For
+  lit ramps, either do not link them, or keep the shared swatches darker than
+  lightness 0.15, where they count as outline and are never lit.
+- **Two ramps that drifted together.** `pigment check` lists near-duplicates
+  before they collide.
+
+A warning that two swatches of one ramp share a step is not a refusal: the two
+become one color under light. Space swatches at least 0.08 apart in lightness.
+
+## Drawing for lit art
+
+- Draw 4 to 6 swatches a ramp. The tables stretch each ramp to 24 steps; the
+  light moves along those.
+- Keep the lightest swatch at or below lightness 0.76 and the darkest lit one at
+  or above 0.24, so light and shadow have room.
+- Keep outline colors below lightness 0.15.
+- Use only palette colors. A color the tables do not know is left as drawn,
+  which is right for bullets and the HUD and wrong for a wall.
+
+## When something in Pigment gets in the way
+
+File it in Pigment's repository with the `found-making-raven` label. What slows
+Raven down is what will slow a buyer down, so that list is Pigment's roadmap.
+
+If Raven needs something Pigment cannot do, it is built in Pigment's
+command-line tool first, where it may be specific to Raven. Whether it ever
+reaches the app is decided separately.
+
+## Committing
+
+After a palette change, commit the project file and everything exported from it
+together: the `.pigment`, the `.gpl`, the `.png` and the tables directory. A
+commit with only some of them leaves the game and the palette disagreeing.

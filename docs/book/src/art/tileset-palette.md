@@ -8,6 +8,10 @@ new alien threat.
 aftermath" — not bleak post-apocalypse, but a world that has moved on. There is
 sadness in the ruins but also beauty in how nature has embraced them.
 
+> **Setting under revision (2026-11-29).** The
+> [World and Color Script](color-script.md) replaces the runic setting and
+> the level variants on this page. The guidance on building ramps stands.
+
 ---
 
 ## Camera and Lighting Context

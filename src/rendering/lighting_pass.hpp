@@ -4,10 +4,36 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
 namespace raven {
+
+/// @brief One set of lookup tables: a directory holding ramps.png and
+/// reverse.png, and table.json when Pigment wrote them.
+struct LightingTableSet {
+    const char* name;      ///< What the debug overlay calls it.
+    const char* directory; ///< Relative to the executable, as paths::asset() takes it.
+};
+
+/// The table sets the prototype can switch between.
+inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
+    {"Whole game (guessed from the art)", "assets/data/lighting"},
+    {"Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
+};
+
+/// @brief The table set the game starts with.
+///
+/// The first, unless the environment variable RAVEN_LIGHTING_TABLES names
+/// another by its index, as `just lit-live` does.
+/// @return An index into LIGHTING_TABLE_SETS.
+[[nodiscard]] inline int default_table_set() {
+    const char* value = SDL_getenv("RAVEN_LIGHTING_TABLES");
+    const int last =
+        static_cast<int>(sizeof(LIGHTING_TABLE_SETS) / sizeof(LIGHTING_TABLE_SETS[0])) - 1;
+    return value ? std::clamp(SDL_atoi(value), 0, last) : 0;
+}
 
 /// @brief Tunable values for the shader lighting prototype (ADR-0028).
 ///
@@ -32,6 +58,9 @@ struct LightingSettings {
     int fire_radius = 54;       ///< Radius of the light a placed fire gives, in pixels.
     int fire_level = 44;        ///< That light's strength at its centre, sixteenths of a step.
     int fire_flicker = 6;       ///< How far the strength swells and sinks, sixteenths of a step.
+    int table_set = default_table_set(); ///< Which lookup tables to light with;
+                                         ///< an index into LIGHTING_TABLE_SETS.
+    int table_reloads = 0;               ///< Raise to read the tables from disk again.
 };
 
 /// @brief One light for one frame, in virtual-resolution pixels.
@@ -59,11 +88,16 @@ class LightingPass {
     /// @param renderer The SDL renderer; must be the "gpu" renderer.
     /// @param ramps_path PNG of the ramps, one row per ramp.
     /// @param reverse_path PNG mapping colour to ramp and step.
+    /// @param description_path JSON written beside the tables by `pigment
+    ///        table`, which says how many layers the ramps have. Where there
+    ///        is no such file the ramps are taken to have two: as drawn, and
+    ///        under the cool light.
     /// @param width Width of the frames apply() will be given, in pixels.
     /// @param height Height of those frames.
     /// @return True when the pass is ready to use.
     bool init(SDL_Renderer* renderer, const std::string& ramps_path,
-              const std::string& reverse_path, int width, int height);
+              const std::string& reverse_path, const std::string& description_path, int width,
+              int height);
 
     /// @brief Release everything init() created.
     void shutdown();
@@ -102,7 +136,9 @@ class LightingPass {
     SDL_Texture* light_buffer_ = nullptr;
     SDL_Texture* white_ = nullptr; ///< One white pixel: the texture a light square draws.
     int steps_ = 0;                ///< Width of the ramps table.
-    int ramps_count_ = 0;          ///< Ramps in one layer of the table (half its height).
+    int ramps_count_ = 0;          ///< Ramps in one layer of the table.
+    int layers_ = 2;               ///< Layers of the ramps table. The second, where
+                                   ///< there is one, is the ramps under cool light.
 
     /// @brief Create a fragment shader from whichever format the device takes.
     SDL_GPUShader* create_shader(const unsigned char* spv, size_t spv_size,

@@ -4,7 +4,22 @@
 
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
+#include <iterator>
+#include <string>
+
 namespace {
+
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+/// Frames between looks at the tables' file for a change.
+constexpr int TABLE_WATCH_FRAMES = 30;
+
+/// When the file was last written, or 0 where there is no such file.
+SDL_Time modified_time(const std::string& path) {
+    SDL_PathInfo info{};
+    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
+}
+#endif
 
 /// @brief Create the 480x270 texture the game draws into.
 SDL_Texture* create_virtual_target(SDL_Renderer* renderer) {
@@ -171,8 +186,11 @@ void Renderer::init_lighting() {
     if (!lit_target_) {
         return;
     }
-    lighting_.init(renderer_, paths::asset("assets/data/lighting/ramps.png"),
-                   paths::asset("assets/data/lighting/reverse.png"), VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    const std::string directory = LIGHTING_TABLE_SETS[table_set_].directory;
+    lighting_.init(renderer_, paths::asset(directory + "/ramps.png"),
+                   paths::asset(directory + "/reverse.png"),
+                   paths::asset(directory + "/table.json"), VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    tables_modified_ = modified_time(paths::asset(directory + "/table.json"));
 }
 #endif
 
@@ -206,6 +224,25 @@ void Renderer::begin_frame() {
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
 void Renderer::apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
                               int passes) {
+    // The debug overlay picks the tables and asks for them to be read again.
+    const int set =
+        std::clamp(settings.table_set, 0, static_cast<int>(std::size(LIGHTING_TABLE_SETS)) - 1);
+    if (set != table_set_ || settings.table_reloads != table_reloads_) {
+        table_set_ = set;
+        table_reloads_ = settings.table_reloads;
+        init_lighting();
+    }
+    // Tables written again while the game runs (`just lighting-watch`) are
+    // picked up without a restart. Pigment writes table.json last.
+    if (++table_watch_frame_ >= TABLE_WATCH_FRAMES) {
+        table_watch_frame_ = 0;
+        const std::string description =
+            paths::asset(std::string(LIGHTING_TABLE_SETS[table_set_].directory) + "/table.json");
+        if (modified_time(description) != tables_modified_) {
+            spdlog::info("Lighting: the tables changed on disk; reading them again");
+            init_lighting();
+        }
+    }
     if (!lighting_.ready() || !render_target_ || !lit_target_ ||
         current_target_ != render_target_) {
         return;

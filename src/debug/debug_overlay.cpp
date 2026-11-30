@@ -9,6 +9,8 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlrenderer3.h>
 
+#include <iterator>
+
 namespace raven {
 
 void DebugOverlay::init(SDL_Window* window, SDL_Renderer* renderer) {
@@ -135,6 +137,13 @@ void DebugOverlay::panel_lighting(entt::registry& reg) {
     ImGui::SliderInt("Fire radius", &settings.fire_radius, 0, 160);
     ImGui::SliderInt("Fire strength /16", &settings.fire_level, 0, 96);
     ImGui::SliderInt("Fire flicker /16", &settings.fire_flicker, 0, 16);
+    ImGui::Separator();
+    for (int i = 0; i < static_cast<int>(std::size(LIGHTING_TABLE_SETS)); ++i) {
+        ImGui::RadioButton(LIGHTING_TABLE_SETS[i].name, &settings.table_set, i);
+    }
+    if (ImGui::Button("Reload tables")) {
+        ++settings.table_reloads;
+    }
     ImGui::End();
 }
 #endif
