@@ -55,7 +55,9 @@ forest-edge-mockup:
     out=art/mockups/forest-edge.aseprite
     if [ -e "$out" ]; then echo "$out exists; delete it to start again" >&2; exit 1; fi
     mkdir -p art/mockups
-    aseprite -b --script-param palette="$PWD/art/palettes/forest-edge.gpl" \
+    # The ground starts as the middle swatch of Grass
+    fill=$(python3 -c 'import json; d=[r for r in json.load(open("assets/data/lighting/forest-edge/table.json"))["ramps"] if r["name"]=="Grass"][0]["drawn"]; print(d[len(d)//2]["color"][1:])')
+    aseprite -b --script-param palette="$PWD/art/palettes/forest-edge.gpl" --script-param fill="$fill" \
         --script-param out="$PWD/$out" --script tools/gen_mockup.lua
 
 # Make the forest edge's tileset file, art/tiles/forest-edge.aseprite, filled
