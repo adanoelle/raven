@@ -11,7 +11,7 @@
 	"iid": "a0000001-0000-0000-0000-000000000001",
 	"jsonVersion": "1.5.3",
 	"appBuildId": 473702,
-	"nextUid": 37,
+	"nextUid": 39,
 	"identifierStyle": "Capitalize",
 	"toc": [],
 	"worldLayout": "Free",
@@ -742,7 +742,82 @@
 		],
 		"enums": [],
 		"externalEnums": [],
-		"levelFields": []
+		"levelFields": [
+			{
+				"identifier": "lighting",
+				"doc": "Lighting tables this level is lit with, e.g. forest-edge. Null for the default.",
+				"__type": "String",
+				"uid": 37,
+				"type": "F_String",
+				"isArray": false,
+				"canBeNull": true,
+				"arrayMinLength": null,
+				"arrayMaxLength": null,
+				"editorDisplayMode": "Hidden",
+				"editorDisplayScale": 1,
+				"editorDisplayPos": "Above",
+				"editorLinkStyle": "StraightArrow",
+				"editorDisplayColor": null,
+				"editorAlwaysShow": false,
+				"editorShowInWorld": true,
+				"editorCutLongValues": true,
+				"editorTextSuffix": null,
+				"editorTextPrefix": null,
+				"useForSmartColor": false,
+				"exportToToc": false,
+				"searchable": false,
+				"min": null,
+				"max": null,
+				"regex": null,
+				"acceptFileTypes": null,
+				"defaultOverride": null,
+				"textLanguageMode": null,
+				"symmetricalRef": false,
+				"autoChainRef": true,
+				"allowOutOfLevelRef": true,
+				"allowedRefs": "OnlySame",
+				"allowedRefsEntityUid": null,
+				"allowedRefTags": [],
+				"tilesetUid": null
+			},
+			{
+				"identifier": "ambient",
+				"doc": "Ambient light in ramp steps; negative darkens. Null for the default.",
+				"__type": "Int",
+				"uid": 38,
+				"type": "F_Int",
+				"isArray": false,
+				"canBeNull": true,
+				"arrayMinLength": null,
+				"arrayMaxLength": null,
+				"editorDisplayMode": "Hidden",
+				"editorDisplayScale": 1,
+				"editorDisplayPos": "Above",
+				"editorLinkStyle": "StraightArrow",
+				"editorDisplayColor": null,
+				"editorAlwaysShow": false,
+				"editorShowInWorld": true,
+				"editorCutLongValues": true,
+				"editorTextSuffix": null,
+				"editorTextPrefix": null,
+				"useForSmartColor": false,
+				"exportToToc": false,
+				"searchable": false,
+				"min": null,
+				"max": null,
+				"regex": null,
+				"acceptFileTypes": null,
+				"defaultOverride": null,
+				"textLanguageMode": null,
+				"symmetricalRef": false,
+				"autoChainRef": true,
+				"allowOutOfLevelRef": true,
+				"allowedRefs": "OnlySame",
+				"allowedRefsEntityUid": null,
+				"allowedRefTags": [],
+				"tilesetUid": null
+			}
+		]
 	},
 	"levels": [
 		{
@@ -764,7 +839,24 @@
 			"__smartColor": "#ADADB5",
 			"__bgPos": null,
 			"externalRelPath": null,
-			"fieldInstances": [],
+			"fieldInstances": [
+				{
+					"__identifier": "lighting",
+					"__type": "String",
+					"__value": null,
+					"__tile": null,
+					"defUid": 37,
+					"realEditorValues": []
+				},
+				{
+					"__identifier": "ambient",
+					"__type": "Int",
+					"__value": null,
+					"__tile": null,
+					"defUid": 38,
+					"realEditorValues": []
+				}
+			],
 			"layerInstances": [
 				{
 					"__identifier": "Entities",
@@ -10058,7 +10150,24 @@
 			"__smartColor": "#ADADB5",
 			"__bgPos": null,
 			"externalRelPath": null,
-			"fieldInstances": [],
+			"fieldInstances": [
+				{
+					"__identifier": "lighting",
+					"__type": "String",
+					"__value": null,
+					"__tile": null,
+					"defUid": 37,
+					"realEditorValues": []
+				},
+				{
+					"__identifier": "ambient",
+					"__type": "Int",
+					"__value": null,
+					"__tile": null,
+					"defUid": 38,
+					"realEditorValues": []
+				}
+			],
 			"layerInstances": [
 				{
 					"__identifier": "Entities",
@@ -19416,7 +19525,24 @@
 			"__smartColor": "#ADADB5",
 			"__bgPos": null,
 			"externalRelPath": null,
-			"fieldInstances": [],
+			"fieldInstances": [
+				{
+					"__identifier": "lighting",
+					"__type": "String",
+					"__value": null,
+					"__tile": null,
+					"defUid": 37,
+					"realEditorValues": []
+				},
+				{
+					"__identifier": "ambient",
+					"__type": "Int",
+					"__value": null,
+					"__tile": null,
+					"defUid": 38,
+					"realEditorValues": []
+				}
+			],
 			"layerInstances": [
 				{
 					"__identifier": "Entities",
@@ -28527,7 +28653,31 @@
 			"__smartColor": "#ADADB5",
 			"__bgPos": null,
 			"externalRelPath": null,
-			"fieldInstances": [],
+			"fieldInstances": [
+				{
+					"__identifier": "lighting",
+					"__type": "String",
+					"__value": "forest-edge",
+					"__tile": null,
+					"defUid": 37,
+					"realEditorValues": [
+						{
+							"id": "V_String",
+							"params": [
+								"forest-edge"
+							]
+						}
+					]
+				},
+				{
+					"__identifier": "ambient",
+					"__type": "Int",
+					"__value": null,
+					"__tile": null,
+					"defUid": 38,
+					"realEditorValues": []
+				}
+			],
 			"layerInstances": [
 				{
 					"__identifier": "Entities",

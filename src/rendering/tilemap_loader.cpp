@@ -105,6 +105,22 @@ bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
     width_px_ = level->size.x;
     height_px_ = level->size.y;
 
+    // The level's own fields. The loader cannot list them, so each is asked
+    // for by name; asking for one the project does not define throws.
+    level_fields_.clear();
+    try {
+        if (const auto& field = level->getField<std::string>(LIGHTING_FIELD); !field.is_null()) {
+            level_fields_[LIGHTING_FIELD] = field.value();
+        }
+    } catch (const std::exception&) { // NOLINT(bugprone-empty-catch): the field is optional
+    }
+    try {
+        if (const auto& field = level->getField<int>(AMBIENT_FIELD); !field.is_null()) {
+            level_fields_[AMBIENT_FIELD] = std::to_string(field.value());
+        }
+    } catch (const std::exception&) { // NOLINT(bugprone-empty-catch): the field is optional
+    }
+
     // Resolve base directory from ldtk_path (no std::filesystem)
     std::string base_dir;
     auto last_slash = ldtk_path.find_last_of('/');

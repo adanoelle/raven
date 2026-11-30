@@ -480,6 +480,58 @@ def ground_layer(project, tileset_uid):
     return uids
 
 
+# Fields a level carries for the game: which lighting tables it is lit with
+# (an id from LIGHTING_TABLE_SETS in src/rendering/lighting_pass.hpp) and
+# its ambient light in ramp steps. Null leaves the game's default.
+LEVEL_FIELDS = [
+    ("lighting", "String", "Lighting tables this level is lit with, e.g. forest-edge. Null for the default."),
+    ("ambient", "Int", "Ambient light in ramp steps; negative darkens. Null for the default."),
+]
+LEVEL_LIGHTING = "forest-edge"
+
+
+def level_fields(project, level_name, values):
+    """Define the level fields once, and give every level an instance of each."""
+    defs = project["defs"]
+    template = next(e for e in defs["entities"] if e["identifier"] == "Exit")["fieldDefs"][0]
+    for identifier, kind, doc in LEVEL_FIELDS:
+        if not any(f["identifier"] == identifier for f in defs["levelFields"]):
+            field = copy.deepcopy(template)
+            field.update(
+                identifier=identifier,
+                doc=doc,
+                __type=kind,
+                type=f"F_{kind}",
+                uid=project["nextUid"],
+                canBeNull=True,
+                editorDisplayMode="Hidden",
+            )
+            project["nextUid"] += 1
+            defs["levelFields"].append(field)
+    for level in project["levels"]:
+        for identifier, kind, _ in LEVEL_FIELDS:
+            uid = next(f["uid"] for f in defs["levelFields"] if f["identifier"] == identifier)
+            instance = next(
+                (f for f in level["fieldInstances"] if f["__identifier"] == identifier), None
+            )
+            if instance is None:
+                instance = {
+                    "__identifier": identifier,
+                    "__type": kind,
+                    "__value": None,
+                    "__tile": None,
+                    "defUid": uid,
+                    "realEditorValues": [],
+                }
+                level["fieldInstances"].append(instance)
+            if level["identifier"] == level_name:
+                value = values.get(identifier)
+                instance["__value"] = value
+                instance["realEditorValues"] = (
+                    [] if value is None else [{"id": f"V_{kind}", "params": [value]}]
+                )
+
+
 def lay_out(rng):
     """The ground tile and, for some cells, the overlay tile of every cell."""
     height, width = len(ROOM), len(ROOM[0])
@@ -654,6 +706,7 @@ def build_level(project):
     for index, cell_xy in enumerate(FIRES):
         entities.append(entity(like("Fire"), "Fire", cell_xy, iid(30 + index), level))
     layers["Entities"]["entityInstances"] = entities
+    level_fields(project, LEVEL, {"lighting": LEVEL_LIGHTING})
     return len(ground), len(overlay), len(entities), len(auto)
 
 

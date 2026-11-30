@@ -159,6 +159,18 @@ Once the tileset file exists, `just forest-edge-room` leaves the tiles alone and
 rebuilds only the room. The placeholder tiles and the template are made by
 `tools/forest_edge_test_room.py` and `tools/gen_tileset_template.lua`.
 
+## Which rooms use the palette
+
+A level says which tables light it. In LDtk, select the level and set its
+`lighting` field to the palette's name, `forest-edge`; the game switches tables
+on entering the room. A level that leaves the field empty is lit with the
+whole-game tables. The `ambient` field sets how dark the room starts, in ramp
+steps (negative is darker); empty leaves the default.
+
+The names come from `LIGHTING_TABLE_SETS` in `src/rendering/lighting_pass.hpp`,
+where a new palette's tables are added. The F1 panel can still switch tables and
+ambient light by hand, until the next room.
+
 ## Changing the lights
 
 A colored light is one layer of the tables, made from one color. The forest edge

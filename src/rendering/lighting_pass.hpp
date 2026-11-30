@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace raven {
@@ -13,17 +14,32 @@ namespace raven {
 /// @brief One set of lookup tables: a directory holding ramps.png and
 /// reverse.png, and table.json when Pigment wrote them.
 struct LightingTableSet {
+    const char* id;        ///< What a level calls it, in its "lighting" field in LDtk.
     const char* name;      ///< What the debug overlay calls it.
     const char* directory; ///< Relative to the executable, as paths::asset() takes it.
 };
 
 /// The table sets the prototype can switch between.
 inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
-    {"Whole game (guessed from the art)", "assets/data/lighting"},
-    {"Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
+    {"whole-game", "Whole game (guessed from the art)", "assets/data/lighting"},
+    {"forest-edge", "Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
 };
 
-/// @brief The table set the game starts with.
+/// @brief Find a table set by the name levels use for it.
+/// @param id The value of a level's "lighting" field.
+/// @return An index into LIGHTING_TABLE_SETS, or -1 if no set has that name.
+[[nodiscard]] inline int table_set_named(std::string_view id) {
+    int index = 0;
+    for (const auto& set : LIGHTING_TABLE_SETS) {
+        if (id == set.id) {
+            return index;
+        }
+        ++index;
+    }
+    return -1;
+}
+
+/// @brief The table set for a level that names none.
 ///
 /// The first, unless the environment variable RAVEN_LIGHTING_TABLES names
 /// another by its index, as `just lit-live` does.

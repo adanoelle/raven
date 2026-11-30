@@ -180,6 +180,27 @@ void GameScene::enter_room(Game& game, const std::string& level) {
     }
 
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    // A level names its own lighting in LDtk: which tables, and how dark.
+    // A level that names none gets the defaults. The debug overlay can
+    // still change either until the next room.
+    {
+        auto& lighting = game.registry().ctx().emplace<LightingSettings>();
+        lighting.table_set = default_table_set();
+        if (const std::string* name = tilemap_.level_field(Tilemap::LIGHTING_FIELD)) {
+            if (const int set = table_set_named(*name); set >= 0) {
+                lighting.table_set = set;
+            } else {
+                spdlog::warn("Room '{}' asks for lighting '{}', which is not a table set", level,
+                             *name);
+            }
+        }
+        lighting.ambient = LightingSettings{}.ambient;
+        if (const std::string* ambient = tilemap_.level_field(Tilemap::AMBIENT_FIELD)) {
+            lighting.ambient = SDL_atoi(ambient->c_str());
+        }
+        spdlog::info("Room '{}' is lit with the '{}' tables at ambient {}", level,
+                     LIGHTING_TABLE_SETS[lighting.table_set].id, lighting.ambient);
+    }
     showing_mockup_ = !mockup_path_.empty() && level == mockup_room_;
     if (showing_mockup_) {
         mockup_time_ = picture_time(mockup_path_);

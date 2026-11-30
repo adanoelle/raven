@@ -134,7 +134,7 @@ lit-live:
     just lighting-watch &
     watcher=$!
     trap 'kill $watcher 2>/dev/null' EXIT
-    RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge just run-lit
+    RAVEN_START_ROOM=Forest_Edge just run-lit
 
 # Play a painted mockup under the lighting: the picture stands in for the
 # forest edge test room's tiles, and changes in the game each time the file
@@ -174,7 +174,7 @@ mockup-lit file="art/mockups/forest-edge.aseprite":
     just lighting-watch &
     watcher=$!
     trap 'kill $watcher ${exporter:-} 2>/dev/null' EXIT
-    RAVEN_MOCKUP="$picture" RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge just run-lit
+    RAVEN_MOCKUP="$picture" RAVEN_START_ROOM=Forest_Edge just run-lit
 
 # Compile the shaders in src/rendering/shaders/ to the committed headers
 shaders:
