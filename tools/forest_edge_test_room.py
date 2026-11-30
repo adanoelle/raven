@@ -9,7 +9,9 @@ of its art is drawn. It writes two things:
   assets/tilesets/forest-edge.png   Placeholder tiles, one or more for each
                                     ramp of the palette.
   assets/maps/raven.ldtk            A level "Forest_Edge" laid out from the
-                                    map below, added or replaced.
+                                    map below, added or replaced; and a
+                                    layer "Ground" whose rules place the
+                                    grass and dirt tiles (see RULES).
 
 Every pixel of every tile is a swatch of the palette, read from
 assets/data/lighting/forest-edge/table.json (written by `just
@@ -79,7 +81,12 @@ GROUND = [
     "grass_a", "grass_b", "grass_c", "dirt_a", "dirt_b", "stone_a", "stone_b",
     "mossy_stone", "wall_top", "wall_face", "water_a", "water_b", "water_deep",
     "canopy_a", "canopy_b", "canopy_edge",
+    "grass_edge_top", "grass_edge_side", "grass_corner",
 ]  # fmt: skip
+# The last three are grass growing over the edge of a neighbouring cell.
+# They are mostly transparent and are placed by the rules below, flipped as
+# needed: the top edge also serves as the bottom, the side as both sides,
+# and the corner as all four.
 OVERLAY = ["tuft", "tall_grass", "pebbles", "moss_patch", "fern", "leaves"]
 # The sheet has one row for each list. The first slot of a row is left
 # empty, as in a sheet exported from Aseprite's tilemap layers
@@ -148,7 +155,26 @@ def draw_tile(name, palette, rng):
     stone, moss, canopy = palette["Stone"], palette["Moss"], palette["Canopy"]
     grass, earth, water = palette["Grass"], palette["Earth"], palette["Water"]
 
-    if name.startswith("grass"):
+    if name in ("grass_edge_top", "grass_edge_side", "grass_corner"):
+        tile = [[None] * TILE for _ in range(TILE)]
+        if name == "grass_corner":
+            for y in range(TILE):
+                for x in range(TILE):
+                    if x * x + y * y <= 14:
+                        tile[y][x] = pick(grass, 0.5)
+                    elif x * x + y * y <= 22:
+                        tile[y][x] = pick(grass, 0.25)
+        else:
+            depth = 3
+            for along in range(TILE):
+                depth = min(5, max(2, depth + rng.choice((-1, 0, 0, 1))))
+                for across in range(depth):
+                    colour = pick(grass, 0.25 if across == depth - 1 else 0.5)
+                    if name == "grass_edge_top":
+                        tile[across][along] = colour
+                    else:
+                        tile[along][across] = colour
+    elif name.startswith("grass"):
         tile = filled(pick(grass, 0.5))
         speckle(tile, rng, pick(grass, 0.25), 0.10)
         strokes(tile, rng, pick(grass, 0.75), 7, 3, vertical=True)
@@ -288,6 +314,172 @@ def placed(cell_x, cell_y, name, width):
     }
 
 
+# The auto-tiling. Grass and dirt are not placed tile by tile: the level's
+# "Ground" layer says which cells are which (in LDtk, painted with a brush),
+# and these rules choose the tiles. LDtk applies them whenever the layer is
+# painted; this script applies them the same way to write the room.
+#
+# A pattern is the 3x3 block of cells around a cell, a row at a time: 0 for
+# any cell, a value for a cell that must hold it, a negative value for a
+# cell that must not. A rule that may flip is also tried mirrored, and then
+# places its tile mirrored. Rules earlier in the list are drawn on top.
+GRASS, DIRT = 1, 2
+GROUND_VALUES = [(GRASS, "Grass", "#6f9a3a"), (DIRT, "Dirt", "#8a6a45")]
+ANY = 0
+RULES = [
+    # (pattern, tiles to choose from, flip x, flip y)
+    ([ANY, GRASS, ANY, ANY, DIRT, ANY, ANY, ANY, ANY], ["grass_edge_top"], False, True),
+    ([ANY, ANY, ANY, GRASS, DIRT, ANY, ANY, ANY, ANY], ["grass_edge_side"], True, False),
+    ([GRASS, -GRASS, ANY, -GRASS, DIRT, ANY, ANY, ANY, ANY], ["grass_corner"], True, True),
+    ([DIRT], ["dirt_a", "dirt_a", "dirt_b"], False, False),
+    ([GRASS], ["grass_a", "grass_a", "grass_b", "grass_c"], False, False),
+]
+GROUND_LAYER = "Ground"
+RULE_GROUP = "Grass over dirt"
+
+
+def rule_defs(uids):
+    """The rules as LDtk stores them."""
+    rules = []
+    for uid, (pattern, tiles, flip_x, flip_y) in zip(uids, RULES):
+        rules.append(
+            {
+                "uid": uid,
+                "active": True,
+                "size": 3 if len(pattern) == 9 else 1,
+                "tileRectsIds": [[tile_id(name)] for name in tiles],
+                "alpha": 1,
+                "chance": 1,
+                "breakOnMatch": False,
+                "pattern": pattern,
+                "flipX": flip_x,
+                "flipY": flip_y,
+                "xModulo": 1,
+                "yModulo": 1,
+                "xOffset": 0,
+                "yOffset": 0,
+                "tileXOffset": 0,
+                "tileYOffset": 0,
+                "tileRandomXMin": 0,
+                "tileRandomXMax": 0,
+                "tileRandomYMin": 0,
+                "tileRandomYMax": 0,
+                "checker": "None",
+                "tileMode": "Single",
+                "pivotX": 0,
+                "pivotY": 0,
+                "outOfBoundsValue": None,
+                "invalidated": False,
+                "perlinActive": False,
+                "perlinSeed": 1000 + uid,
+                "perlinScale": 0.2,
+                "perlinOctaves": 2,
+            }
+        )
+    return rules
+
+
+def apply_rules(grid, width, height, uids, rng):
+    """The tiles the rules place for a grid of ground values, bottom first."""
+
+    def value(x, y):
+        return grid[y * width + x] if 0 <= x < width and 0 <= y < height else 0
+
+    def matches(pattern, x, y, mirror_x, mirror_y):
+        if len(pattern) == 1:
+            return value(x, y) == pattern[0]
+        for py in range(3):
+            for px in range(3):
+                want = pattern[py * 3 + px]
+                found = value(x + (1 - px if mirror_x else px - 1), y + (1 - py if mirror_y else py - 1))
+                if want > 0 and found != want or want < 0 and found == -want:
+                    return False
+        return True
+
+    tiles = []
+    for uid, (pattern, names, flip_x, flip_y) in reversed(list(zip(uids, RULES))):
+        for y in range(height):
+            for x in range(width):
+                for mirror_y in (False, True) if flip_y else (False,):
+                    for mirror_x in (False, True) if flip_x else (False,):
+                        if not matches(pattern, x, y, mirror_x, mirror_y):
+                            continue
+                        tile = tile_id(rng.choice(names))
+                        tiles.append(
+                            {
+                                "px": [x * TILE, y * TILE],
+                                "src": [(tile % COLUMNS) * TILE, (tile // COLUMNS) * TILE],
+                                "f": (1 if mirror_x else 0) | (2 if mirror_y else 0),
+                                "t": tile,
+                                "d": [uid, y * width + x],
+                                "a": 1,
+                            }
+                        )
+    return tiles
+
+
+def ground_layer(project, tileset_uid):
+    """The Ground layer's definition, added once; and its rules' ids."""
+    layers = project["defs"]["layers"]
+    collision = next(i for i, l in enumerate(layers) if l["identifier"] == "Collision")
+    layer = next((l for l in layers if l["identifier"] == GROUND_LAYER), None)
+    if layer is None:
+        layer = copy.deepcopy(layers[collision])
+        layer["uid"] = project["nextUid"]
+        project["nextUid"] += 1 + 1 + len(RULES)  # the layer, its group, its rules
+        layer["autoRuleGroups"] = []
+        layers.insert(collision, layer)  # drawn under the placed tiles
+    first = layer["uid"] + 1
+    uids = [first + 1 + i for i in range(len(RULES))]
+    layer.update(
+        identifier=GROUND_LAYER,
+        inactiveOpacity=1,
+        tilesetDefUid=tileset_uid,
+        intGridValues=[
+            {"value": v, "identifier": name, "color": colour, "tile": None, "groupUid": 0}
+            for v, name, colour in GROUND_VALUES
+        ],
+        autoRuleGroups=[
+            {
+                "uid": first,
+                "name": RULE_GROUP,
+                "color": None,
+                "icon": None,
+                "active": True,
+                "isOptional": False,
+                "rules": rule_defs(uids),
+                "usesWizard": False,
+                "requiredBiomeValues": [],
+                "biomeRequirementMode": 0,
+            }
+        ],
+    )
+    # Every level has an instance of every layer; the other rooms' are empty.
+    for number, level in enumerate(project["levels"]):
+        instances = level["layerInstances"]
+        if any(i["__identifier"] == GROUND_LAYER for i in instances):
+            continue
+        at = next(n for n, i in enumerate(instances) if i["__identifier"] == "Collision")
+        instance = copy.deepcopy(instances[at])
+        instance.update(
+            __identifier=GROUND_LAYER,
+            iid=f"e00000fe-0000-0000-0000-0000000000{number:02d}",
+            layerDefUid=layer["uid"],
+            intGridCsv=[0] * len(instance["intGridCsv"]),
+            autoLayerTiles=[],
+        )
+        instances.insert(at, instance)
+    for level in project["levels"]:
+        for instance in level["layerInstances"]:
+            if instance["__identifier"] == GROUND_LAYER:
+                instance.update(
+                    layerDefUid=layer["uid"],
+                    __tilesetDefUid=tileset_uid,
+                    __tilesetRelPath=TILESET_REL,
+                )
+    return uids
+
+
 def lay_out(rng):
     """The ground tile and, for some cells, the overlay tile of every cell."""
     height, width = len(ROOM), len(ROOM[0])
@@ -407,8 +599,16 @@ def build_level(project):
         __neighbours=[],
     )
 
+    rule_uids = ground_layer(project, tileset["uid"])
+
     rng = random.Random(56)
     ground, overlay = lay_out(rng)
+    # Grass and dirt are painted on the Ground layer and tiled by its rules;
+    # everything else is placed by hand on the Tiles layer.
+    painted = {".": GRASS, ",": DIRT}
+    grid = [painted.get(ROOM[y][x], 0) for y in range(height) for x in range(width)]
+    ground = {(x, y): tile for (x, y), tile in ground.items() if ROOM[y][x] not in painted}
+    auto = apply_rules(grid, width, height, rule_uids, random.Random(57))
     layers = {layer["__identifier"]: layer for layer in level["layerInstances"]}
     for number, layer in enumerate(level["layerInstances"]):
         layer.update(
@@ -427,6 +627,7 @@ def build_level(project):
                 for (x, y), tile in sorted(tiles.items(), key=lambda c: (c[0][1], c[0][0]))
             ],
         )
+    layers[GROUND_LAYER].update(intGridCsv=grid, autoLayerTiles=auto)
     layers["Collision"]["intGridCsv"] = [
         1 if ROOM[y][x] in SOLID else 0 for y in range(height) for x in range(width)
     ]
@@ -453,7 +654,7 @@ def build_level(project):
     for index, cell_xy in enumerate(FIRES):
         entities.append(entity(like("Fire"), "Fire", cell_xy, iid(30 + index), level))
     layers["Entities"]["entityInstances"] = entities
-    return len(ground), len(overlay), len(entities)
+    return len(ground), len(overlay), len(entities), len(auto)
 
 
 def main():
@@ -471,9 +672,12 @@ def main():
         print(f"wrote {TILESET.relative_to(ROOT)}: {COLUMNS * ROWS} tile slots of {TILE}px")
 
     project = json.loads(MAP.read_text(encoding="utf-8"))
-    ground, overlay, entities = build_level(project)
+    ground, overlay, entities, auto = build_level(project)
     MAP.write_text(json.dumps(project, indent="\t") + "\n", encoding="utf-8")
-    print(f"{LEVEL}: {ground} ground tiles, {overlay} overlay tiles, {entities} entities")
+    print(
+        f"{LEVEL}: {auto} tiles placed by rules, {ground} by hand, "
+        f"{overlay} overlay tiles, {entities} entities"
+    )
     print(f"wrote {MAP.relative_to(ROOT)}")
 
 

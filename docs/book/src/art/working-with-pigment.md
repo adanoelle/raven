@@ -108,6 +108,31 @@ Two things to keep in mind while drawing:
   stays unlit as long as it is not close to a swatch, but the check will report
   it; add `--allow` with that color to the `check-forest-edge` recipe.
 
+### Edges placed by LDtk
+
+Grass and dirt in the test room are not placed tile by tile. The level has a
+layer called `Ground`, painted with two brushes, Grass and Dirt, and LDtk
+chooses the tiles from rules: a random grass or dirt tile for each cell, and
+where dirt meets grass, a strip of grass growing over the dirt's edge.
+
+Three tiles do every edge, because the rules flip them:
+
+| Tile              | Drawn as                             | Also used for           |
+| ----------------- | ------------------------------------ | ----------------------- |
+| `grass_edge_top`  | Grass along the top, the rest clear  | The bottom edge         |
+| `grass_edge_side` | Grass along the left, the rest clear | The right edge          |
+| `grass_corner`    | Grass in the top-left corner only    | The other three corners |
+
+So an edge cannot have a lit side and a shaded side; draw these three evenly
+lit. To paint in LDtk, open `assets/maps/raven.ldtk`, pick the `Ground` layer
+and a brush; the rules are under the layer's **Rules** button, in the group
+"Grass over dirt". Stone, walls, water and trees are still placed by hand on the
+`Tiles` layer above.
+
+`just forest-edge-room` writes the whole `Forest_Edge` level again from the map
+in `tools/forest_edge_test_room.py`, so it discards anything painted in that
+level in LDtk. Paint a level of your own to keep.
+
 Once the tileset file exists, `just forest-edge-room` leaves the tiles alone and
 rebuilds only the room. The placeholder tiles and the template are made by
 `tools/forest_edge_test_room.py` and `tools/gen_tileset_template.lua`.
