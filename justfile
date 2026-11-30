@@ -73,6 +73,30 @@ forest-edge-template:
         --script-param overlay="$(python3 tools/forest_edge_test_room.py --layout | sed -n 2p)" \
         --script-param out="$PWD/$out" --script tools/gen_tileset_template.lua
 
+# After changing the forest edge's palette: move the colors already drawn in
+# its tileset and mockup files to the new swatches, and export the tiles.
+# `old` is the git revision holding the palette the art was drawn with, so
+# run this before committing the changed palette (or name an older revision).
+recolor-forest-edge old="HEAD":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    project=art/palettes/forest-edge.pigment
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+    git show "{{old}}:$project" > "$work/old.pigment"
+    ${PIGMENT:-pigment} remap "$project" --from "$work/old.pigment" | tee "$work/map"
+    just lighting-tables
+    for file in art/tiles/forest-edge.aseprite art/mockups/forest-edge.aseprite; do
+        if [ -e "$file" ]; then
+            aseprite -b "$file" --script-param map="$work/map" \
+                --script-param palette="$PWD/art/palettes/forest-edge.gpl" \
+                --script tools/recolor_aseprite.lua
+        fi
+    done
+    if [ -e art/tiles/forest-edge.aseprite ]; then
+        just export-tiles art/tiles/forest-edge.aseprite
+    fi
+
 # Check the forest edge's tiles use only its palette's colors, as the
 # lighting will see them. Needs Pigment's command-line tool.
 check-forest-edge:

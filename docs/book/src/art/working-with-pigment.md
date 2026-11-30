@@ -112,6 +112,24 @@ Two things to keep in mind while drawing:
   stays unlit as long as it is not close to a swatch, but the check will report
   it; add `--allow` with that color to the `check-forest-edge` recipe.
 
+### When the palette changes under drawn art
+
+Art holds the palette's colors as they were when it was drawn. After a ramp is
+refitted, the old colors in the art are no longer swatches, and stop being lit.
+`just recolor-forest-edge` moves them:
+
+1. Change the ramp in Pigment and save. Do not commit yet.
+2. Run `just recolor-forest-edge`. It compares the palette with the committed
+   one, lists each color that moved and the swatch now in its place, replaces
+   those colors in the tileset and mockup files, and exports the tiles.
+3. Look at the result, then commit the palette and the art together.
+
+A swatch is paired with the swatch at the same place along its ramp, so a
+refitted ramp keeps its shading. If the palette change is already committed,
+name the revision the art was drawn with: `just recolor-forest-edge HEAD~1`.
+Lines starting with `;` in the list are notes, for a ramp that was removed or a
+color that two ramps shared.
+
 ### Edges placed by LDtk
 
 Grass and dirt in the test room are not placed tile by tile. The level has a
