@@ -208,7 +208,8 @@ None of these has been checked against what Pigment does today.
    earlier setting. Each needs a replacement or a place in the new one.
 6. **Tables per area.** The prototype can switch between table sets from its
    debug panel. Choosing the set by area, from level data, has not been built.
-7. **The light's colors.** A colored light is a layer of the tables, made by
-   Pigment's `--light` option from one color. The forest edge has one, the
-   prototype's blue (`#6aa5d2`). Which lights each area has, and their colors,
-   is undecided.
+7. **The lights' colors.** A colored light is a layer of the tables, made by
+   Pigment's `--light` option from one color. The forest edge has two: the
+   prototype's blue (`#6aa5d2`) for electric light, and an orange (`#e8843a` at
+   40%) for fire. Both are first guesses. Which lights each area has, and their
+   colors, is undecided; the lighting pass can hold three per area.

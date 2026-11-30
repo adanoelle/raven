@@ -82,18 +82,30 @@ Real tiles replace the placeholders by drawing over
 `assets/tilesets/forest-edge.png` with the same layout (the script lists the
 tiles in order), or by a tileset of their own once there is one.
 
-## Changing the light
+## Changing the lights
 
 A colored light is one layer of the tables, made from one color. The forest edge
-has one, named in the `lighting-tables` recipe in the `justfile`:
+has two, named in the `lighting-tables` recipe in the `justfile`:
 
 ```
---light Electric=#6aa5d2
+--light Electric=#6aa5d2 --light Ember=#e8843a:40
 ```
 
-Change the color, or add `:40` after it to move colors 40% of the way to it
-where the default is 70%. Ramps that light should not act on are named there
-too, with `--unlit`.
+| Light      | Who casts it  | What it does                             |
+| ---------- | ------------- | ---------------------------------------- |
+| `Electric` | Enemy bullets | Tints what it brightens blue-white       |
+| `Ember`    | Placed fires  | Tints what it brightens orange           |
+| (none)     | Player light  | Brightens only, along each ramp as drawn |
+
+Change a color, or the number after the colon: how far colors move toward the
+light's, in percent, 70 when left out. The game finds the two layers by these
+names, so keep `Electric` and `Ember` as they are. Where the two meet, the
+stronger takes each pixel; they are not blended, because a blend would be a
+color outside the palette.
+
+Ramps that light should not act on are named in the same recipe, with `--unlit`.
+
+The lighting pass has room for one more colored light per set of tables.
 
 ## When Pigment refuses a palette
 
