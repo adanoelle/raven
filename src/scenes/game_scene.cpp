@@ -77,8 +77,17 @@ void GameScene::on_enter(Game& game) {
 
     // Enter first room
     const auto* stage = stage_loader_.get(current_stage_);
-    if (stage) {
-        enter_room(game, stage->level);
+    std::string first_room = stage ? stage->level : std::string{};
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    // The prototype can start in another room, to look at a palette lit:
+    // `just lit-live` names the forest edge's test room. The first stage's
+    // waves still run there.
+    if (const char* room = SDL_getenv("RAVEN_START_ROOM"); room && *room) {
+        first_room = room;
+    }
+#endif
+    if (!first_room.empty()) {
+        enter_room(game, first_room);
     } else {
         // Fallback: load the test room if no stages available
         tilemap_.load(game.renderer().sdl_renderer(), paths::asset("assets/maps/raven.ldtk"),

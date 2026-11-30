@@ -16,15 +16,16 @@ what goes into Pigment, and where, are a decision record in Pigment's own book
 Raven depends on files that Pigment writes, never on Pigment's code. All of them
 are committed here, so the game builds without Pigment installed.
 
-| File                                | What it is                                  | Made by          |
-| ----------------------------------- | ------------------------------------------- | ---------------- |
-| `art/palettes/forest-edge.pigment`  | The palette: the source of truth. Edit this | You, in Pigment  |
-| `art/palettes/forest-edge.gpl`      | The same swatches as a palette for Aseprite | `pigment export` |
-| `art/palettes/forest-edge.png`      | The swatches as an image, one ramp a row    | `pigment export` |
-| `assets/data/lighting/forest-edge/` | The lookup tables the lighting shader reads | `pigment table`  |
+| File                                | What it is                                          | Made by                 |
+| ----------------------------------- | --------------------------------------------------- | ----------------------- |
+| `art/palettes/forest-edge.pigment`  | The palette: the source of truth. Edit this         | You, in Pigment         |
+| `art/palettes/forest-edge.gpl`      | The same swatches as a palette for Aseprite         | `pigment export`        |
+| `art/palettes/forest-edge.png`      | The swatches as an image, one ramp a row            | `pigment export`        |
+| `assets/data/lighting/forest-edge/` | The lookup tables the lighting shader reads         | `pigment table`         |
+| `assets/tilesets/forest-edge.png`   | Placeholder tiles painted in the palette's swatches | `just forest-edge-room` |
 
-Never edit the last three by hand: the next export overwrites them. The layout
-of the tables is described in Pigment's command-line reference.
+Never edit the generated ones by hand: the next export overwrites them. The
+layout of the tables is described in Pigment's command-line reference.
 
 In Pigment, **open** the `.pigment` file (Ctrl+O). Importing the `.gpl` builds
 new ramps from its colors and is not the same palette.
@@ -59,6 +60,27 @@ So there are two loops, and both end in the game:
 The pieces also run on their own: `just lighting-tables` rebuilds once,
 `just lighting-watch` is the watcher without the game, and in the game's F1
 panel "Reload tables" reads the files again.
+
+## The test room
+
+`just lit-live` starts in `Forest_Edge`, a room built to show every ramp of the
+palette under light: grass, a dirt path, a stone ruin with mossy slabs, a pond
+and a ring of trees, with three fires. Its tiles are placeholders made by
+`tools/forest_edge_test_room.py`: noise and a few strokes, in which every pixel
+is a swatch of the palette.
+
+Because the tiles are painted with the palette's own swatches, changing a
+swatch's color leaves them drawn in the old one. After such a change, run
+`just forest-edge-room` to repaint the tiles and the room, then restart the
+game: tiles are read when a room loads. Changing only the light, or what lies
+between and beyond the swatches, needs neither.
+
+To start in another room, set `RAVEN_START_ROOM` to a level's name in
+`assets/maps/raven.ldtk`. The first stage's enemies appear there.
+
+Real tiles replace the placeholders by drawing over
+`assets/tilesets/forest-edge.png` with the same layout (the script lists the
+tiles in order), or by a tileset of their own once there is one.
 
 ## Changing the light
 
@@ -112,5 +134,6 @@ reaches the app is decided separately.
 ## Committing
 
 After a palette change, commit the project file and everything exported from it
-together: the `.pigment`, the `.gpl`, the `.png` and the tables directory. A
-commit with only some of them leaves the game and the palette disagreeing.
+together: the `.pigment`, the `.gpl`, the `.png`, the tables directory and, if
+`just forest-edge-room` was run, the placeholder tiles and the map. A commit
+with only some of them leaves the game and the palette disagreeing.

@@ -42,6 +42,11 @@ lighting-tables:
     ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2
     ${PIGMENT:-pigment} export art/palettes/forest-edge.pigment --name "Raven forest edge" --gpl art/palettes/forest-edge.gpl --png-grid art/palettes/forest-edge.png
 
+# Rebuild the forest edge's placeholder tiles and test room from its palette.
+# Run after `just lighting-tables` when a ramp's swatches have changed.
+forest-edge-room:
+    python3 tools/forest_edge_test_room.py
+
 # Rebuild the forest edge's tables each time its Pigment project is saved,
 # or Pigment's command-line tool is rebuilt (`just cli-watch` in Pigment).
 # The running game reads them again by itself. Ctrl+C stops it.
@@ -72,7 +77,7 @@ lit-live:
     just lighting-watch &
     watcher=$!
     trap 'kill $watcher 2>/dev/null' EXIT
-    RAVEN_LIGHTING_TABLES=1 just run-lit
+    RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge just run-lit
 
 # Compile the shaders in src/rendering/shaders/ to the committed headers
 shaders:
