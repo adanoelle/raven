@@ -1,0 +1,179 @@
+{
+  "cubeImage": "reverse.png",
+  "cubeLevels": 64,
+  "format": "pigment-lighting-table",
+  "ladderFirst": 0.04,
+  "ladderStep": 0.04,
+  "layers": [
+    "palette"
+  ],
+  "outlineBelow": 0.15,
+  "rampImage": "ramps.png",
+  "ramps": [
+    {
+      "drawn": [
+        {
+          "color": "#2e2128",
+          "step": 6
+        },
+        {
+          "color": "#3f3036",
+          "step": 7
+        },
+        {
+          "color": "#514144",
+          "step": 9
+        },
+        {
+          "color": "#635253",
+          "step": 10
+        },
+        {
+          "color": "#756463",
+          "step": 12
+        },
+        {
+          "color": "#847875",
+          "step": 14
+        }
+      ],
+      "name": "Stone",
+      "outline": [],
+      "row": 0
+    },
+    {
+      "drawn": [
+        {
+          "color": "#4d4539",
+          "step": 9
+        },
+        {
+          "color": "#644f2b",
+          "step": 10
+        },
+        {
+          "color": "#745b30",
+          "step": 11
+        },
+        {
+          "color": "#836738",
+          "step": 12
+        },
+        {
+          "color": "#927441",
+          "step": 13
+        }
+      ],
+      "name": "Moss",
+      "outline": [],
+      "row": 1
+    },
+    {
+      "drawn": [
+        {
+          "color": "#1f3a2c",
+          "step": 7
+        },
+        {
+          "color": "#015b31",
+          "step": 9
+        },
+        {
+          "color": "#29763e",
+          "step": 12
+        },
+        {
+          "color": "#4c924c",
+          "step": 14
+        },
+        {
+          "color": "#6fae5a",
+          "step": 16
+        }
+      ],
+      "name": "Canopy",
+      "outline": [],
+      "row": 2
+    },
+    {
+      "drawn": [
+        {
+          "color": "#3c5a2a",
+          "step": 10
+        },
+        {
+          "color": "#52772b",
+          "step": 12
+        },
+        {
+          "color": "#71933e",
+          "step": 14
+        },
+        {
+          "color": "#92af52",
+          "step": 17
+        },
+        {
+          "color": "#b4cc68",
+          "step": 19
+        }
+      ],
+      "name": "Grass",
+      "outline": [],
+      "row": 3
+    },
+    {
+      "drawn": [
+        {
+          "color": "#4a3528",
+          "step": 8
+        },
+        {
+          "color": "#6a4a2f",
+          "step": 10
+        },
+        {
+          "color": "#856341",
+          "step": 12
+        },
+        {
+          "color": "#9e7e56",
+          "step": 14
+        },
+        {
+          "color": "#b89a6c",
+          "step": 17
+        }
+      ],
+      "name": "Earth",
+      "outline": [],
+      "row": 4
+    },
+    {
+      "drawn": [
+        {
+          "color": "#2a3a52",
+          "step": 8
+        },
+        {
+          "color": "#495f78",
+          "step": 11
+        },
+        {
+          "color": "#6b86a0",
+          "step": 14
+        },
+        {
+          "color": "#8fb0c8",
+          "step": 18
+        }
+      ],
+      "name": "Water",
+      "outline": [],
+      "row": 5
+    }
+  ],
+  "steps": 24,
+  "unlit": [],
+  "version": 1
+}

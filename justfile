@@ -35,6 +35,13 @@ bench-lit:
     cmake --build build-bench -j$(nproc)
     ./build-bench/bin/raven --bench-lighting lighting-benchmark.csv
 
+# Rebuild the forest edge's lighting tables from its Pigment project.
+# Needs Pigment's command-line tool: `just cli` in the Pigment repository,
+# then put the binary on PATH or name it in PIGMENT.
+lighting-tables:
+    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge
+    ${PIGMENT:-pigment} export art/palettes/forest-edge.pigment --name "Raven forest edge" --gpl art/palettes/forest-edge.gpl --png-grid art/palettes/forest-edge.png
+
 # Compile the shaders in src/rendering/shaders/ to the committed headers
 shaders:
     nix develop .#shaders -c src/rendering/shaders/build.sh

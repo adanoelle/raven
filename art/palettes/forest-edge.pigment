@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "ramps": [
+    {
+      "id": "00000000-0000-4000-8001-000000000001",
+      "name": "Stone",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 9.772755815785104,
+        "curveAccent": 0.3,
+        "curveMethod": "lame",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": 0.13625676621407637,
+        "maxLightness": 0.5826472637261562,
+        "maxSaturation": 0.06286491652154398,
+        "minLightness": 0.26609625545037524,
+        "minSaturation": 0.04208237257360536,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 6
+      },
+      "pinnedShapeId": null
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000002",
+      "name": "Moss",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 78.73879634996796,
+        "curveAccent": 0.3,
+        "curveMethod": "powX",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": 0.0042334486063691345,
+        "maxLightness": 0.5767019172694721,
+        "maxSaturation": 0.21150555583335293,
+        "minLightness": 0.3947332459608473,
+        "minSaturation": 0.06023628038722418,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 5
+      },
+      "pinnedShapeId": null
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000003",
+      "name": "Canopy",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 149.25843537221556,
+        "curveAccent": 0.3,
+        "curveMethod": "powX",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": -0.060755467635504816,
+        "maxLightness": 0.6881283172401951,
+        "maxSaturation": 0.36034742349603943,
+        "minLightness": 0.3220075667495858,
+        "minSaturation": 0.11308120230406962,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 5
+      },
+      "pinnedShapeId": null
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000004",
+      "name": "Grass",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 127.712955378133,
+        "curveAccent": 0.3,
+        "curveMethod": "powX",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": -0.04000135001471329,
+        "maxLightness": 0.8056698342140964,
+        "maxSaturation": 0.3495154309819533,
+        "minLightness": 0.4314468420273655,
+        "minSaturation": 0.2209191644781111,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 5
+      },
+      "pinnedShapeId": null
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000005",
+      "name": "Earth",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 65.37549205098256,
+        "curveAccent": 0.3,
+        "curveMethod": "powX",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": 0.06931977375716435,
+        "maxLightness": 0.7023851589514671,
+        "maxSaturation": 0.1932507890509758,
+        "minLightness": 0.3491547236254508,
+        "minSaturation": 0.10063512205557984,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 5
+      },
+      "pinnedShapeId": null
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000006",
+      "name": "Water",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 249.10787042440109,
+        "curveAccent": 0.3,
+        "curveMethod": "powX",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": -0.051049460576796456,
+        "maxLightness": 0.7409415834542482,
+        "maxSaturation": 0.13541089846181162,
+        "minLightness": 0.3457435667547629,
+        "minSaturation": 0.12778923028973138,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 4
+      },
+      "pinnedShapeId": null
+    }
+  ],
+  "gamutMask": {
+    "enabled": false,
+    "harmonyMode": "analogous",
+    "baseHue": 0.0,
+    "spread": 60.0,
+    "chromaDepth": 0.5,
+    "shapes": []
+  },
+  "ambientLight": {
+    "enabled": false,
+    "color": "#ffffff"
+  }
+}
