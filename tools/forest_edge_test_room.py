@@ -41,7 +41,7 @@ LEVEL = "Forest_Edge"
 TEMPLATE_LEVEL = "Test_Room"
 
 TILE = 16
-OUTLINE = (20, 14, 18)  # darker than any lit swatch: the shader leaves it alone
+OUTLINE = (10, 7, 9)  # dark enough that the lighting tables count it as outline
 
 # The room, 30 by 17 cells.
 #   .  grass          ,  dirt path      s  stone floor    m  mossy stone floor
@@ -81,8 +81,13 @@ GROUND = [
     "canopy_a", "canopy_b", "canopy_edge",
 ]  # fmt: skip
 OVERLAY = ["tuft", "tall_grass", "pebbles", "moss_patch", "fern", "leaves"]
-COLUMNS = len(GROUND)
+# The sheet has one row for each list. The first slot of a row is left
+# empty, as in a sheet exported from Aseprite's tilemap layers
+# (tools/export_tileset.sh), so art drawn in art/tiles/forest-edge.aseprite
+# exports to the same layout.
+COLUMNS = len(GROUND) + 1
 ROWS = 2
+SOURCE = ROOT / "art" / "tiles" / "forest-edge.aseprite"
 
 
 def load_palette():
@@ -259,15 +264,16 @@ def build_tileset(palette):
             for y in range(TILE):
                 for x in range(TILE):
                     if tile[y][x] is not None:
-                        sheet.putpixel((column * TILE + x, row * TILE + y), tile[y][x] + (255,))
+                        at = ((column + 1) * TILE + x, row * TILE + y)
+                        sheet.putpixel(at, tile[y][x] + (255,))
     TILESET.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(TILESET)
 
 
 def tile_id(name):
     if name in GROUND:
-        return GROUND.index(name)
-    return COLUMNS + OVERLAY.index(name)
+        return 1 + GROUND.index(name)
+    return COLUMNS + 1 + OVERLAY.index(name)
 
 
 def placed(cell_x, cell_y, name, width):
@@ -451,9 +457,18 @@ def build_level(project):
 
 
 def main():
-    palette = load_palette()
-    build_tileset(palette)
-    print(f"wrote {TILESET.relative_to(ROOT)}: {COLUMNS * ROWS} tile slots of {TILE}px")
+    if "--layout" in sys.argv:
+        # For tools/gen_tileset_template.lua: the tiles' names, a row a line
+        print(",".join(GROUND))
+        print(",".join(OVERLAY))
+        return
+    if SOURCE.exists():
+        # Tiles are being drawn by hand: the sheet is exported from the
+        # Aseprite file, and placeholders must not overwrite it.
+        print(f"{SOURCE.relative_to(ROOT)} exists, so the tiles are left as exported from it")
+    else:
+        build_tileset(load_palette())
+        print(f"wrote {TILESET.relative_to(ROOT)}: {COLUMNS * ROWS} tile slots of {TILE}px")
 
     project = json.loads(MAP.read_text(encoding="utf-8"))
     ground, overlay, entities = build_level(project)

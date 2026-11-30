@@ -78,9 +78,39 @@ between and beyond the swatches, needs neither.
 To start in another room, set `RAVEN_START_ROOM` to a level's name in
 `assets/maps/raven.ldtk`. The first stage's enemies appear there.
 
-Real tiles replace the placeholders by drawing over
-`assets/tilesets/forest-edge.png` with the same layout (the script lists the
-tiles in order), or by a tileset of their own once there is one.
+## Drawing an area's tiles
+
+The order that wastes the least drawing:
+
+1. **Settle the palette** in the test room, with `just lit-live`.
+2. **Paint a mockup.** `just forest-edge-mockup` makes
+   `art/mockups/forest-edge.aseprite`: a blank canvas the size of a room, with
+   the palette loaded and a 16-pixel grid. Paint one screen of the area as a
+   single picture. It is never exported; it is where the look gets decided.
+3. **Make the tileset file.** `just forest-edge-template` makes
+   `art/tiles/forest-edge.aseprite`, filled with the placeholder tiles to draw
+   over. Each tile sits once along the top with a named slice around it (View >
+   Show > Slices), and below is a patch of ground laid with the tiles: redraw a
+   tile and every copy in the patch changes, which shows how it repeats.
+4. **Draw, export, look.** `just export-tiles` writes
+   `assets/tilesets/forest-edge.png` from the file. Restart the game to see it:
+   tiles are read when a room loads.
+5. **Check the colors.** `just check-forest-edge` lists every color in the sheet
+   that is not a swatch, how many pixels use it and where the first one is.
+
+Two things to keep in mind while drawing:
+
+- **Keep the tiles in their order, and add new ones at the end of a layer.**
+  Rooms refer to tiles by number. The first tile of each layer is Aseprite's
+  empty tile and stays empty.
+- **Outline color.** The lighting treats anything darker than lightness 0.15 as
+  outline, which is nearly black: about `#0c0c0c`. A lighter outline color also
+  stays unlit as long as it is not close to a swatch, but the check will report
+  it; add `--allow` with that color to the `check-forest-edge` recipe.
+
+Once the tileset file exists, `just forest-edge-room` leaves the tiles alone and
+rebuilds only the room. The placeholder tiles and the template are made by
+`tools/forest_edge_test_room.py` and `tools/gen_tileset_template.lua`.
 
 ## Changing the lights
 

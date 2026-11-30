@@ -47,6 +47,37 @@ lighting-tables:
 forest-edge-room:
     python3 tools/forest_edge_test_room.py
 
+# Make a blank screen-sized Aseprite file with the forest edge's palette, for
+# painting a mockup of the area. Will not overwrite one that exists.
+forest-edge-mockup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=art/mockups/forest-edge.aseprite
+    if [ -e "$out" ]; then echo "$out exists; delete it to start again" >&2; exit 1; fi
+    mkdir -p art/mockups
+    aseprite -b --script-param palette="$PWD/art/palettes/forest-edge.gpl" \
+        --script-param out="$PWD/$out" --script tools/gen_mockup.lua
+
+# Make the forest edge's tileset file, art/tiles/forest-edge.aseprite, filled
+# with the placeholder tiles to draw over. Will not overwrite one that exists.
+# From then on the tiles come from that file: `just export-tiles`.
+forest-edge-template:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=art/tiles/forest-edge.aseprite
+    if [ -e "$out" ]; then echo "$out exists; delete it to start again from placeholders" >&2; exit 1; fi
+    python3 tools/forest_edge_test_room.py
+    aseprite -b --script-param sheet="$PWD/assets/tilesets/forest-edge.png" \
+        --script-param palette="$PWD/art/palettes/forest-edge.gpl" \
+        --script-param ground="$(python3 tools/forest_edge_test_room.py --layout | sed -n 1p)" \
+        --script-param overlay="$(python3 tools/forest_edge_test_room.py --layout | sed -n 2p)" \
+        --script-param out="$PWD/$out" --script tools/gen_tileset_template.lua
+
+# Check the forest edge's tiles use only its palette's colors, as the
+# lighting will see them. Needs Pigment's command-line tool.
+check-forest-edge:
+    ${PIGMENT:-pigment} check art/palettes/forest-edge.pigment --lit --sheet assets/tilesets/forest-edge.png
+
 # Rebuild the forest edge's tables each time its Pigment project is saved,
 # or Pigment's command-line tool is rebuilt (`just cli-watch` in Pigment).
 # The running game reads them again by itself. Ctrl+C stops it.
