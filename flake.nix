@@ -39,7 +39,9 @@
 
             # Pixel art & asset tools
             libresprite     # Open-source Aseprite fork
-            ldtk            # Level editor
+            # LDtk, the level editor, is not here: install it on the machine.
+            # nixpkgs runs it through a sandbox Ubuntu 24.04 blocks, and a
+            # copy in this shell would shadow a machine's working one.
             audacity        # Audio editing
             ffmpeg          # Audio/video conversion
 
