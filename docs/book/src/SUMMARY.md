@@ -22,6 +22,7 @@
 - [Enemy Archetypes](enemy-archetypes.md)
 - [Game Feel — Feedback Anchors](game-feel.md)
 - [Pigment — Palette Tool](art/pigment.md)
+- [Working with Pigment](art/working-with-pigment.md)
 - [Tools and Generators](tools.md)
 - [Art Learning Resources](art/art-resources.md)
 - [Audio Specification](audio-spec.md)

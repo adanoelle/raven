@@ -175,18 +175,10 @@ Things that stay unlit, such as bullets, pickups and the HUD, need no lit ramp.
    thousands of colors.
 3. Fit a ramp to the three points in Pigment and adjust its parameters.
 4. Check the area's ramps together, then against the character ramps.
-5. Export the tables the game reads: `just lighting-tables` runs Pigment's
-   command-line tool on `art/palettes/forest-edge.pigment` and writes
-   `assets/data/lighting/forest-edge/`, plus the `.gpl` to draw with in
-   Aseprite.
-6. Look at it in the game: `just run-lit`, F1, and pick "Forest edge (from
-   Pigment)" in the lighting panel.
+5. Export the tables the game reads, and look at them in the game.
 
-To do steps 5 and 6 continuously, run `just lit-live`. It starts the game on the
-forest edge's tables and rebuilds them each time the project is saved in
-Pigment; the game reads them again within a second, with no restart. A palette
-the tool refuses (two ramps sharing a color) leaves the last good tables in
-place and prints why.
+Step 5, and how to keep the game updating as a palette is edited, is in
+[Working with Pigment](working-with-pigment.md).
 
 ### What Pigment may need
 

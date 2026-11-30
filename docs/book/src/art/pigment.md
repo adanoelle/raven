@@ -7,6 +7,12 @@ It was born from Raven's palette design work — the existing tooling landscape
 has no dedicated tool that combines structured ramp generation, ramp linking,
 and .gpl/.pal export in a focused UI.
 
+> This page is the original plan for Pigment and predates much of what it now
+> does. For using it with Raven today, see
+> [Working with Pigment](working-with-pigment.md). One point below no longer
+> holds for lit art: ramps that the shader lights cannot share swatches, so
+> ramp linking is for outline-dark colors only.
+
 **Repository:** github.com/adanoelle/pigment (private, separate from Raven)
 
 **Download:** builds for Windows, macOS, and Linux are on
