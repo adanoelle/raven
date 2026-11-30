@@ -64,6 +64,19 @@ class Tilemap {
     /// @return True on success.
     bool load(SDL_Renderer* renderer, const std::string& ldtk_path, const std::string& level_name);
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    /// @brief Draw one picture in place of the level's tiles.
+    ///
+    /// For looking at a painted mockup of an area under the game's lighting
+    /// before it is cut into tiles. The loaded level keeps its entities;
+    /// only its outermost ring of cells stays solid, since the picture's
+    /// layout is not the level's.
+    /// @param renderer SDL renderer for texture creation.
+    /// @param picture_path Path to a PNG, drawn from the level's top left.
+    /// @return True if the picture was loaded; the level is unchanged if not.
+    bool show_picture(SDL_Renderer* renderer, const std::string& picture_path);
+#endif
+
     /// @brief Initialise the collision grid directly (for tests and procedural gen).
     /// @param w Grid width in cells.
     /// @param h Grid height in cells.

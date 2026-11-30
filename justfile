@@ -110,6 +110,46 @@ lit-live:
     trap 'kill $watcher 2>/dev/null' EXIT
     RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge just run-lit
 
+# Play a painted mockup under the lighting: the picture stands in for the
+# forest edge test room's tiles, and changes in the game each time the file
+# is saved. Takes an Aseprite file (its visible layers) or a PNG.
+mockup-lit file="art/mockups/forest-edge.aseprite":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src="{{file}}"
+    if [ ! -e "$src" ]; then
+        echo "$src does not exist (just forest-edge-mockup makes the forest edge's)" >&2
+        exit 1
+    fi
+    case "$src" in
+    *.png) picture=$(realpath "$src") ;;
+    *)
+        mkdir -p build-lit/mockup
+        picture="$PWD/build-lit/mockup/$(basename "${src%.*}").png"
+        export_picture() {
+            # Written beside the picture and moved, so the game never reads half a file
+            aseprite -b "$src" --save-as "${picture%.png}.new.png" >/dev/null &&
+                mv "${picture%.png}.new.png" "$picture"
+        }
+        export_picture
+        (
+            last=$(stat -c %Y "$src")
+            while sleep 1; do
+                now=$(stat -c %Y "$src" 2>/dev/null || echo "$last")
+                if [ "$now" != "$last" ]; then
+                    last=$now
+                    export_picture && echo "mockup exported"
+                fi
+            done
+        ) &
+        exporter=$!
+        ;;
+    esac
+    just lighting-watch &
+    watcher=$!
+    trap 'kill $watcher ${exporter:-} 2>/dev/null' EXIT
+    RAVEN_MOCKUP="$picture" RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge just run-lit
+
 # Compile the shaders in src/rendering/shaders/ to the committed headers
 shaders:
     nix develop .#shaders -c src/rendering/shaders/build.sh

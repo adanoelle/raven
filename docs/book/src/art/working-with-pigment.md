@@ -87,6 +87,10 @@ The order that wastes the least drawing:
    `art/mockups/forest-edge.aseprite`: a blank canvas the size of a room, with
    the palette loaded and a 16-pixel grid. Paint one screen of the area as a
    single picture. It is never exported; it is where the look gets decided.
+   `just mockup-lit` then plays it under the lighting: the picture stands in for
+   the test room's tiles, with the room's fires, and changes in the game each
+   time you save in Aseprite. Only the room's outer edge is solid. Give the
+   recipe another Aseprite file or a PNG to play that instead.
 3. **Make the tileset file.** `just forest-edge-template` makes
    `art/tiles/forest-edge.aseprite`, filled with the placeholder tiles to draw
    over. Each tile sits once along the top with a named slice around it (View >

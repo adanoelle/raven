@@ -40,6 +40,21 @@
 
 namespace raven {
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+namespace {
+
+/// Fixed steps between looks at the mockup's file for a change.
+constexpr int MOCKUP_WATCH_STEPS = 60;
+
+/// When a file was last written, or 0 where there is no such file.
+SDL_Time picture_time(const std::string& path) {
+    SDL_PathInfo info{};
+    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
+}
+
+} // namespace
+#endif
+
 GameScene::GameScene(ClassId::Id player_class) : selected_class_(player_class) {}
 
 void GameScene::on_enter(Game& game) {
@@ -84,6 +99,12 @@ void GameScene::on_enter(Game& game) {
     // waves still run there.
     if (const char* room = SDL_getenv("RAVEN_START_ROOM"); room && *room) {
         first_room = room;
+    }
+    // A painted mockup can stand in for that room's tiles: `just mockup-lit`.
+    mockup_path_.clear();
+    if (const char* picture = SDL_getenv("RAVEN_MOCKUP"); picture && *picture) {
+        mockup_path_ = picture;
+        mockup_room_ = first_room;
     }
 #endif
     if (!first_room.empty()) {
@@ -159,6 +180,11 @@ void GameScene::enter_room(Game& game, const std::string& level) {
     }
 
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    showing_mockup_ = !mockup_path_.empty() && level == mockup_room_;
+    if (showing_mockup_) {
+        mockup_time_ = picture_time(mockup_path_);
+        tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
+    }
     fires_.clear();
     for (const auto* fire : tilemap_.find_all_spawns("Fire")) {
         fires_.push_back({fire->x, fire->y});
@@ -240,6 +266,15 @@ void GameScene::update(Game& game, float dt) {
     const auto& input = game.input().state();
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
     light_time_ = std::fmod(light_time_ + dt, 3600.f);
+    // Show the mockup again when its file is written, so saving in the
+    // paint program changes the room.
+    if (showing_mockup_ && ++mockup_watch_ >= MOCKUP_WATCH_STEPS) {
+        mockup_watch_ = 0;
+        if (const SDL_Time now = picture_time(mockup_path_); now != 0 && now != mockup_time_) {
+            mockup_time_ = now;
+            tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
+        }
+    }
 #endif
 
     // Run ECS systems in order
