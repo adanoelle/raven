@@ -2,6 +2,7 @@
 
 #include "rendering/lighting_pass.hpp"
 
+#include "core/fs.hpp"
 #include "rendering/shaders/light.frag.dxil.h"
 #include "rendering/shaders/light.frag.msl.h"
 #include "rendering/shaders/light.frag.spv.h"
@@ -10,6 +11,7 @@
 #include "rendering/shaders/lighting.frag.spv.h"
 
 #include <SDL3_image/SDL_image.h>
+#include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
 
 #include <algorithm>
@@ -84,7 +86,8 @@ SDL_GPUShader* LightingPass::create_shader(const unsigned char* spv, size_t spv_
 }
 
 bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
-                        const std::string& reverse_path, int width, int height) {
+                        const std::string& reverse_path, const std::string& description_path,
+                        int width, int height) {
     renderer_ = renderer;
     device_ = SDL_GetGPURendererDevice(renderer);
     if (!device_) {
@@ -116,8 +119,29 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         shutdown();
         return false;
     }
+    // Tables from Pigment say how many layers they hold. Without that, the
+    // ramps are there twice: as drawn, then under the cool light.
+    layers_ = 2;
+    if (const auto text = fs::read_text(description_path)) {
+        const auto description = nlohmann::json::parse(*text, nullptr, false);
+        const auto layers =
+            description.is_object() ? description.find("layers") : description.end();
+        if (description.is_object() && layers != description.end() && layers->is_array() &&
+            !layers->empty()) {
+            layers_ = static_cast<int>(layers->size());
+        } else {
+            spdlog::warn("Lighting: '{}' names no layers; taking the ramps to have two",
+                         description_path);
+        }
+    }
     steps_ = ramps_->w;
-    ramps_count_ = ramps_->h / 2; // the ramps, then the ramps under cool light
+    ramps_count_ = ramps_->h / layers_;
+    if (ramps_count_ < 1 || ramps_->h % layers_ != 0) {
+        spdlog::error("Lighting: '{}' is {} rows, which is not {} layers of ramps", ramps_path,
+                      ramps_->h, layers_);
+        shutdown();
+        return false;
+    }
     const Uint32 white_pixel = 0xFFFFFFFF;
     SDL_UpdateTexture(white_, nullptr, &white_pixel, sizeof(white_pixel));
     SDL_SetTextureScaleMode(white_, SDL_SCALEMODE_NEAREST);
@@ -158,8 +182,8 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         shutdown();
         return false;
     }
-    spdlog::info("Lighting pass ready on GPU driver '{}': {} ramps of {} steps",
-                 SDL_GetGPUDeviceDriver(device_), ramps_count_, steps_);
+    spdlog::info("Lighting pass ready on GPU driver '{}': {} ramps of {} steps in {} layer(s)",
+                 SDL_GetGPUDeviceDriver(device_), ramps_count_, steps_, layers_);
     return true;
 }
 
@@ -241,7 +265,8 @@ void LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const Lightin
     u.extra[0] = static_cast<float>(std::clamp(settings.dither_band, 0, 8));
     u.extra[3] = static_cast<float>(std::clamp(settings.light_ceiling, 0, MAX_LEVEL));
     u.tint[0] = static_cast<float>(ramps_count_);
-    u.tint[1] = static_cast<float>(std::max(settings.cool_full, 0));
+    // With one layer there are no tinted ramps: cool light only brightens.
+    u.tint[1] = layers_ >= 2 ? static_cast<float>(std::max(settings.cool_full, 0)) : 0.f;
 
     SDL_SetGPURenderStateFragmentUniforms(state_, 0, &u, sizeof(u));
     SDL_SetRenderTarget(renderer_, target);

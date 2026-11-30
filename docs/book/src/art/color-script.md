@@ -175,7 +175,13 @@ Things that stay unlit, such as bullets, pickups and the HUD, need no lit ramp.
    thousands of colors.
 3. Fit a ramp to the three points in Pigment and adjust its parameters.
 4. Check the area's ramps together, then against the character ramps.
-5. Export the tables the game reads.
+5. Export the tables the game reads: `just lighting-tables` runs Pigment's
+   command-line tool on `art/palettes/forest-edge.pigment` and writes
+   `assets/data/lighting/forest-edge/`, plus the `.gpl` to draw with in
+   Aseprite.
+6. Look at it in the game: `just run-lit`, F1, and pick "Forest edge (from
+   Pigment)" in the lighting panel. "Reload tables" reads the files again after
+   another export, without restarting.
 
 ### What Pigment may need
 
@@ -203,5 +209,9 @@ None of these has been checked against what Pigment does today.
 5. **What the old setting leaves behind.** The runic glow, the Runic Golem
    character and the four environment moods in the Creative Vision belong to the
    earlier setting. Each needs a replacement or a place in the new one.
-6. **Tables per area.** The prototype loads one lookup table for the whole game.
-   Loading one per area is a small change and has not been built.
+6. **Tables per area.** The prototype can switch between table sets from its
+   debug panel. Choosing the set by area, from level data, has not been built.
+7. **Colored light from Pigment.** A Pigment lighting variant shifts a ramp's
+   shadows, not its highlights, so it cannot stand in for the prototype's blue
+   light. Tables from Pigment have one layer for now, and under them cool light
+   only brightens.

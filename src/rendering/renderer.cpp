@@ -4,6 +4,10 @@
 
 #include <spdlog/spdlog.h>
 
+#include <algorithm>
+#include <iterator>
+#include <string>
+
 namespace {
 
 /// @brief Create the 480x270 texture the game draws into.
@@ -171,8 +175,10 @@ void Renderer::init_lighting() {
     if (!lit_target_) {
         return;
     }
-    lighting_.init(renderer_, paths::asset("assets/data/lighting/ramps.png"),
-                   paths::asset("assets/data/lighting/reverse.png"), VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    const std::string directory = LIGHTING_TABLE_SETS[table_set_].directory;
+    lighting_.init(renderer_, paths::asset(directory + "/ramps.png"),
+                   paths::asset(directory + "/reverse.png"),
+                   paths::asset(directory + "/table.json"), VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
 }
 #endif
 
@@ -206,6 +212,14 @@ void Renderer::begin_frame() {
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
 void Renderer::apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
                               int passes) {
+    // The debug overlay picks the tables and asks for them to be read again.
+    const int set =
+        std::clamp(settings.table_set, 0, static_cast<int>(std::size(LIGHTING_TABLE_SETS)) - 1);
+    if (set != table_set_ || settings.table_reloads != table_reloads_) {
+        table_set_ = set;
+        table_reloads_ = settings.table_reloads;
+        init_lighting();
+    }
     if (!lighting_.ready() || !render_target_ || !lit_target_ ||
         current_target_ != render_target_) {
         return;
