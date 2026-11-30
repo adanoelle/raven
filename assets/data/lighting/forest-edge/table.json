@@ -5,7 +5,15 @@
   "ladderFirst": 0.04,
   "ladderStep": 0.04,
   "layers": [
-    "palette"
+    "palette",
+    "Electric"
+  ],
+  "lights": [
+    {
+      "amount": 0.7,
+      "color": "#6aa5d2",
+      "name": "Electric"
+    }
   ],
   "outlineBelow": 0.15,
   "rampImage": "ramps.png",

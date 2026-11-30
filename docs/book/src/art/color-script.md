@@ -211,7 +211,7 @@ None of these has been checked against what Pigment does today.
    earlier setting. Each needs a replacement or a place in the new one.
 6. **Tables per area.** The prototype can switch between table sets from its
    debug panel. Choosing the set by area, from level data, has not been built.
-7. **Colored light from Pigment.** A Pigment lighting variant shifts a ramp's
-   shadows, not its highlights, so it cannot stand in for the prototype's blue
-   light. Tables from Pigment have one layer for now, and under them cool light
-   only brightens.
+7. **The light's colors.** A colored light is a layer of the tables, made by
+   Pigment's `--light` option from one color. The forest edge has one, the
+   prototype's blue (`#6aa5d2`). Which lights each area has, and their colors,
+   is undecided.

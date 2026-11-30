@@ -39,7 +39,7 @@ bench-lit:
 # Needs Pigment's command-line tool: `just cli` in the Pigment repository,
 # then put the binary on PATH or name it in PIGMENT.
 lighting-tables:
-    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge
+    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2
     ${PIGMENT:-pigment} export art/palettes/forest-edge.pigment --name "Raven forest edge" --gpl art/palettes/forest-edge.gpl --png-grid art/palettes/forest-edge.png
 
 # Compile the shaders in src/rendering/shaders/ to the committed headers
