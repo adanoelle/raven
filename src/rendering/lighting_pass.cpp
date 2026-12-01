@@ -96,9 +96,8 @@ SDL_GPUShader* LightingPass::create_shader(const unsigned char* spv, size_t spv_
     return shader;
 }
 
-bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
-                        const std::string& reverse_path, const std::string& description_path,
-                        int width, int height) {
+bool LightingPass::init(SDL_Renderer* renderer, int width, int height) {
+    shutdown();
     renderer_ = renderer;
     device_ = SDL_GetGPURendererDevice(renderer);
     if (!device_) {
@@ -119,51 +118,12 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         return false;
     }
 
-    // The tables are checked before the shader is let near them: it
-    // reads them by position and trusts what it finds
-    std::optional<std::string> description;
-    if (!description_path.empty()) {
-        description = fs::read_text(description_path);
-        if (!description) {
-            spdlog::error("Lighting: could not read '{}'", description_path);
-            shutdown();
-            return false;
-        }
-    }
-    SDL_Surface* ramps = load_table(ramps_path);
-    SDL_Surface* reverse = load_table(reverse_path);
-    std::string problem;
-    const auto layout =
-        read_table_layout(ramps, reverse, description ? &*description : nullptr, problem);
-    if (layout) {
-        ramps_ = create_table_texture(ramps);
-        reverse_ = create_table_texture(reverse);
-    } else {
-        spdlog::error("Lighting: the tables '{}' and '{}' cannot be used: {}", ramps_path,
-                      reverse_path, problem);
-    }
-    SDL_DestroySurface(ramps);
-    SDL_DestroySurface(reverse);
-    if (!layout) {
-        shutdown();
-        return false;
-    }
     light_buffer_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
                                       width, height);
     white_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, 1, 1);
-    if (!reverse_ || !ramps_ || !light_buffer_ || !white_) {
-        spdlog::error("Lighting: could not create the tables or the light buffer: {}",
-                      SDL_GetError());
-        shutdown();
-        return false;
-    }
-    steps_ = layout->steps;
-    ramps_count_ = layout->ramps;
-    layers_ = layout->layers;
-    cool_layer_ = layout->cool_layer;
-    warm_layer_ = layout->warm_layer;
     const Uint32 white_pixel = 0xFFFFFFFF;
-    if (!SDL_UpdateTexture(white_, nullptr, &white_pixel, sizeof(white_pixel)) ||
+    if (!light_buffer_ || !white_ ||
+        !SDL_UpdateTexture(white_, nullptr, &white_pixel, sizeof(white_pixel)) ||
         !SDL_SetTextureScaleMode(white_, SDL_SCALEMODE_NEAREST) ||
         !SDL_SetTextureBlendMode(white_, SDL_BLENDMODE_ADD) || // lights sum in the buffer
         !SDL_SetTextureScaleMode(light_buffer_, SDL_SCALEMODE_NEAREST)) {
@@ -180,45 +140,107 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
     sampler_info.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
     sampler_info.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
     sampler_ = SDL_CreateGPUSampler(device_, &sampler_info);
-
-    auto gpu_texture = [](SDL_Texture* texture) {
-        return static_cast<SDL_GPUTexture*>(SDL_GetPointerProperty(
-            SDL_GetTextureProperties(texture), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr));
-    };
-    SDL_GPUTextureSamplerBinding bindings[3] = {{gpu_texture(reverse_), sampler_},
-                                                {gpu_texture(ramps_), sampler_},
-                                                {gpu_texture(light_buffer_), sampler_}};
-    if (!sampler_ || !bindings[0].texture || !bindings[1].texture || !bindings[2].texture) {
-        spdlog::error("Lighting: could not bind the lookup tables: {}", SDL_GetError());
-        shutdown();
-        return false;
-    }
-    SDL_GPURenderStateCreateInfo state_info{};
-    state_info.fragment_shader = shader_;
-    state_info.num_sampler_bindings = 3;
-    state_info.sampler_bindings = bindings;
-    state_ = SDL_CreateGPURenderState(renderer_, &state_info);
     SDL_GPURenderStateCreateInfo light_info{};
     light_info.fragment_shader = light_shader_;
-    light_state_ = SDL_CreateGPURenderState(renderer_, &light_info);
-    if (!state_ || !light_state_) {
-        spdlog::error("Lighting: SDL_CreateGPURenderState: {}", SDL_GetError());
+    light_state_ = sampler_ ? SDL_CreateGPURenderState(renderer_, &light_info) : nullptr;
+    if (!light_state_) {
+        spdlog::error("Lighting: could not create the sampler or the lights' render state: {}",
+                      SDL_GetError());
         shutdown();
         return false;
     }
-    spdlog::info("Lighting pass ready on GPU driver '{}': {} ramps of {} steps in {} layer(s); "
-                 "cool light reads layer {}, warm light layer {} (0 is none)",
-                 SDL_GetGPUDeviceDriver(device_), ramps_count_, steps_, layers_, cool_layer_,
-                 warm_layer_);
+    spdlog::info("Lighting pass ready on GPU driver '{}'", SDL_GetGPUDeviceDriver(device_));
     return true;
 }
 
-void LightingPass::shutdown() {
-    for (SDL_GPURenderState** state : {&state_, &light_state_}) {
-        if (*state) {
-            SDL_DestroyGPURenderState(*state);
-            *state = nullptr;
+bool LightingPass::load_tables(int set, const std::string& ramps_path,
+                               const std::string& reverse_path,
+                               const std::string& description_path) {
+    if (!ready() || set < 0 || set >= TABLE_SETS) {
+        return false;
+    }
+    // The tables are checked before the shader is let near them: it
+    // reads them by position and trusts what it finds
+    std::optional<std::string> description;
+    if (!description_path.empty()) {
+        description = fs::read_text(description_path);
+        if (!description) {
+            spdlog::error("Lighting: could not read '{}'", description_path);
+            return false;
         }
+    }
+    SDL_Surface* ramps = load_table(ramps_path);
+    SDL_Surface* reverse = load_table(reverse_path);
+    std::string problem;
+    const auto layout =
+        read_table_layout(ramps, reverse, description ? &*description : nullptr, problem);
+    Tables loaded;
+    if (layout) {
+        loaded.layout = *layout;
+        loaded.ramps = create_table_texture(ramps);
+        loaded.reverse = create_table_texture(reverse);
+    } else {
+        spdlog::error("Lighting: the tables '{}' and '{}' cannot be used: {}", ramps_path,
+                      reverse_path, problem);
+    }
+    SDL_DestroySurface(ramps);
+    SDL_DestroySurface(reverse);
+    if (!layout) {
+        return false;
+    }
+
+    auto gpu_texture = [](SDL_Texture* texture) {
+        return texture ? static_cast<SDL_GPUTexture*>(
+                             SDL_GetPointerProperty(SDL_GetTextureProperties(texture),
+                                                    SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr))
+                       : nullptr;
+    };
+    SDL_GPUTextureSamplerBinding bindings[3] = {{gpu_texture(loaded.reverse), sampler_},
+                                                {gpu_texture(loaded.ramps), sampler_},
+                                                {gpu_texture(light_buffer_), sampler_}};
+    if (bindings[0].texture && bindings[1].texture && bindings[2].texture) {
+        SDL_GPURenderStateCreateInfo state_info{};
+        state_info.fragment_shader = shader_;
+        state_info.num_sampler_bindings = 3;
+        state_info.sampler_bindings = bindings;
+        loaded.state = SDL_CreateGPURenderState(renderer_, &state_info);
+    }
+    if (!loaded.state) {
+        spdlog::error("Lighting: could not bind the tables '{}' and '{}': {}", ramps_path,
+                      reverse_path, SDL_GetError());
+        release(loaded);
+        return false;
+    }
+    // Only now do the set's last tables go
+    release(tables_[set]);
+    tables_[set] = loaded;
+    spdlog::info("Lighting tables '{}': {} ramps of {} steps in {} layer(s); cool light reads "
+                 "layer {}, warm light layer {} (0 is none)",
+                 ramps_path, layout->ramps, layout->steps, layout->layers, layout->cool_layer,
+                 layout->warm_layer);
+    return true;
+}
+
+void LightingPass::release(Tables& tables) {
+    if (tables.state) {
+        SDL_DestroyGPURenderState(tables.state);
+    }
+    if (tables.ramps) {
+        SDL_DestroyTexture(tables.ramps);
+    }
+    if (tables.reverse) {
+        SDL_DestroyTexture(tables.reverse);
+    }
+    tables = Tables{};
+}
+
+void LightingPass::shutdown() {
+    for (Tables& tables : tables_) {
+        release(tables);
+    }
+    if (light_state_) {
+        SDL_DestroyGPURenderState(light_state_);
+        light_state_ = nullptr;
     }
     if (sampler_) {
         SDL_ReleaseGPUSampler(device_, sampler_);
@@ -230,7 +252,7 @@ void LightingPass::shutdown() {
             *shader = nullptr;
         }
     }
-    for (SDL_Texture** texture : {&ramps_, &reverse_, &light_buffer_, &white_}) {
+    for (SDL_Texture** texture : {&light_buffer_, &white_}) {
         if (*texture) {
             SDL_DestroyTexture(*texture);
             *texture = nullptr;
@@ -282,27 +304,28 @@ SDL_Surface* LightingPass::read_light_buffer() {
 
 void LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const LightingSettings& settings,
                          const std::vector<Light>& lights) {
-    if (!state_) {
+    if (!has_tables(settings.table_set)) {
         return;
     }
+    const Tables& tables = tables_[settings.table_set];
     draw_light_buffer(lights);
     Uniforms u{};
     u.frame[0] = static_cast<float>(source->w);
     u.frame[1] = static_cast<float>(source->h);
     u.frame[2] = static_cast<float>(settings.ambient);
-    u.frame[3] = static_cast<float>(steps_);
+    u.frame[3] = static_cast<float>(tables.layout.steps);
     u.extra[0] = static_cast<float>(std::clamp(settings.dither_band, 0, 8));
     u.extra[3] = static_cast<float>(std::clamp(settings.light_ceiling, 0, MAX_LEVEL));
-    u.tint[0] = static_cast<float>(ramps_count_);
+    u.tint[0] = static_cast<float>(tables.layout.ramps);
     // A coloured light whose layer the tables lack only brightens
-    u.extra[1] = static_cast<float>(cool_layer_);
-    u.extra[2] = static_cast<float>(warm_layer_);
+    u.extra[1] = static_cast<float>(tables.layout.cool_layer);
+    u.extra[2] = static_cast<float>(tables.layout.warm_layer);
     u.tint[1] = static_cast<float>(std::max(settings.cool_full, 0));
     u.tint[2] = static_cast<float>(std::max(settings.warm_full, 0));
 
-    SDL_SetGPURenderStateFragmentUniforms(state_, 0, &u, sizeof(u));
+    SDL_SetGPURenderStateFragmentUniforms(tables.state, 0, &u, sizeof(u));
     SDL_SetRenderTarget(renderer_, target);
-    SDL_SetGPURenderState(renderer_, state_);
+    SDL_SetGPURenderState(renderer_, tables.state);
     SDL_RenderTexture(renderer_, source, nullptr, nullptr);
     SDL_SetGPURenderState(renderer_, nullptr);
 }

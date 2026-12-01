@@ -3,6 +3,7 @@
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
 
 #include "rendering/lighting.hpp"
+#include "rendering/lighting_tables.hpp"
 
 #include <SDL3/SDL.h>
 
@@ -13,46 +14,71 @@ namespace raven {
 
 /// @brief Resolves the drawn world through the lighting shader.
 ///
-/// A prototype behind RAVEN_ENABLE_SHADER_LIGHTING. It needs SDL's "gpu"
-/// renderer; without one, init() fails and the game draws as it always has.
+/// Behind RAVEN_ENABLE_SHADER_LIGHTING. It needs SDL's "gpu" renderer;
+/// without one, init() fails and the game draws as it always has.
 ///
 /// Lights are drawn as squares into a light buffer the size of the frame,
 /// and the lighting shader reads the sum at each pixel. The cost of a light
 /// is its area, and there is no limit on their number.
+///
+/// The pass holds every set of lookup tables at once, so a room that asks
+/// for another set costs nothing when it is entered.
 class LightingPass {
   public:
     static constexpr int MAX_LEVEL = MAX_LIGHT_LEVEL; ///< Most light one pixel can hold.
+    /// How many sets of tables the pass holds: one for each of LIGHTING_TABLE_SETS.
+    static constexpr int TABLE_SETS =
+        static_cast<int>(sizeof(LIGHTING_TABLE_SETS) / sizeof(LIGHTING_TABLE_SETS[0]));
 
-    /// @brief Create the shader, load the lookup tables and build the render state.
+    /// @brief Create the shaders and the light buffer. Loads no tables.
     /// @param renderer The SDL renderer; must be the "gpu" renderer.
+    /// @param width Width of the frames apply() will be given, in pixels.
+    /// @param height Height of those frames.
+    /// @return True when the pass is ready to be given tables.
+    bool init(SDL_Renderer* renderer, int width, int height);
+
+    /// @brief Load one set of lookup tables, in place of any loaded before.
+    ///
+    /// Tables that cannot be used are refused with the reason logged, and
+    /// the set keeps the tables it had.
+    /// @param set Which set these are: an index into LIGHTING_TABLE_SETS.
     /// @param ramps_path PNG of the ramps, one row per ramp.
     /// @param reverse_path PNG mapping colour to ramp and step.
     /// @param description_path JSON written beside the tables by `pigment
     ///        table`, which names the layers of the ramps. Empty for
     ///        tables without one, which are taken to have two layers: as
     ///        drawn, and under the cool light.
-    /// @param width Width of the frames apply() will be given, in pixels.
-    /// @param height Height of those frames.
-    /// @return True when the pass is ready to use.
-    bool init(SDL_Renderer* renderer, const std::string& ramps_path,
-              const std::string& reverse_path, const std::string& description_path, int width,
-              int height);
+    /// @return True if the set now holds these tables.
+    bool load_tables(int set, const std::string& ramps_path, const std::string& reverse_path,
+                     const std::string& description_path);
 
-    /// @brief Release everything init() created.
+    /// @brief Release everything init() and load_tables() created.
     void shutdown();
 
     /// @brief Whether init() succeeded.
-    /// @return True if apply() will do anything.
-    [[nodiscard]] bool ready() const { return state_ != nullptr; }
+    /// @return True if the pass can light with any set whose tables loaded.
+    [[nodiscard]] bool ready() const { return light_state_ != nullptr; }
 
-    /// @brief Whether the loaded tables have a layer for warm light.
+    /// @brief Whether a set's tables are loaded.
+    /// @param set An index into LIGHTING_TABLE_SETS.
+    /// @return True if apply() will light with that set.
+    [[nodiscard]] bool has_tables(int set) const {
+        return ready() && set >= 0 && set < TABLE_SETS && tables_[set].state != nullptr;
+    }
+
+    /// @brief Whether a set's tables have a layer for warm light.
+    /// @param set An index into LIGHTING_TABLE_SETS.
     /// @return True if a LightTint::Warm light tints what it lights.
-    [[nodiscard]] bool has_warm_layer() const { return warm_layer_ > 0; }
+    [[nodiscard]] bool has_warm_layer(int set) const {
+        return has_tables(set) && tables_[set].layout.warm_layer > 0;
+    }
 
     /// @brief Draw `source` into `target` through the lighting shader.
+    ///
+    /// Does nothing when the tables of settings.table_set are not loaded.
     /// @param source The world as drawn, in colour.
     /// @param target The render target that receives the lit frame.
-    /// @param settings Ambient shift, dither band, light ceiling and tint.
+    /// @param settings Table set, ambient shift, dither band, light ceiling and tint.
     /// @param lights This frame's lights; any number.
     void apply(SDL_Texture* source, SDL_Texture* target, const LightingSettings& settings,
                const std::vector<Light>& lights);
@@ -65,24 +91,25 @@ class LightingPass {
     [[nodiscard]] SDL_Surface* read_light_buffer();
 
   private:
+    /// @brief One set of lookup tables and the render state that binds them.
+    struct Tables {
+        SDL_Texture* ramps = nullptr;
+        SDL_Texture* reverse = nullptr;
+        SDL_GPURenderState* state = nullptr; ///< Null until the set is loaded.
+        TableLayout layout;
+    };
+
     SDL_Renderer* renderer_ = nullptr;
     SDL_GPUDevice* device_ = nullptr;
     SDL_GPUShader* shader_ = nullptr;       ///< Resolves the frame (lighting.frag).
     SDL_GPUShader* light_shader_ = nullptr; ///< Stamps one light (light.frag).
     SDL_GPUSampler* sampler_ = nullptr;
-    SDL_GPURenderState* state_ = nullptr;
     SDL_GPURenderState* light_state_ = nullptr;
-    SDL_Texture* ramps_ = nullptr;
-    SDL_Texture* reverse_ = nullptr;
-    /// Sum of this frame's lights. Bound to state_ when that is created, so
-    /// it lives as long as the pass and is never recreated.
+    /// Sum of this frame's lights. Bound to every set's render state when
+    /// that is created, so it lives as long as the pass and is never recreated.
     SDL_Texture* light_buffer_ = nullptr;
     SDL_Texture* white_ = nullptr; ///< One white pixel: the texture a light square draws.
-    int steps_ = 0;                ///< Width of the ramps table.
-    int ramps_count_ = 0;          ///< Ramps in one layer of the table.
-    int layers_ = 2;               ///< Layers of the ramps table.
-    int cool_layer_ = 1;           ///< The layer cool light reads; 0 if there is none.
-    int warm_layer_ = 0;           ///< The layer warm light reads; 0 if there is none.
+    Tables tables_[TABLE_SETS];    ///< By index into LIGHTING_TABLE_SETS.
 
     /// @brief Create a fragment shader from whichever format the device takes.
     SDL_GPUShader* create_shader(const unsigned char* spv, size_t spv_size,
@@ -95,6 +122,9 @@ class LightingPass {
 
     /// @brief Make a nearest-sampled texture holding a table's bytes unchanged.
     SDL_Texture* create_table_texture(SDL_Surface* table);
+
+    /// @brief Release one set's textures and render state.
+    void release(Tables& tables);
 };
 
 } // namespace raven

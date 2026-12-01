@@ -183,16 +183,23 @@ void Renderer::handle_event(const SDL_Event& event) {
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
 void Renderer::init_lighting() {
     lighting_.shutdown();
-    if (!lit_target_) {
+    if (!lit_target_ || !lighting_.init(renderer_, VIRTUAL_WIDTH, VIRTUAL_HEIGHT)) {
         return;
     }
-    const LightingTableSet& set = LIGHTING_TABLE_SETS[table_set_];
-    const std::string directory = set.directory;
-    lighting_.init(renderer_, paths::asset(directory + "/ramps.png"),
-                   paths::asset(directory + "/reverse.png"),
-                   set.described ? paths::asset(directory + "/table.json") : std::string{},
-                   VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
-    tables_modified_ = modified_time(paths::asset(directory + "/table.json"));
+    // Every set is loaded now, so a room that asks for another costs
+    // nothing when it is entered
+    for (int set = 0; set < LightingPass::TABLE_SETS; ++set) {
+        load_lighting_tables(set);
+    }
+}
+
+bool Renderer::load_lighting_tables(int set) {
+    const LightingTableSet& tables = LIGHTING_TABLE_SETS[set];
+    const std::string directory = tables.directory;
+    tables_modified_[set] = modified_time(paths::asset(directory + "/table.json"));
+    return lighting_.load_tables(
+        set, paths::asset(directory + "/ramps.png"), paths::asset(directory + "/reverse.png"),
+        tables.described ? paths::asset(directory + "/table.json") : std::string{});
 }
 #endif
 
@@ -226,31 +233,35 @@ void Renderer::begin_frame() {
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
 void Renderer::apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
                               int passes) {
-    // The debug overlay picks the tables and asks for them to be read again.
-    const int set =
-        std::clamp(settings.table_set, 0, static_cast<int>(std::size(LIGHTING_TABLE_SETS)) - 1);
-    if (set != table_set_ || settings.table_reloads != table_reloads_) {
-        table_set_ = set;
+    // The debug overlay can ask for the tables to be read again.
+    const int set = std::clamp(settings.table_set, 0, LightingPass::TABLE_SETS - 1);
+    if (settings.table_reloads != table_reloads_) {
         table_reloads_ = settings.table_reloads;
-        init_lighting();
+        load_lighting_tables(set);
     }
     // Tables written again while the game runs (`just lighting-watch`) are
     // picked up without a restart. Pigment writes table.json last.
     if (++table_watch_frame_ >= TABLE_WATCH_FRAMES) {
         table_watch_frame_ = 0;
-        const std::string description =
-            paths::asset(std::string(LIGHTING_TABLE_SETS[table_set_].directory) + "/table.json");
-        if (modified_time(description) != tables_modified_) {
-            spdlog::info("Lighting: the tables changed on disk; reading them again");
-            init_lighting();
+        for (int watched = 0; watched < LightingPass::TABLE_SETS; ++watched) {
+            const std::string directory = LIGHTING_TABLE_SETS[watched].directory;
+            const SDL_Time modified = modified_time(paths::asset(directory + "/table.json"));
+            if (modified != tables_modified_[watched]) {
+                tables_modified_[watched] = modified;
+                spdlog::info("Lighting: the '{}' tables changed on disk; reading them again",
+                             LIGHTING_TABLE_SETS[watched].id);
+                load_lighting_tables(watched);
+            }
         }
     }
-    if (!lighting_.ready() || !render_target_ || !lit_target_ ||
+    if (!lighting_.has_tables(set) || !render_target_ || !lit_target_ ||
         current_target_ != render_target_) {
         return;
     }
+    LightingSettings clamped = settings;
+    clamped.table_set = set;
     for (int pass = 0; pass < passes; ++pass) {
-        lighting_.apply(render_target_, lit_target_, settings, lights);
+        lighting_.apply(render_target_, lit_target_, clamped, lights);
     }
     // The rest of the frame (HUD, overlays) draws on top of the lit world.
     current_target_ = lit_target_;
