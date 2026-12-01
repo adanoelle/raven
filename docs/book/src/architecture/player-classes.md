@@ -39,9 +39,9 @@ hit and Sharpshooter's 1.5 bullet damage with charge multipliers (0.5x--3.0x)
 approximate the design intent of Brawler as sustained melee and Sharpshooter as
 burst ranged.
 
-The design matrix also lists a Tactician and Alchemist class. These are not yet
-implemented; see `docs/design/raven_design_matrix_template.md` Phase 1 for the
-roadmap.
+The design matrix also lists a Tactician and Alchemist class. These were never
+built, and the roster is to be revisited in light of the setting (see the
+[Creative Vision](../creative-vision.md)).
 
 ## Class as component recipe
 
