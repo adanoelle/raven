@@ -50,13 +50,15 @@ art/
 ├── bosses/
 │   └── <boss_name>/
 ├── vfx/                            Slash arcs, shockwaves, explosions
+│   └── fire.aseprite               A placed fire's flame (see The Art Loop)
 ├── ui/                             Icons, hearts, portraits, font work
 └── tiles/                          Tileset sources per environment
                                     (exported by `just export-tiles`)
 ```
 
-Only the knight's sheet and the ruins tileset are exports of files in `art/`
-today. The other sheets in `assets/sprites/` are still generated placeholders
+Only the knight's sheet, the fire's and the ruins tileset are exports of files
+in `art/` today. [The Art Loop](art-loop.md) follows the fire from palette to
+game. The other sheets in `assets/sprites/` are still generated placeholders
 ([Tools and Generators](../tools.md)).
 
 Conventions:
