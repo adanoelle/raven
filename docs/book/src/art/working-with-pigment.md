@@ -202,6 +202,11 @@ Ramps that light should not act on are named in the same recipe, with `--unlit`.
 The forest edge has one, `Fire`: the flame of a placed fire is drawn after the
 lighting, in its own reds, oranges and yellows, and is not itself lit.
 
+The recipe also pads the exported `forest-edge.gpl` so every ramp starts a new
+row (`tools/pad_palette.py`). In Aseprite, drag the palette panel to six
+swatches wide and each row is one ramp, dark to light. The dark cells that
+fill out the short ramps are the outline color.
+
 The lighting pass has room for one more colored light per set of tables.
 
 ## When Pigment refuses a palette

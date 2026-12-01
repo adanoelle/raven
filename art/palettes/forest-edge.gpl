@@ -1,6 +1,6 @@
 GIMP Palette
 Name: Raven forest edge
-Columns: 0
+Columns: 6
 #
  46  81  55	Grass 1
  61 111  64	Grass 2
@@ -13,6 +13,7 @@ Columns: 0
  55  99  71	Canopy 3
  85 125  89	Canopy 4
 116 152 108	Canopy 5
+ 10   7   9	(outline)
  67  86  96	Stone 1
  89 114 117	Stone 2
 118 143 137	Stone 3
@@ -23,26 +24,35 @@ Columns: 0
 169 160 123	Path 2
 196 189 152	Path 3
 223 220 181	Path 4
+ 10   7   9	(outline)
+ 10   7   9	(outline)
  63  46  41	Wood 1
  95  65  47	Wood 2
 120  89  63	Wood 3
 143 115  81	Wood 4
 165 143 101	Wood 5
+ 10   7   9	(outline)
  47  81 116	Water 1
  78 116 151	Water 2
 112 152 187	Water 3
 149 189 221	Water 4
 204 225 241	Water 5
+ 10   7   9	(outline)
 145 161 170	White 1
 170 188 194	White 2
 197 215 218	White 3
 234 240 240	White 4
+ 10   7   9	(outline)
+ 10   7   9	(outline)
 116  52  47	Red 1
 153  77  67	Red 2
 188 107  90	Red 3
 223 138 115	Red 4
+ 10   7   9	(outline)
+ 10   7   9	(outline)
 141   0   1	Fire 1
 185  66   0	Fire 2
 220 123   0	Fire 3
 247 180  49	Fire 4
 255 239 160	Fire 5
+ 10   7   9	(outline)
