@@ -147,6 +147,28 @@ The shader needs SDL's `gpu` renderer. Where that cannot be created, Raven
 creates the default renderer and draws the frame as in step 1, 4 and 5:
 the art as drawn, with no light.
 
+The same happens wherever lighting would not work well, so that a build
+with lighting is never worse than one without:
+
+- **The only GPU device is a software one** (Mesa's llvmpipe or lavapipe,
+  Microsoft's WARP). The `gpu` renderer would draw the whole game on the
+  CPU there, where the default renderer may have graphics hardware.
+- **The player asked SDL for another render driver** with
+  `SDL_RENDER_DRIVER`. Asking for `gpu` by name does the opposite: lighting
+  runs even on a software device, which is how CI checks it.
+- **The pass was built but does not draw.** SDL builds a shader's pipeline
+  at the first draw and skips the draw silently if that fails, so the pass
+  is run once at start-up and read back. If it drew nothing, the game goes
+  back to the default renderer.
+- **The lookup tables cannot be used**: a missing or malformed file, or a
+  table that would send the shader outside the ramps. That table set is
+  refused and its rooms run unlit.
+- **A draw fails while the game runs.** The pass is given up for the rest
+  of the run and the frame stays as drawn.
+
+Unlit, a room is drawn exactly as a build without lighting draws it: a
+placed fire shows nothing.
+
 **Every room must read with no shader.** Nothing the player needs to know
 is carried only by light, and a room's mood is first of all in how its
 tiles are drawn. Light is added on top. This is a rule for drawing and
@@ -357,6 +379,15 @@ Not blocking:
 - Light from pickups, effects and power-ups.
 - The Switch answer, and the CPU fallback if it is needed.
 - macOS.
+
+## Development tools
+
+What is used to work on the lighting is behind a second flag,
+`RAVEN_ENABLE_LIGHTING_TOOLS`, on for debug builds and off for release
+builds as the debug overlay is: `--check-lighting` and `--bench-lighting`,
+tables and mockups read again when their files change, and the
+`RAVEN_START_ROOM`, `RAVEN_MOCKUP` and `RAVEN_LIGHTING_TABLES` environment
+variables. A release build with lighting has none of them.
 
 ## What changed in this revision
 
