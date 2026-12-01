@@ -33,7 +33,18 @@ inline constexpr const char* IDLE = "idle";     ///< Standing still.
 inline constexpr const char* WALK = "walk";     ///< Moving.
 inline constexpr const char* ATTACK = "attack"; ///< Melee and ground slam.
 inline constexpr const char* DASH = "dash";     ///< Dash / dodge.
+inline constexpr const char* BURN = "burn";     ///< A placed fire, looping.
 } // namespace clips
+
+/// @brief The frame a looping clip shows at a moment on a running clock.
+///
+/// For things that animate by the clock alone and keep no Animation
+/// component, such as a room's fires. The clip is treated as looping
+/// whatever its repeat count.
+/// @param clip The clip.
+/// @param seconds Time on the clock; negative counts as zero.
+/// @return The frame, or nullptr if the clip has no frames.
+[[nodiscard]] const AnimationFrame* frame_at(const AnimationClip& clip, float seconds);
 
 /// @brief Animation clips per sprite sheet, read from Aseprite's JSON export.
 ///

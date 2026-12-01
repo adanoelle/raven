@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <utility>
@@ -62,6 +63,27 @@ apply_direction(std::vector<AnimationFrame> frames, const std::string& direction
 }
 
 } // namespace
+
+const AnimationFrame* frame_at(const AnimationClip& clip, float seconds) {
+    if (clip.frames.empty()) {
+        return nullptr;
+    }
+    float total = 0.f;
+    for (const auto& frame : clip.frames) {
+        total += frame.duration;
+    }
+    if (total <= 0.f) {
+        return &clip.frames.front();
+    }
+    float at = std::fmod(std::max(seconds, 0.f), total);
+    for (const auto& frame : clip.frames) {
+        if (at < frame.duration) {
+            return &frame;
+        }
+        at -= frame.duration;
+    }
+    return &clip.frames.back(); // rounding left a sliver past the last frame
+}
 
 bool AnimationLibrary::load_file(StringId sheet, const std::string& path, int frame_w, int frame_h,
                                  StringInterner& interner) {

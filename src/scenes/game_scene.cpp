@@ -52,6 +52,17 @@ constexpr int MOCKUP_WATCH_STEPS = 60;
 } // namespace
 #endif
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+namespace {
+
+/// Seconds of the flame's clip a fire is ahead for each radian of its phase.
+constexpr float FIRE_PHASE_SECONDS = 0.1f;
+/// Pixels from a fire's place down to the bottom edge of its frame.
+constexpr int FIRE_BASE_BELOW = 4;
+
+} // namespace
+#endif
+
 GameScene::GameScene(ClassId::Id player_class) : selected_class_(player_class) {}
 
 void GameScene::on_enter(Game& game) {
@@ -451,21 +462,29 @@ bool GameScene::apply_lighting(Game& game, float alpha) {
 }
 
 void GameScene::draw_fires(Game& game) {
-    // A stand-in flame until there is art for one. Drawn after the
-    // lighting pass, so it is not lit itself.
+    // The flame's "burn" clip (art/vfx/fire.aseprite), drawn after the
+    // lighting pass, so it is not lit itself. The fires have no Sprite:
+    // they run on the light's clock, each a little out of step with the
+    // others, as their light is.
+    auto& reg = game.registry();
+    auto& interner = reg.ctx().get<StringInterner>();
+    const StringId sheet_id = interner.intern(sheets::FIRE);
+    const auto* sheet = game.sprites().get(sheet_id);
+    if (!sheet) {
+        return;
+    }
+    const auto* library = reg.ctx().find<AnimationLibrary>();
+    const auto* clip = library ? library->get(sheet_id, interner.intern(clips::BURN)) : nullptr;
+    const float seconds = reg.ctx().emplace<LightClock>().seconds;
     auto* r = game.renderer().sdl_renderer();
-    for (auto [entity, fire, tf] : game.registry().view<Fire, Transform2D>().each()) {
-        const float x = std::floor(tf.x);
-        const float y = std::floor(tf.y);
-        SDL_SetRenderDrawColor(r, 58, 40, 44, 255);
-        const SDL_FRect bowl{x - 3.f, y + 1.f, 6.f, 3.f};
-        SDL_RenderFillRect(r, &bowl);
-        SDL_SetRenderDrawColor(r, 214, 120, 54, 255);
-        const SDL_FRect flame{x - 2.f, y - 3.f, 4.f, 4.f};
-        SDL_RenderFillRect(r, &flame);
-        SDL_SetRenderDrawColor(r, 246, 205, 110, 255);
-        const SDL_FRect core{x - 1.f, y - 1.f, 2.f, 2.f};
-        SDL_RenderFillRect(r, &core);
+    for (auto [entity, fire, tf] : reg.view<Fire, Transform2D>().each()) {
+        const auto* frame =
+            clip ? frame_at(*clip, seconds + fire.phase * FIRE_PHASE_SECONDS) : nullptr;
+        // The fire's place is the heart of the flame: the sheet's frame is
+        // drawn with its bottom centre a little below that.
+        const int x = static_cast<int>(std::floor(tf.x)) - sheet->frame_width() / 2;
+        const int y = static_cast<int>(std::floor(tf.y)) - sheet->frame_height() + FIRE_BASE_BELOW;
+        sheet->draw(r, frame ? frame->frame_x : 0, frame ? frame->frame_y : 0, x, y);
     }
 }
 #endif
