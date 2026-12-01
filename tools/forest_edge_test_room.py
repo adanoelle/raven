@@ -73,7 +73,9 @@ SOLID = "#T~"
 PLAYER_START = (10, 10)
 ENEMY_SPAWNS = [(3, 2), (27, 4), (3, 13), (27, 13)]
 EXIT = (15, 1)
-FIRES = [(20, 4), (8, 5), (14, 13)]  # in the ruin, by the water, on the stone circle
+# No fire stands within reach of the pond: the warm light is the opposite of
+# the Water ramp's blue and turns it grey (adanoelle/pigment#76).
+FIRES = [(20, 4), (12, 7), (14, 13)]  # in the ruin, in the clearing, on the stone circle
 
 # Tiles in the sheet, in order. Ground tiles are opaque; overlay tiles are
 # drawn over them and are mostly transparent.

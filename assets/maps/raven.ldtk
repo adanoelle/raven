@@ -28968,8 +28968,8 @@
 						{
 							"__identifier": "Fire",
 							"__grid": [
-								8,
-								5
+								12,
+								7
 							],
 							"__pivot": [
 								0.5,
@@ -28977,15 +28977,15 @@
 							],
 							"__tags": [],
 							"__smartColor": "#F6CD6E",
-							"__worldX": 136,
-							"__worldY": 424,
+							"__worldX": 200,
+							"__worldY": 456,
 							"iid": "d00000fe-0000-0000-0000-000000000031",
 							"width": 16,
 							"height": 16,
 							"defUid": 27,
 							"px": [
-								136,
-								88
+								200,
+								120
 							],
 							"fieldInstances": [],
 							"__tile": null
