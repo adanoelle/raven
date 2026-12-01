@@ -598,3 +598,57 @@ TEST_CASE("spawn_index follows the spawn points' index field when they have one"
     const auto spawns = indexed.find_all_spawns("EnemySpawn");
     CHECK(spawn_position(indexed) == std::pair{spawns[3]->x, spawns[3]->y});
 }
+
+TEST_CASE("A level field of the wrong type is left out, and the level still loads", "[tilemap]") {
+    SoftwareRenderer sw;
+    REQUIRE(sw.renderer);
+
+    /// Set one of Test_Room's own fields, as LDtk would write it.
+    const auto set_field = [](nlohmann::json& project, const std::string& name,
+                              const std::string& type, const nlohmann::json& value) {
+        for (auto& def : project.at("defs").at("levelFields")) {
+            if (def.at("identifier") == name) {
+                def["__type"] = type;
+                def["type"] = "F_" + type;
+            }
+        }
+        for (auto& level : project.at("levels")) {
+            for (auto& field : level.at("fieldInstances")) {
+                if (field.at("__identifier") == name) {
+                    field["__type"] = type;
+                    if (level.at("identifier") == "Test_Room") {
+                        field["__value"] = value;
+                    }
+                }
+            }
+        }
+    };
+
+    // As the game expects them: both are read, the Int as text
+    const Tilemap right = load_modified_test_room(sw.renderer, [&](nlohmann::json& project) {
+        set_field(project, Tilemap::LIGHTING_FIELD, "String", "forest-edge");
+        set_field(project, Tilemap::AMBIENT_FIELD, "Int", -6);
+    });
+    REQUIRE(right.level_field(Tilemap::LIGHTING_FIELD));
+    CHECK(*right.level_field(Tilemap::LIGHTING_FIELD) == "forest-edge");
+    REQUIRE(right.level_field(Tilemap::AMBIENT_FIELD));
+    CHECK(*right.level_field(Tilemap::AMBIENT_FIELD) == "-6");
+
+    // The ambient light defined as a Float: left out, the other still read
+    const Tilemap wrong = load_modified_test_room(sw.renderer, [&](nlohmann::json& project) {
+        set_field(project, Tilemap::LIGHTING_FIELD, "String", "forest-edge");
+        set_field(project, Tilemap::AMBIENT_FIELD, "Float", -6.5);
+    });
+    CHECK(wrong.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+    REQUIRE(wrong.level_field(Tilemap::LIGHTING_FIELD));
+
+    // A project that defines neither field loads as before
+    const Tilemap none = load_modified_test_room(sw.renderer, [](nlohmann::json& project) {
+        project.at("defs").at("levelFields") = nlohmann::json::array();
+        for (auto& level : project.at("levels")) {
+            level.at("fieldInstances") = nlohmann::json::array();
+        }
+    });
+    CHECK(none.level_field(Tilemap::LIGHTING_FIELD) == nullptr);
+    CHECK(none.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+}
