@@ -155,8 +155,12 @@ dark and creepy nightmare the closer the players get to the final boss.
 
 A nightmare is not only dark. It is a familiar place going wrong. So the plan
 below has a column for what is *wrong* in each area, and the wrongness grows
-even where the brightness does not fall. Everything in this section is
-proposed.
+even where the brightness does not fall.
+
+The owner read this section on 2026-12-01 and liked all of it, including the
+clean room first among the labs, the final area as a forest made of machine,
+and light that breathes. Treat it as the direction to develop. The details,
+the ambient numbers above all, are still untested.
 
 ### The plan, area by area
 
