@@ -9,12 +9,13 @@ Key files: `src/rendering/renderer.hpp`, `src/rendering/renderer.cpp`,
 `src/rendering/sprite_sheet.hpp`, `src/rendering/sprite_sheet.cpp`,
 `src/ecs/systems/render_system.cpp`.
 
-> **Proposed change (2026-11-24).**
-> [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) would
-> add a light buffer and a shader pass that lights the tiles before
-> sprites are drawn, on SDL's `gpu` renderer. It exists behind the build
-> flag `RAVEN_ENABLE_SHADER_LIGHTING`, off by default. This page describes
-> the pipeline with the flag off.
+> **Shader lighting is built, behind a flag.**
+> [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) adds a
+> light buffer and a shader pass that lights the tiles before sprites are
+> drawn, on SDL's `gpu` renderer. It is in `main` behind the build flag
+> `RAVEN_ENABLE_SHADER_LIGHTING`, off by default until that record is
+> accepted. Most of this page describes the pipeline with the flag off;
+> [Shader Lighting](#shader-lighting) below describes what the flag adds.
 
 ---
 
@@ -203,24 +204,73 @@ draws nothing — the same graceful degradation as missing sprite sheets.
 
 ---
 
-## Future: SDL_GPU Shader Path
+## Shader Lighting
 
-SDL3's `SDL_GPU` API exposes a cross-platform GPU abstraction with fragment
-shader support. This is not currently used — the renderer relies entirely on
-`SDL_Renderer` — but it opens a path for post-processing effects:
+Built with `-DRAVEN_ENABLE_SHADER_LIGHTING=ON` (`just run-lit`). The decision
+and its reasons are in
+[ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md); this is
+where the code is.
+
+| File | What it holds |
+| --- | --- |
+| `src/rendering/lighting.hpp` | Plain data, built with or without the flag: `LightingSettings`, `Light`, the list of table sets, and how a level's fields set them |
+| `src/rendering/lighting_tables.{hpp,cpp}` | `read_table_layout()`: checks a set of lookup tables before the shader may read them |
+| `src/rendering/lighting_pass.{hpp,cpp}` | `LightingPass`: the two shaders, the light buffer, and one render state per table set |
+| `src/rendering/shaders/` | The HLSL sources and the compiled headers (`just shaders`) |
+| `src/ecs/systems/light_system.{hpp,cpp}` | `gather_lights()`: this frame's lights from fires, players and bullets |
+
+**A lit frame.** `GameScene::render()` draws the tilemap into the virtual
+target, then calls `Renderer::apply_lighting()`. That stamps each light into
+a light buffer the size of the frame and draws the virtual target into a
+second target (`lit_target_`) through the lighting shader, which finds each
+pixel's ramp from its colour and moves it along the ramp by the ambient
+level plus the light there. Sprites and the HUD are then drawn on top of the
+lit target, so players, enemies and bullets keep their drawn colours.
+`end_frame()` presents whichever target the frame ended on.
+
+**Tables.** A set of lookup tables is a directory under
+`assets/data/lighting/` holding `ramps.png`, `reverse.png` and, when Pigment
+wrote them, `table.json`. Every set is loaded once at start-up. A level picks
+its set and its ambient level with two fields on the level in LDtk
+([Tilemaps](tilemaps.md#level-fields)).
+
+**When the game runs unlit.** A build with the flag on still draws the frame
+exactly as a build without it when lighting cannot run well:
+
+- SDL's `gpu` renderer cannot be created, or the only GPU device is a
+  software one (`is_software_gpu()` in `lighting.hpp`).
+- Another render driver was asked for with `SDL_RENDER_DRIVER`. Asking for
+  `gpu` by name insists on lighting, which is how CI checks it.
+- The pass was built but draws nothing. It is run once at start-up and read
+  back (`LightingPass::verify()`); if that fails the game goes back to the
+  default renderer.
+- A table set cannot be used; its rooms run unlit.
+- A draw fails during play; the pass is given up for the rest of the run.
+
+**Development tools** are behind a second flag,
+`RAVEN_ENABLE_LIGHTING_TOOLS` (on for Debug, off for Release):
+`--check-lighting`, `--bench-lighting`, tables and mockups read again when
+their files change, and the `RAVEN_START_ROOM`, `RAVEN_MOCKUP` and
+`RAVEN_LIGHTING_TABLES` environment variables.
+
+---
+
+## Future: Post-Processing
+
+The lighting pass above is the only use of fragment shaders so far. The same
+`gpu` renderer opens a path for post-processing effects, none of them built:
 
 - **Bloom / glow** — Apply a blur + additive composite pass to bright pixels.
   The concussion shot VFX ([ADR-0012](../decisions/0012-concussion-shot-vfx.md))
-  currently uses additive blending for glow; a shader could add real bloom.
+  plans additive blending for glow and is itself not built yet; a shader
+  could add real bloom.
 - **CRT scanline filter** — A fragment shader simulating scanlines, slight
   barrel distortion, and colour fringing. Popular for retro pixel-art
   aesthetics.
 - **Screen-space effects** — Vignette, colour grading, chromatic aberration.
 
-The migration path would involve rendering the 480x270 scene to a GPU texture,
-then running a shader pass before presenting. The existing render target pattern
-makes this straightforward — the virtual resolution texture is already a
-separate render pass.
+Each would be one more pass over the 480x270 target before it is presented,
+as the lighting pass is.
 
 See [ADR-0013](../decisions/0013-sdl3-migration.md) for the full migration
 rationale.

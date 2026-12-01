@@ -31,8 +31,9 @@ struct ShootCooldown {
 ```
 
 `remaining` is decremented by `dt` every tick. When the player fires,
-`remaining` is reset to `rate`. At the default rate of 0.2 s the player fires 5
-shots per second.
+`remaining` is reset to the fire rate of the weapon they hold
+(`Weapon::fire_rate`), so a stolen weapon changes how fast the player shoots.
+`rate` is the default for a player with no weapon data.
 
 ## Aim resolution
 
@@ -94,23 +95,26 @@ stationary.
 When `input.shoot` is held (or was tapped since the last tick, `shoot_pressed`)
 and `remaining <= 0`:
 
-1. Reset `remaining` to `rate`.
-2. Create a new bullet entity with:
+1. Reset `remaining` to `weapon.fire_rate`.
+2. Create one bullet, or `weapon.bullet_count` of them fanned evenly across
+   `weapon.spread_angle`, each with:
 
 | Component           | Value                                               |
 | ------------------- | --------------------------------------------------- |
 | `Transform2D`       | Player position; rotation = `atan2(aim.y, aim.x)`   |
 | `PreviousTransform` | Player position (for render interpolation)          |
-| `Velocity`          | `aim * 300` pixels/s                                |
+| `Velocity`          | `aim * weapon.bullet_speed` pixels/s                |
 | `Bullet`            | `Owner::Player`                                     |
-| `DamageOnContact`   | 1.0                                                 |
-| `Lifetime`          | 3.0 s                                               |
-| `CircleHitbox`      | radius 2 px                                         |
-| `Sprite`            | `"projectiles"` sheet, frame (1,0), 8x8 px, layer 5 |
+| `DamageOnContact`   | `weapon.bullet_damage`                              |
+| `Lifetime`          | `weapon.bullet_lifetime`                            |
+| `CircleHitbox`      | radius `weapon.bullet_hitbox`                       |
+| `Sprite`            | the weapon's bullet sheet, frame and size           |
 | `OffScreenDespawn`  | (tag)                                               |
 
-The bullet speed constant (`BULLET_SPEED = 300`) is defined at the top of
-`shooting_system.cpp`.
+Nothing about a bullet is a constant in `shooting_system.cpp`: speed, damage,
+lifetime, hitbox, sprite and piercing all come from the `Weapon` component
+([Weapons and Pickups](weapons.md)), and the bullet itself is made by
+`spawn_bullet()` in `bullet_spawn.cpp`.
 
 ## Input bindings
 

@@ -289,6 +289,7 @@ The project file at `assets/maps/raven.ldtk` uses LDtk 1.5.3 format.
 | Entities  | Entity  | `PlayerStart`, four `EnemySpawn`s, one `Exit`, two `Fire`s |
 | Overlay   | Tiles   | Moss, drawn over the stone                                 |
 | Tiles     | Tiles   | Stone floor, and the cliff face below a floor edge         |
+| Ground    | IntGrid | Grass (1) and Dirt (2) brushes; LDtk's rules place the tiles. Used by `Forest_Edge`, empty in the three ruins rooms ([Working with Pigment](../art/working-with-pigment.md#edges-placed-by-ldtk)) |
 | Collision | IntGrid | Value 1 on border cells, 0 interior                        |
 
 Every tile layer in a level is drawn, back to front, so a level may have
@@ -297,6 +298,26 @@ any number of them. `test_content` hides and fades both `Tiles` and
 
 `Room_02` and `Room_03` are copies of `Test_Room` with 2x2 pillars. The
 three rooms are the levels of `stage_01` to `stage_03`.
+
+A fourth level, `Forest_Edge`, is the test room of the first real area. It
+uses the second tileset (`forest-edge.png`) and names its own lighting
+tables. No stage uses it yet: it is reached with `just lit-live`, which
+starts a lighting build there.
+
+### Level fields
+
+A level can carry two fields of its own, set on the level in LDtk. Both are
+optional, and only builds with shader lighting act on them
+([Rendering](rendering.md#shader-lighting)).
+
+| Field      | Type   | Meaning |
+| ---------- | ------ | ------- |
+| `lighting` | String | Which set of lighting tables the room is lit with: `whole-game` or `forest-edge` (the ids in `LIGHTING_TABLE_SETS`, `src/rendering/lighting.hpp`). Unset, the room gets the first set |
+| `ambient`  | Int    | Ramp steps added to every lit pixel; negative darkens. Unset, the room gets the default |
+
+`Tilemap::level_field()` returns them as text. A field defined with another
+type in LDtk is reported in the log and left out. `test_content` checks that
+the fields are read from the shipped map.
 
 The tiles in all three rooms were painted by a script,
 `tools/ruins_test_rooms.py`, from each room's collision layer: stone
@@ -323,9 +344,10 @@ exactly one spawn point.
 
 ### Tileset
 
-`assets/tilesets/ruins.png` is the game's tileset: 16x16 tiles in two rows,
-stone (floor variants and cliff faces) and moss. The first tile of each row
-is empty.
+`assets/tilesets/ruins.png` is the tileset of the three ruins rooms: 16x16
+tiles in two rows, stone (floor variants and cliff faces) and moss. The first
+tile of each row is empty. `assets/tilesets/forest-edge.png` is the forest
+edge's, a placeholder generated from its palette until its tiles are drawn.
 
 The sheet is exported from `art/tiles/ruins.aseprite`, which uses
 Aseprite's tilemap layers. Each tilemap layer becomes one row of the sheet,
@@ -368,8 +390,10 @@ if (tilemap_.is_loaded()) {
 }
 ```
 
-The path and level name are currently hardcoded in `GameScene`. Future work will
-read these from config to support multiple rooms.
+Nothing reads this section. The project path is fixed in `GameScene`, and
+which level a stage plays comes from the stage's own file
+(`assets/data/stages/`), so a run already moves through several rooms
+([Room Progression](room-progression.md)).
 
 ## Adding a new room
 

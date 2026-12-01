@@ -15,8 +15,7 @@ is pinned — no "works on my machine" problems.
 # Option A: manual
 nix develop
 
-# Option B: automatic with direnv
-echo "use flake" > .envrc
+# Option B: automatic with direnv (.envrc is already in the repository)
 direnv allow
 ```
 
@@ -44,9 +43,17 @@ direnv allow
 ### Asset Tools
 
 - **LibreSprite** — open-source pixel art editor (Aseprite fork)
-- **LDtk** — level editor with auto-tiling
 - **Audacity** — audio editing
 - **FFmpeg** — audio/video conversion
+
+LDtk, the level editor, is deliberately not in the shell: install it on the
+machine ([Tools and Generators](../tools.md) says why). Any LDtk 1.5 will do.
+
+### Shader Tools
+
+Compiling the lighting shaders needs a second shell, `nix develop .#shaders`
+(sdl3-shadercross and xxd). Only editing a shader needs it; `just shaders`
+enters it for you. The compiled headers are committed.
 
 ### Documentation
 
