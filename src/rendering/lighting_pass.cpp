@@ -294,6 +294,7 @@ bool LightingPass::draw_light_buffer(const std::vector<Light>& lights) {
     return SDL_SetGPURenderState(renderer_, nullptr) && drawn;
 }
 
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 SDL_Surface* LightingPass::read_light_buffer() {
     if (!light_buffer_) {
         return nullptr;
@@ -304,6 +305,8 @@ SDL_Surface* LightingPass::read_light_buffer() {
     SDL_SetRenderTarget(renderer_, previous);
     return read;
 }
+
+#endif
 
 bool LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const LightingSettings& settings,
                          const std::vector<Light>& lights) {

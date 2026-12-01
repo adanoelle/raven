@@ -277,7 +277,7 @@ bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
     return true;
 }
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 bool Tilemap::show_picture(SDL_Renderer* renderer, const std::string& picture_path) {
     SDL_Surface* surface = IMG_Load(picture_path.c_str());
     if (!surface) {

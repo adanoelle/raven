@@ -23,7 +23,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     // --bench-lighting [file.csv]: time the lighting pass and exit
     // --check-lighting [file.png]: check it works on this GPU driver and exit
     for (int i = 1; i < argc; ++i) {

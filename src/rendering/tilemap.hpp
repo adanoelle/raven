@@ -71,7 +71,7 @@ class Tilemap {
     /// @return True on success.
     bool load(SDL_Renderer* renderer, const std::string& ldtk_path, const std::string& level_name);
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     /// @brief Draw one picture in place of the level's tiles.
     ///
     /// For looking at a painted mockup of an area under the game's lighting

@@ -36,4 +36,9 @@ bool write_text(const std::string& path, std::string_view data) {
     return true;
 }
 
+std::int64_t modified_time(const std::string& path) {
+    SDL_PathInfo info{};
+    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
+}
+
 } // namespace raven::fs

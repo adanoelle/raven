@@ -122,7 +122,7 @@ void DebugOverlay::panel_lighting(entt::registry& reg) {
     auto& settings = reg.ctx().emplace<LightingSettings>();
     ImGui::SetNextWindowPos(ImVec2(10, 300), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(260, 0), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Lighting (prototype)");
+    ImGui::Begin("Lighting");
     ImGui::Checkbox("Enabled", &settings.enabled);
     ImGui::SliderInt("Ambient", &settings.ambient, -12, 6);
     ImGui::SliderInt("Dither band", &settings.dither_band, 0, 8);

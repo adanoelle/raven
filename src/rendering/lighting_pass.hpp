@@ -96,12 +96,14 @@ class LightingPass {
     /// @return True if both the lights and the lit frame reached their targets.
     [[nodiscard]] bool verify(SDL_Texture* source, SDL_Texture* target);
 
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     /// @brief Read back the light buffer as apply() last drew it.
     ///
     /// For checks: red is the light at each pixel in sixteenths of a step,
     /// green the cool part of it and blue the warm part.
     /// @return A new surface the caller destroys, or null on failure.
     [[nodiscard]] SDL_Surface* read_light_buffer();
+#endif
 
   private:
     /// @brief One set of lookup tables and the render state that binds them.

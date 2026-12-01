@@ -44,14 +44,19 @@ inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
 
 /// @brief The table set for a level that names none.
 ///
-/// The first, unless the environment variable RAVEN_LIGHTING_TABLES names
-/// another by its index, as `just lit-live` does.
+/// The first. With the lighting's development tools built in
+/// (RAVEN_ENABLE_LIGHTING_TOOLS), the environment variable
+/// RAVEN_LIGHTING_TABLES names another by its index.
 /// @return An index into LIGHTING_TABLE_SETS.
 [[nodiscard]] inline int default_table_set() {
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     const char* value = SDL_getenv("RAVEN_LIGHTING_TABLES");
     const int last =
         static_cast<int>(sizeof(LIGHTING_TABLE_SETS) / sizeof(LIGHTING_TABLE_SETS[0])) - 1;
     return value ? std::clamp(SDL_atoi(value), 0, last) : 0;
+#else
+    return 0;
+#endif
 }
 
 /// @brief What the user's choice of SDL render driver means for lighting.

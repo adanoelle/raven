@@ -1,23 +1,25 @@
 #include "rendering/renderer.hpp"
 
+#include "core/fs.hpp"
 #include "core/paths.hpp"
 
 #include <spdlog/spdlog.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <iterator>
 #include <string>
 
 namespace {
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
-/// Frames between looks at the tables' file for a change.
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
+/// Frames between looks at the tables' files for a change.
 constexpr int TABLE_WATCH_FRAMES = 30;
 
-/// When the file was last written, or 0 where there is no such file.
-SDL_Time modified_time(const std::string& path) {
-    SDL_PathInfo info{};
-    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
+/// When a set's tables were last written: Pigment writes table.json last.
+std::int64_t tables_written(int set) {
+    const std::string directory = raven::LIGHTING_TABLE_SETS[set].directory;
+    return raven::fs::modified_time(raven::paths::asset(directory + "/table.json"));
 }
 #endif
 
@@ -255,7 +257,9 @@ void Renderer::init_lighting() {
 bool Renderer::load_lighting_tables(int set) {
     const LightingTableSet& tables = LIGHTING_TABLE_SETS[set];
     const std::string directory = tables.directory;
-    tables_modified_[set] = modified_time(paths::asset(directory + "/table.json"));
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
+    tables_modified_[set] = tables_written(set);
+#endif
     return lighting_.load_tables(
         set, paths::asset(directory + "/ramps.png"), paths::asset(directory + "/reverse.png"),
         tables.described ? paths::asset(directory + "/table.json") : std::string{});
@@ -298,21 +302,21 @@ bool Renderer::apply_lighting(const LightingSettings& settings, const std::vecto
         table_reloads_ = settings.table_reloads;
         load_lighting_tables(set);
     }
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     // Tables written again while the game runs (`just lighting-watch`) are
-    // picked up without a restart. Pigment writes table.json last.
+    // picked up without a restart. Tables that cannot be used are refused
+    // and the last good ones kept.
     if (++table_watch_frame_ >= TABLE_WATCH_FRAMES) {
         table_watch_frame_ = 0;
         for (int watched = 0; watched < LightingPass::TABLE_SETS; ++watched) {
-            const std::string directory = LIGHTING_TABLE_SETS[watched].directory;
-            const SDL_Time modified = modified_time(paths::asset(directory + "/table.json"));
-            if (modified != tables_modified_[watched]) {
-                tables_modified_[watched] = modified;
+            if (tables_written(watched) != tables_modified_[watched]) {
                 spdlog::info("Lighting: the '{}' tables changed on disk; reading them again",
                              LIGHTING_TABLE_SETS[watched].id);
                 load_lighting_tables(watched);
             }
         }
     }
+#endif
     if (!lighting_.has_tables(set) || !render_target_ || !lit_target_ ||
         current_target_ != render_target_) {
         return false;
@@ -335,7 +339,7 @@ bool Renderer::apply_lighting(const LightingSettings& settings, const std::vecto
 }
 #endif
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 void Renderer::wait_for_gpu() {
     if (SDL_GPUDevice* device = SDL_GetGPURendererDevice(renderer_)) {
         SDL_WaitForGPUIdle(device);
@@ -343,7 +347,7 @@ void Renderer::wait_for_gpu() {
 }
 #endif
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 SDL_Surface* Renderer::read_frame() {
     SDL_Texture* frame = current_target_ ? current_target_ : render_target_;
     SDL_SetRenderTarget(renderer_, frame);

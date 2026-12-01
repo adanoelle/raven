@@ -79,6 +79,22 @@ class Renderer {
     bool apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
                         int passes = 1);
 
+    /// @brief Whether the lighting pass can light with a set of tables.
+    /// @param table_set An index into LIGHTING_TABLE_SETS.
+    /// @return True when apply_lighting() has an effect with that set.
+    [[nodiscard]] bool lighting_ready(int table_set) const {
+        return lighting_.has_tables(table_set);
+    }
+
+    /// @brief Whether a set of lighting tables can tint warm light.
+    /// @param table_set An index into LIGHTING_TABLE_SETS.
+    /// @return True when a LightTint::Warm light colours what it lights.
+    [[nodiscard]] bool lighting_has_warm(int table_set) const {
+        return lighting_.has_warm_layer(table_set);
+    }
+#endif
+
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     /// @brief Block until the GPU has finished everything submitted so far.
     ///
     /// For the benchmark, so a frame's time includes the GPU's work.
@@ -93,20 +109,6 @@ class Renderer {
     /// @brief Read back the light buffer of the last apply_lighting().
     /// @return A new surface the caller destroys, or null on failure.
     [[nodiscard]] SDL_Surface* read_light_buffer() { return lighting_.read_light_buffer(); }
-
-    /// @brief Whether the lighting pass can light with a set of tables.
-    /// @param table_set An index into LIGHTING_TABLE_SETS.
-    /// @return True when apply_lighting() has an effect with that set.
-    [[nodiscard]] bool lighting_ready(int table_set) const {
-        return lighting_.has_tables(table_set);
-    }
-
-    /// @brief Whether a set of lighting tables can tint warm light.
-    /// @param table_set An index into LIGHTING_TABLE_SETS.
-    /// @return True when a LightTint::Warm light colours what it lights.
-    [[nodiscard]] bool lighting_has_warm(int table_set) const {
-        return lighting_.has_warm_layer(table_set);
-    }
 #endif
 
     /// @brief Present the rendered frame. Call after any overlays have drawn.
@@ -140,9 +142,11 @@ class Renderer {
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
     LightingPass lighting_; ///< The lighting shader and its tables (ADR-0028).
     int table_reloads_ = 0; ///< LightingSettings::table_reloads when tables were last read again.
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     /// When each set's table.json was written as it was loaded; 0 if it has none.
-    SDL_Time tables_modified_[LightingPass::TABLE_SETS] = {};
-    int table_watch_frame_ = 0;             ///< Frames since the tables' file was last looked at.
+    std::int64_t tables_modified_[LightingPass::TABLE_SETS] = {};
+    int table_watch_frame_ = 0; ///< Frames since the tables' files were last looked at.
+#endif
     SDL_Texture* lit_target_ = nullptr;     ///< Receives the lit world; the HUD draws onto it.
     SDL_Texture* current_target_ = nullptr; ///< The target end_frame() presents.
 #endif

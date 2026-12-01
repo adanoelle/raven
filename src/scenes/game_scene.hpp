@@ -8,6 +8,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -78,12 +79,12 @@ class GameScene : public Scene {
     EnemyLibrary enemy_lib_;     ///< Enemy definitions that stages place by name.
     StageLoader stage_loader_;   ///< Loaded stage definitions.
     int current_stage_ = 0;      ///< Index of the current stage being played.
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
-    std::string mockup_path_;     ///< A picture shown in place of a room's tiles; empty for none.
-    std::string mockup_room_;     ///< The room it is shown in.
-    SDL_Time mockup_time_ = 0;    ///< When the picture shown was written.
-    int mockup_watch_ = 0;        ///< Steps since the picture's file was last looked at.
-    bool showing_mockup_ = false; ///< Whether the current room shows the picture.
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
+    std::string mockup_path_;      ///< A picture shown in place of a room's tiles; empty for none.
+    std::string mockup_room_;      ///< The room it is shown in.
+    std::int64_t mockup_time_ = 0; ///< When the picture shown was written.
+    int mockup_watch_ = 0;         ///< Steps since the picture's file was last looked at.
+    bool showing_mockup_ = false;  ///< Whether the current room shows the picture.
 #endif
 };
 

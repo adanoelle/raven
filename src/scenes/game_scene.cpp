@@ -1,5 +1,6 @@
 #include "scenes/game_scene.hpp"
 
+#include "core/fs.hpp"
 #include "core/game.hpp"
 #include "core/paths.hpp"
 #include "core/string_id.hpp"
@@ -42,17 +43,11 @@
 
 namespace raven {
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 namespace {
 
 /// Fixed steps between looks at the mockup's file for a change.
 constexpr int MOCKUP_WATCH_STEPS = 60;
-
-/// When a file was last written, or 0 where there is no such file.
-SDL_Time picture_time(const std::string& path) {
-    SDL_PathInfo info{};
-    return SDL_GetPathInfo(path.c_str(), &info) ? info.modify_time : 0;
-}
 
 } // namespace
 #endif
@@ -94,13 +89,15 @@ void GameScene::on_enter(Game& game) {
 
     // Enter first room
     const auto* stage = stage_loader_.get(current_stage_);
+    bool has_room = stage != nullptr;
     std::string first_room = stage ? stage->level : std::string{};
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
-    // The prototype can start in another room, to look at a palette lit:
-    // `just lit-live` names the forest edge's test room. The first stage's
-    // waves still run there.
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
+    // Work on the lighting can start in another room, to look at a palette
+    // lit: `just lit-live` names the forest edge's test room. The first
+    // stage's waves still run there.
     if (const char* room = SDL_getenv("RAVEN_START_ROOM"); room && *room) {
         first_room = room;
+        has_room = true;
     }
     // A painted mockup can stand in for that room's tiles: `just mockup-lit`.
     mockup_path_.clear();
@@ -109,7 +106,7 @@ void GameScene::on_enter(Game& game) {
         mockup_room_ = first_room;
     }
 #endif
-    if (!first_room.empty()) {
+    if (has_room) {
         enter_room(game, first_room);
     } else {
         // Fallback: load the test room if no stages available
@@ -203,11 +200,13 @@ void GameScene::enter_room(Game& game, const std::string& level) {
         spdlog::info("Room '{}' is lit with the '{}' tables at ambient {}", level,
                      LIGHTING_TABLE_SETS[lighting.table_set].id, lighting.ambient);
     }
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     showing_mockup_ = !mockup_path_.empty() && level == mockup_room_;
     if (showing_mockup_) {
-        mockup_time_ = picture_time(mockup_path_);
+        mockup_time_ = fs::modified_time(mockup_path_);
         tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
     }
+#endif
     // Fires are entities of the room: cleared with it, and out of step
     // with each other by where they come in the level.
     {
@@ -300,11 +299,13 @@ void GameScene::update(Game& game, float dt) {
         auto& clock = reg.ctx().emplace<LightClock>();
         clock.seconds = std::fmod(clock.seconds + dt, 3600.f);
     }
+#endif
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     // Show the mockup again when its file is written, so saving in the
     // paint program changes the room.
     if (showing_mockup_ && ++mockup_watch_ >= MOCKUP_WATCH_STEPS) {
         mockup_watch_ = 0;
-        if (const SDL_Time now = picture_time(mockup_path_); now != 0 && now != mockup_time_) {
+        if (const auto now = fs::modified_time(mockup_path_); now != 0 && now != mockup_time_) {
             mockup_time_ = now;
             tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
         }

@@ -28,6 +28,12 @@ option(RAVEN_ENABLE_IMGUI "Enable Dear ImGui debug overlay" ${RAVEN_IMGUI_DEFAUL
 option(RAVEN_ENABLE_STEAM "Enable Steamworks (needs SDK in vendor/steamworks/sdk)" OFF)
 option(RAVEN_PLATFORM_CONSOLE "Fixed-display console target: hides window settings" OFF)
 option(RAVEN_ENABLE_SHADER_LIGHTING "Prototype: light the world with a shader (ADR-0028)" OFF)
+# What is used to work on the lighting, not to play with it: the check and
+# the benchmark (--check-lighting, --bench-lighting), tables and mockups
+# read again as their files change, and the RAVEN_START_ROOM, RAVEN_MOCKUP
+# and RAVEN_LIGHTING_TABLES environment variables. Off for shipping
+# configurations, as the debug overlay is. Needs RAVEN_ENABLE_SHADER_LIGHTING.
+option(RAVEN_ENABLE_LIGHTING_TOOLS "Enable the shader lighting's development tools" ${RAVEN_IMGUI_DEFAULT})
 
 # CMake modules
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
@@ -131,9 +137,12 @@ endif()
 if(RAVEN_ENABLE_SHADER_LIGHTING)
     target_compile_definitions(raven PRIVATE RAVEN_ENABLE_SHADER_LIGHTING)
     target_sources(raven PRIVATE src/rendering/lighting_pass.cpp
-                                 src/rendering/lighting_tables.cpp
-                                 src/debug/lighting_benchmark.cpp
-                                 src/debug/lighting_check.cpp)
+                                 src/rendering/lighting_tables.cpp)
+    if(RAVEN_ENABLE_LIGHTING_TOOLS)
+        target_compile_definitions(raven PRIVATE RAVEN_ENABLE_LIGHTING_TOOLS)
+        target_sources(raven PRIVATE src/debug/lighting_benchmark.cpp
+                                     src/debug/lighting_check.cpp)
+    endif()
 endif()
 
 if(RAVEN_ENABLE_STEAM)
