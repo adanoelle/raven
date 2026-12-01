@@ -209,8 +209,94 @@ In rough order of when they enter the run.
 - **The world's own color is gone.** By the end the stone ramp is near-black
   and grey. Any color on screen is emitted, and it is aimed at the players.
 
+### The watching screens
+
+The owner's idea (2026-12-01): as the players get closer to the labs, TV
+screens show eyes that follow the playable characters. The eyes take the hue
+of the AI labs. Everything below the idea is a suggestion and is untested.
+
+It suits the plan because a screen that watches is a familiar thing going
+wrong, it needs no darkness, and it is the world reacting to the players
+where most of the list above is set dressing.
+
+**The conflict to design around.** A lab's accent is also its robots' accent,
+and enemy bullets carry it
+([World and Color Script](color-script.md)). An eye in the pure accent can
+read as a threat or a bullet. Three ways to keep them apart:
+
+- Only the iris takes the accent, a few pixels, and it moves slowly.
+- Screens go on walls and room edges, out of the space bullets fly in.
+- The eyes use a dulled step of the accent. The pure hue stays with robots
+  and bullets.
+
+**How it could grow across the run:**
+
+| Area         | The eyes                                                          |
+| ------------ | ----------------------------------------------------------------- |
+| Suburbs      | One or two dead TVs. A grey eye opens after the players pass      |
+| First lab    | Eyes in that lab's hue, following the players                     |
+| Later labs   | More screens, each lab's eyes in its own hue                      |
+| Datacenters  | All three hues at once; eyes split between the players in co-op   |
+| Final boss   | See below                                                         |
+
+Grey eyes in the suburbs keep the lab accents out of the earlier palettes.
+
+**Undecided:**
+
+- Whether the eyes only watch, or mean something in play, such as blinking
+  before a wave of enemies.
+- What the game needs to draw them: a placed screen that picks its frame
+  from the direction to the nearest player. Not built.
+
+### The final boss
+
+The owner's idea (2026-12-01), not settled: the final boss might be a giant
+eye in a box, which moves on power cables like tentacles. The cables should
+mirror the roots of trees in the natural world. The rest of this section is
+suggestion.
+
+This joins the two motifs. The watching screens lead to the one great eye,
+and the cables are the plan's "forest again, made of machine".
+
+- **The box can be the last screen.** If it reads as a giant television or
+  monitor, every watching TV on the way in was a smaller copy of it.
+- **The players never see all of it.** The room is black beyond reach, lit
+  by the boss and the players only. The eye gives light, and the cables fade
+  into the dark.
+
+**Ways to draw the mirror:**
+
+- **Same outline, different material.** Redraw a forest edge root as cable:
+  the same curve and fork, with even thickness, clamps and hard highlights
+  where the root had bark.
+- **Where roots grip, cables plug in.** Roots wrap stone in the forest.
+  Cables end in sockets in the same stone, on the carried-over stone ramp.
+- **Roots feed a tree; cables feed the eye.** Pulses of light travel along
+  the cables toward the box, in the rhythm of the light that breathes.
+- **A tree turned over.** Seen whole, the boss is an uprooted tree walking on
+  what should be underground.
+
+**Costs and risks:**
+
+- **Moving cables are the expensive part.** Drawing long cables frame by
+  frame is a lot of art. The usual answer is for the game to build each
+  cable from a chain of small pieces that bend, so the art is one segment,
+  one joint and one tip. Cables that do not move can be ordinary tiles.
+- **Players must see which cables hurt.** One way: a resting cable is dark,
+  and a cable about to strike lights up along its length first. The light
+  is also the warning.
+
+**Undecided:** the eye's color. It could cycle through the three lab accents,
+or be a color seen nowhere else in the game, which would say the labs only
+served it.
+
 ### What this asks of the palettes
 
+- **The forest edge needs a root shape worth copying.** The mirror only works
+  if the players remember the trees. Settle one distinct, repeated root
+  shape in the forest edge tileset, so the cables can copy it.
+- Each lab accent needs a dulled step for the watching eyes, if they are
+  kept apart from robots and bullets that way.
 - Each area's ramps need usable swatches at the *low* end of the ladder, not
   only the middle, because that is where the later areas live.
 - The reserved accents must stay out of every earlier palette, or mixing
@@ -268,6 +354,67 @@ ladder:
 | Water  | 5        | 10 13 16 19 21      | Ponds                        |
 | White  | 4        | 16 19 21 23         | Man-made: turbine, plaster   |
 | Red    | 4        | 9 12 14 17          | Accent: signs, rust          |
+
+## Notes from Neverway
+
+Neverway (Coldblood Inc., pixel art by Pedro Medeiros of Celeste) is a horror
+life sim with a drained, near-monochrome look. These notes were taken on
+2026-12-01 from previews and demo impressions, not from playing it, and no
+source described its lighting or shaders. Treat them as ideas to test, not as
+rules.
+
+### What it does
+
+- **A fixed palette, enforced by the engine.** Blues, purples, greens and
+  greys are built into the engine, so the artist cannot change them.
+  Medeiros says he normally starts limited and adds colors; here he did the
+  reverse.
+- **The palette came from one mockup**, inspired by Game Boy Color games. The
+  same limits apply to the UI.
+- **Near-monochrome, broken by a few vivid colors.** Reviewers describe it as
+  "drab and muted, but streaked with neons". The bright highlights look
+  uncanny because everything around them is drained.
+- **One saturated feature per character.** The protagonist's glowing cyan
+  eyes are what reviewers pick out.
+- **Cute on purpose.** The cute style is there to heighten the horror, not
+  only to contrast with it.
+- **Glitches as horror.** Small glitches appear on characters' faces in
+  conversation, and the UI shows noise and "corrupted data" warnings.
+- **One complaint about readability.** A demo player found map icons hard to
+  read at night, and said the world gets very dark.
+
+### What Raven can take
+
+- **The drained end of the run is safe ground.** The descent plan ends with
+  "any color on screen is emitted, and it is aimed at the players". Neverway
+  holds a look like that for a whole game.
+- **Keep accents rare.** Its neons work because they cover very little of the
+  screen. This backs the rule that the reserved lab accents stay out of every
+  earlier palette.
+- **Stay cute as it gets worse.** Round, friendly shapes for characters, and
+  even for enemies in the late areas, may unsettle more than grotesque ones.
+- **Glitches fit the AI labs.** Glitches on faces or the UI are wrongness
+  that needs no darkness, and could join
+  [Ways to make it a nightmare](#ways-to-make-it-a-nightmare). The planned
+  flicker-reducing setting must cover them.
+- **Draw the UI from the area's palette.** The HUD would then drain along
+  with the world. Untried in Raven.
+- **Darkness costs readability.** Neverway is a slow game and still drew the
+  complaint. Raven is full of bullets, so the datacenters need the test in
+  [Judge colors in the room](#8-judge-colors-in-the-room) more than any
+  other area.
+
+The main difference: Neverway has one palette for the whole game. Raven has
+one per area, with stone carried across.
+
+### Sources
+
+- [Creative Bloq, on the engine and the palette](https://www.creativebloq.com/3d/video-game-design/why-this-indie-dev-built-its-own-game-engine-to-push-pixel-art-further)
+- [Nintendo Life, preview](https://www.nintendolife.com/previews/feature-life-horror-and-a-bit-of-zelda-why-neverway-is-one-of-our-most-anticipated-games-of-2026)
+- [RPGamer, demo impression](https://rpgamer.com/2026/04/neverway-demo-impression/)
+- [RPGFan, prologue demo](https://www.rpgfan.com/2026/04/09/neverway-prologue-demo-from-farm-to-nightmare/)
+- [Gaming Trend, demo preview](https://gamingtrend.com/previews/neverway-demo-preview/)
+- [Hardcore Gamer, preview](https://hardcoregamer.com/preview-neverway/)
 
 ## Checklist for a New Area
 
