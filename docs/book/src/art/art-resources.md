@@ -71,8 +71,9 @@ Each entry includes the channel focus and a recommended "start here" video.
 ## Tools and Palettes
 
 - [Lospec Palette List](https://lospec.com/palette-list) — 2,500+ downloadable
-  palettes in formats importable by Aseprite. Good for picking a starting
-  palette (the art spec calls for 16–32 colors).
+  palettes in formats importable by Aseprite. Good for studying how other
+  artists build ramps. Raven's own palettes are built in Pigment
+  ([Working with Pigment](working-with-pigment.md)), not picked from a list.
 - [Lospec Pixel Editor](https://lospec.com/) — Browser-based pixel editor for
   quick sketching.
 
@@ -81,8 +82,8 @@ Each entry includes the channel focus and a recommended "start here" video.
 Practical pointers tying the resources back to the project's
 [art spec](art-spec.md):
 
-- Start with a 16–32 color palette from Lospec, matching the art spec's palette
-  guidance.
+- Draw with the area's palette from `art/palettes/`, loaded into Aseprite from
+  its `.gpl`.
 - Work at 1:1 on a 480×270 canvas to see sprites in context.
 - Study Blazing Beaks for character contrast and Celeste for animation economy.
 - Use Aseprite animation tags to match Raven's sheet layout (one row per state).

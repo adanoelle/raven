@@ -130,12 +130,16 @@ Practical pointers tying the resources back to the project's
 - Start with jsfxr or ChipTone to generate placeholder SFX for every event in
   the spec's category tables. Having _any_ audio is better than silence during
   playtesting.
-- Use Audacity (already in the dev shell) to normalize all SFX to the target
-  loudness range (-16 to -12 LUFS).
+- Use Audacity (already in the dev shell) to level SFX. Effects of 400 ms or
+  more can be normalized to the target loudness range (-16 to -12 LUFS);
+  shorter ones have no loudness reading and are matched by peak and RMS
+  within a family instead
+  ([audio spec](audio-spec.md)).
 - Study Blazing Beaks for SFX pacing in a room-clearing roguelike and Celeste
   for how music reinforces emotional beats.
-- Follow the naming conventions in the audio spec (`sfx_` / `mus_` prefixes)
-  from the start to avoid renaming later.
+- Follow the naming conventions in the [audio spec](audio-spec.md#5-naming-conventions)
+  from the start to avoid renaming later: lowercase with underscores, and no
+  `sfx_` prefix, because the directory says what a file is.
 - Export SFX as WAV — the engine loads effects with `SDL_LoadWAV`, and music
   playback is not implemented yet (see the
   [integration guide](audio-integration.md)).

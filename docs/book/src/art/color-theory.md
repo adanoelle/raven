@@ -82,8 +82,12 @@ surfaces pick up warm direct (sun) light.
 
 - **Peaks in midtones.** The middle swatches of a ramp carry the most color.
 - Darkest and lightest swatches are less saturated.
-- At extremes, different ramps converge — deep shadows across stone, foliage, and
-  earth all approach similar dark values, which creates natural cohesion.
+- At extremes, different ramps approach each other — deep shadows across stone,
+  foliage, and earth sit at similar dark values, which creates natural
+  cohesion. **They must not share a swatch.** The lighting finds a pixel's
+  ramp from its color, so one color cannot belong to two lit ramps, and
+  `pigment table` refuses such a palette. The exception is near-black
+  (below lightness 0.15), which counts as outline and is never lit.
 
 ### Brightness Progression
 
@@ -93,9 +97,14 @@ surfaces pick up warm direct (sun) light.
 
 ### Ramp Size
 
-- **3-4 swatches** for simple materials (earth, wood, skin).
-- **4-5 swatches** for primary materials (stone, vegetation, armor).
+- **4 to 6 swatches** a ramp, the figure in
+  [Working with Pigment](working-with-pigment.md#drawing-for-lit-art): toward
+  4 for simple materials (earth, wood, skin), toward 6 for primary ones
+  (stone, vegetation, armor).
 - Fewer is usually better — the constraint forces cohesion.
+- These are the swatches you draw with. For lighting, the tables stretch each
+  ramp to 24 steps, and light moves a pixel along those; you do not draw the
+  steps in between.
 
 ### Gamut Masking
 
@@ -108,11 +117,13 @@ Different levels can use different gamut masks while sharing overlapping materia
 
 ## Tileset Palettes
 
-The world is the ruins of an older civilization. Grey runic stones are the primary
-construction material. Some stones glow with residual mystical energy.
+The world is a city wrecked by a misaligned AI, from its overgrown outskirts
+to the datacenters under its labs. The
+[World and Color Script](color-script.md) sets how color changes over a run
+and which ramps that takes; it is the page to follow for area palettes.
 
-See [Tileset Palette Design](tileset-palette.md) for full details on material ramps,
-runic glow rules, and per-level palette variants.
+[Tileset Palette Design](tileset-palette.md) has older notes on material
+ramps. It predates the setting and the lighting, and says so at its top.
 
 ---
 
@@ -204,14 +215,18 @@ Skin ramps are part of [Palette Verification](#palette-verification).
 | (TBD)       | Rogue   | Small, compact    | TBD             | Planned |
 | (TBD)       | Brawler | Large, heavy      | TBD             | Planned |
 | (TBD)       | TBD     | TBD               | TBD             | Planned |
-| Runic Golem | Golem   | Blocky, angular   | Runic glow      | Planned |
+| Runic Golem | Golem   | Blocky, angular   | Runic glow      | From the earlier setting; to be replaced |
+
+The roster is open: the classes are to be revisited in light of the setting
+([Creative Vision](../creative-vision.md#characters)).
 
 ---
 
 ## Enemy Palettes
 
-Enemies are an alien robotic force — visually distinct from the ancient runic
-aesthetic of the world.
+Enemies are the AI's robot bodies — visually distinct from the overgrown and
+ruined world they walk through. A robot's accent is the reserved color of
+the lab that built it ([World and Color Script](color-script.md)).
 
 ### Design Language
 
@@ -273,6 +288,12 @@ combination can be checked:
 ---
 
 ## Tools for Palette Experimentation
+
+> **Pigment is the palette tool (2026-12-01).** Raven's ramps are built in
+> [Pigment](pigment.md), and the working method is in
+> [Working with Pigment](working-with-pigment.md). The tools and workflow
+> below are the survey from before Pigment existed; they remain useful for
+> study, not as the route colors take into the game.
 
 ### Aseprite (Primary — Already in Use)
 

@@ -29,20 +29,22 @@ place and makes every shipped pixel reproducible.
 
 ```
 art/
-├── templates/                      Blank tier templates + mannequins
+├── templates/                      Blank tier templates
 │   ├── small_24x24.aseprite        (see the Aseprite Setup Guide)
 │   ├── medium_32x32.aseprite
 │   ├── large_48x48.aseprite
-│   ├── chibi_mannequin_24x24.aseprite
-│   ├── chibi_mannequin_32x32.aseprite
-│   └── boss_mannequin_48x48.aseprite
+│   └── xlarge_64x64.aseprite       Mannequins saved from a first character
+│                                   go here too; none exist yet
 ├── palettes/
-│   └── raven.gpl                   The shared game palette (16–32 colors)
+│   ├── forest-edge.pigment         An area's palette: the source of truth
+│   ├── forest-edge.gpl             Written from it, for Aseprite
+│   └── forest-edge.png             Written from it, the swatches as a picture
+├── mockups/                        A painted picture of an area, to see it lit
 ├── characters/
 │   └── knight/
 │       ├── knight.aseprite         The working file — tags, layers, guides
 │       └── sketches/               Thumbnails, palette tests, explorations
-│           └── 2026-08-28-silhouettes.aseprite
+│           └── knight_01.aseprite
 ├── enemies/
 │   └── <enemy_name>/               Same shape as characters/
 ├── bosses/
@@ -50,7 +52,12 @@ art/
 ├── vfx/                            Slash arcs, shockwaves, explosions
 ├── ui/                             Icons, hearts, portraits, font work
 └── tiles/                          Tileset sources per environment
+                                    (exported by `just export-tiles`)
 ```
+
+Only the knight's sheet and the ruins tileset are exports of files in `art/`
+today. The other sheets in `assets/sprites/` are still generated placeholders
+([Tools and Generators](../tools.md)).
 
 Conventions:
 
@@ -66,9 +73,11 @@ Conventions:
 - **Templates and mannequins are shared**, not per-character. A new
   character starts by duplicating a template *into* its own folder —
   the template files themselves stay clean.
-- **The palette file is the source of truth for hex values.** New
-  colors enter `raven.gpl` deliberately (a commit, ideally with a note)
-  rather than appearing ad hoc inside one character's frames.
+- **The Pigment project is the source of truth for hex values.** New
+  colors enter the area's `.pigment` project deliberately (a commit, ideally
+  with a note) rather than appearing ad hoc inside one character's frames.
+  The `.gpl` and `.png` beside it are written from it
+  ([Working with Pigment](working-with-pigment.md)).
 
 ## Naming Conventions
 
@@ -77,7 +86,7 @@ Conventions:
 | Working file          | `<name>.aseprite` in its own folder | `art/characters/knight/knight.aseprite` |
 | Sketch / exploration  | `YYYY-MM-DD-<topic>.aseprite`       | `2026-08-28-silhouettes.aseprite`    |
 | Exported sheet        | **Exactly** the name registered in `assets/data/config.json` — lowercase, underscores | `assets/sprites/knight.png`          |
-| Palette               | `<scope>.gpl` (or `.pal`)           | `art/palettes/raven.gpl`             |
+| Palette               | `<area>.pigment`, with `<area>.gpl` and `<area>.png` written from it | `art/palettes/forest-edge.pigment`   |
 | Template              | `<tier>_<size>.aseprite`            | `medium_32x32.aseprite`              |
 
 The export name deserves the emphasis: file names do the wiring

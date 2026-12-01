@@ -431,13 +431,14 @@ mannequin back only when you need to double-check proportions.
 
 ```
 art/templates/
-├── medium_32x32.aseprite            Blank template with guides
-├── chibi_mannequin_32x32.aseprite   Full silhouette mannequin
 ├── small_24x24.aseprite             Blank template with guides
-├── chibi_mannequin_24x24.aseprite   Grunt silhouette mannequin
+├── medium_32x32.aseprite            Blank template with guides
 ├── large_48x48.aseprite             Blank template with guides
-└── boss_mannequin_48x48.aseprite    Boss silhouette mannequin
+└── xlarge_64x64.aseprite            Blank template with guides
 ```
+
+Mannequins are saved here once a first character has produced them
+(`chibi_mannequin_32x32.aseprite` and so on). None exist yet.
 
 The full source-tree layout (per-character folders, sketches, palettes)
 is described in [Art Files and Organization](art-organization.md).

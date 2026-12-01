@@ -331,19 +331,23 @@ display size:
 
 ## 9. Color and Palette
 
-- **Limited palette** (16–32 colors) for visual cohesion.
+- **A palette built from ramps**, one ramp per material, for visual
+  cohesion. The palette is a Pigment project
+  ([Working with Pigment](working-with-pigment.md)); an area has about six
+  ramps of 4 to 6 swatches.
 - The player must be the most visually distinct entity on screen.
 - Enemy projectiles need high contrast against any background.
 - Background tiles use lower saturation and contrast than foreground sprites.
-- Keep a `.pal` or `.gpl` palette file alongside the art.
+- Use only the palette's colors. The `.gpl` Aseprite loads is written from
+  the Pigment project; do not add colors to it by hand.
 
-> **Proposed change (2026-11-24, revised 2026-11-29).**
-> [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) would
-> light tiles by moving their colours along palette ramps in a shader. Art
-> is drawn and exported as it is today. If it is accepted, tiles that take
-> light must use exact palette colours with no translucent pixels, and the
-> 16–32 budget grows by the lit and shadowed steps of each material. The
-> rules above stand until then.
+> **Tiles are lit by a shader (2026-12-01).**
+> [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) lights
+> tiles by moving their colours along palette ramps. It is built, and the
+> game is meant to ship lit. Art is drawn and exported as before, with two
+> rules for tiles: use exact palette colours with no translucent pixels, and
+> draw them evenly lit, because the light is added by the game. Characters,
+> enemies and bullets are not lit today.
 
 ---
 
@@ -378,7 +382,7 @@ display size:
 | Facing directions    | Left / right (flip_x)             |
 | Animation timing     | `frame_duration` seconds           |
 | File format          | PNG, 32-bit RGBA                  |
-| Palette              | 16–32 colors + .pal file          |
+| Palette              | Ramps from a Pigment project      |
 | Asset directory      | `assets/sprites/`                 |
 | Aseprite templates   | See [Aseprite Setup Guide](art-aseprite-guide.md) |
 
@@ -404,4 +408,4 @@ anyone hits them in-engine:
 - [ ] Filename is lowercase with underscores
 - [ ] Aseprite source file included with animation tags
 - [ ] Frame count and dimensions noted alongside the sheet
-- [ ] Palette file (`.pal` or `.gpl`) included or updated
+- [ ] Every color is a swatch of the palette (`just check-forest-edge` for the forest edge's tiles)
