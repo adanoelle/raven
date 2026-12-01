@@ -184,18 +184,10 @@ void GameScene::enter_room(Game& game, const std::string& level) {
     // still change either until the next room.
     {
         auto& lighting = game.registry().ctx().emplace<LightingSettings>();
-        lighting.table_set = default_table_set();
-        if (const std::string* name = tilemap_.level_field(Tilemap::LIGHTING_FIELD)) {
-            if (const int set = table_set_named(*name); set >= 0) {
-                lighting.table_set = set;
-            } else {
-                spdlog::warn("Room '{}' asks for lighting '{}', which is not a table set", level,
-                             *name);
-            }
-        }
-        lighting.ambient = LightingSettings{}.ambient;
-        if (const std::string* ambient = tilemap_.level_field(Tilemap::AMBIENT_FIELD)) {
-            lighting.ambient = SDL_atoi(ambient->c_str());
+        const std::string* name = tilemap_.level_field(Tilemap::LIGHTING_FIELD);
+        if (!apply_level_lighting(lighting, name, tilemap_.level_field(Tilemap::AMBIENT_FIELD))) {
+            spdlog::warn("Room '{}' asks for lighting '{}', which is not a table set", level,
+                         *name);
         }
         spdlog::info("Room '{}' is lit with the '{}' tables at ambient {}", level,
                      LIGHTING_TABLE_SETS[lighting.table_set].id, lighting.ambient);

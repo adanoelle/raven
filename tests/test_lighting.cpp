@@ -182,6 +182,28 @@ TEST_CASE("A level's lighting name finds its table set", "[lighting]") {
     CHECK(table_set_named("") == -1);
 }
 
+TEST_CASE("A level sets its own tables and ambient light", "[lighting]") {
+    const std::string forest = "forest-edge";
+    const std::string dark = "-9";
+    LightingSettings settings;
+
+    CHECK(apply_level_lighting(settings, &forest, &dark));
+    CHECK(settings.table_set == 1);
+    CHECK(settings.ambient == -9);
+
+    // The next level says nothing: neither value carries over
+    CHECK(apply_level_lighting(settings, nullptr, nullptr));
+    CHECK(settings.table_set == 0);
+    CHECK(settings.ambient == LightingSettings{}.ambient);
+
+    // A name that is no table set is reported, and the level gets the default
+    const std::string typo = "forest_edge";
+    settings.table_set = 1;
+    CHECK_FALSE(apply_level_lighting(settings, &typo, &dark));
+    CHECK(settings.table_set == 0);
+    CHECK(settings.ambient == -9);
+}
+
 TEST_CASE("Nothing gives light when every kind is off", "[lighting]") {
     entt::registry reg;
     const auto fire = reg.create();

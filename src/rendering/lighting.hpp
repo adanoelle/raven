@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <string>
 #include <string_view>
 
 namespace raven {
@@ -134,6 +135,31 @@ struct LightingSettings {
                                          ///< an index into LIGHTING_TABLE_SETS.
     int table_reloads = 0;               ///< Raise to read the tables from disk again.
 };
+
+/// @brief Set what a level says about its own light.
+///
+/// A level that names no tables gets the default set, and one that gives
+/// no ambient light the default ambient: nothing carries over from the
+/// room before.
+/// @param settings The settings to change.
+/// @param lighting The level's "lighting" field: the id of a table set, or null.
+/// @param ambient The level's "ambient" field: ramp steps as text, or null.
+/// @return False if the level names a table set there is not; it then
+///         gets the default set.
+inline bool apply_level_lighting(LightingSettings& settings, const std::string* lighting,
+                                 const std::string* ambient) {
+    bool known = true;
+    settings.table_set = default_table_set();
+    if (lighting) {
+        if (const int set = table_set_named(*lighting); set >= 0) {
+            settings.table_set = set;
+        } else {
+            known = false;
+        }
+    }
+    settings.ambient = ambient ? SDL_atoi(ambient->c_str()) : LightingSettings{}.ambient;
+    return known;
+}
 
 /// @brief What colour a light gives to what it brightens.
 ///

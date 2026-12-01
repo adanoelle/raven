@@ -138,9 +138,13 @@ jobs:
         build_type: [Debug, Release]
         lighting: ["OFF"]
         # Shader lighting is off by default, so nothing else compiles it.
-        # Debug, because that build also has the overlay's lighting panel.
+        # Debug has the overlay's lighting panel and the lighting's
+        # development tools, the check among them; Release is lighting as
+        # it would ship, without them.
         include:
           - build_type: Debug
+            lighting: "ON"
+          - build_type: Release
             lighting: "ON"
     steps:
       - uses: actions/checkout@v4
@@ -208,10 +212,12 @@ jobs:
       # No GPU on the runner: Mesa's software Vulkan driver and a virtual
       # display stand in. This runs the SPIR-V shaders.
       - name: Check shader lighting (Vulkan, software)
-        if: matrix.lighting == 'ON'
+        if: matrix.lighting == 'ON' && matrix.build_type == 'Debug'
         run: |
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb
           xvfb-run -a ./build/bin/raven --check-lighting lighting-check-linux.png
+          # Again with the forest edge's tables, which have a warm layer
+          RAVEN_LIGHTING_TABLES=1 xvfb-run -a ./build/bin/raven --check-lighting lighting-check-linux-forest-edge.png
         env:
           LD_LIBRARY_PATH: ${{ env.SDL_PREFIX }}/lib
           SDL_AUDIODRIVER: dummy
@@ -220,11 +226,11 @@ jobs:
           SDL_RENDER_DRIVER: gpu
 
       - name: Keep the lit frame
-        if: matrix.lighting == 'ON' && always()
+        if: matrix.lighting == 'ON' && matrix.build_type == 'Debug' && always()
         uses: actions/upload-artifact@v4
         with:
           name: lighting-check-linux
-          path: lighting-check-linux.png
+          path: lighting-check-linux*.png
           if-no-files-found: ignore
 
   build-test-windows:
@@ -256,6 +262,7 @@ jobs:
           -DRAVEN_BUNDLED_DEPS=ON
           -DRAVEN_ENABLE_IMGUI=${{ matrix.build_type == 'Debug' && 'ON' || 'OFF' }}
           -DRAVEN_ENABLE_SHADER_LIGHTING=${{ matrix.lighting }}
+          -DRAVEN_ENABLE_LIGHTING_TOOLS=${{ matrix.build_type == 'Debug' && 'ON' || 'OFF' }}
           -DCPM_SOURCE_CACHE=C:\cpm-cache
 
       - name: Build
@@ -276,16 +283,21 @@ jobs:
           exe=$(find build -name raven.exe | head -n 1)
           echo "running $exe"
           "$exe" --check-lighting lighting-check-windows.png
+          # Again with the forest edge's tables, which have a warm layer
+          RAVEN_LIGHTING_TABLES=1 "$exe" --check-lighting lighting-check-windows-forest-edge.png
         env:
           SDL_GPU_DRIVER: direct3d12
           SDL_AUDIODRIVER: dummy
+          # The game leaves lighting off on a software GPU unless the gpu
+          # renderer is asked for by name
+          SDL_RENDER_DRIVER: gpu
 
       - name: Keep the lit frame
         if: matrix.lighting == 'ON' && always()
         uses: actions/upload-artifact@v4
         with:
           name: lighting-check-windows
-          path: lighting-check-windows.png
+          path: lighting-check-windows*.png
           if-no-files-found: ignore
 
       # The package is what players get: the game, its DLLs and assets.
