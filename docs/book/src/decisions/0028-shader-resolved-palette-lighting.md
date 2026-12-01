@@ -380,6 +380,19 @@ Not blocking:
 - The Switch answer, and the CPU fallback if it is needed.
 - macOS.
 
+Before release:
+
+- **Lighting runs on every platform the game ships on.** The game is meant
+  to be played lit, always. The unlit fallback keeps a machine from showing
+  a broken frame; it is not a state to ship a platform in. Each platform
+  needs a run on its own graphics hardware, and one where the `gpu`
+  renderer is missing needs another way to light the frame, such as the
+  CPU lookup under [The fallback](#the-fallback). This makes the Switch
+  answer and macOS, listed above as not blocking the flag, blocking for the
+  release of those platforms.
+- **No player setting turns lighting off.** Switching it off is for
+  development: the debug overlay, which release builds leave out.
+
 ## Development tools
 
 What is used to work on the lighting is behind a second flag,
