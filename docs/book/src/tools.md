@@ -87,10 +87,12 @@ work. It lives in its own repository, and **builds are on
 [itch.io](https://adanoelle.itch.io/pigment)** for Windows, macOS, and
 Linux, so using it never requires touching its source.
 
-The workflow it feeds: design ramps in Pigment, export **`.gpl`**, and the
-file lands at `art/palettes/raven.gpl` — the source of truth for the
-game's hex values ([Art Files and Organization](art/art-organization.md)).
-Aseprite loads `.gpl` directly.
+The workflow it feeds: an area's palette is a Pigment project in
+`art/palettes/` (the first is `forest-edge.pigment`), and that project is
+the source of truth for the area's colors. `just lighting-tables` writes
+everything else from it: the `.gpl` Aseprite loads, a PNG of the swatches,
+and the lookup tables the lighting reads
+([Working with Pigment](art/working-with-pigment.md)).
 
 ---
 

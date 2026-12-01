@@ -8,7 +8,7 @@ patterns that keep the ECS layer consistent as the codebase grows.
 ## Component design
 
 Components live in a single header, `src/ecs/components.hpp`, inside the `raven`
-namespace. Every component is a small POD struct with sensible defaults:
+namespace. Nearly every component is a small POD struct with sensible defaults:
 
 ```cpp
 struct Velocity {
@@ -19,7 +19,10 @@ struct Velocity {
 
 This keeps components trivially copyable and cache-friendly. EnTT stores
 components in contiguous pools, so small types with no heap allocations let the
-CPU prefetch efficiently when a system iterates thousands of entities.
+CPU prefetch efficiently when a system iterates thousands of entities. The few
+exceptions hold a `std::vector` or a string because they must: `BulletEmitter`
+(per-emitter timers), `Piercing` (the enemies a bullet has already hit) and
+`Exit`.
 
 Components are grouped by domain with comment banners: Spatial, Rendering,
 Collision, Gameplay, Aiming/Shooting, Weapon, Emitter, Pickup/Decay, and Tags.
@@ -27,8 +30,8 @@ Tag components are empty structs used purely for filtering:
 
 ```cpp
 struct OffScreenDespawn {};
-struct Piercing {};
 struct StabilizerPickup {};
+struct Disarmed {};
 ```
 
 ### StringId for hot components
@@ -95,9 +98,10 @@ When a system needs internal helper functions, they go in an anonymous namespace
 at the top of the `.cpp` file. This keeps them out of the public API while
 co-locating them with the system that uses them. Examples:
 
-- `emitter_system.cpp` — `find_player_position()` and `fire_burst()` are
-  anonymous-namespace helpers that the public `update_emitters()` function
-  calls.
+- `emitter_system.cpp` — `fire_burst()` is an anonymous-namespace helper that
+  the public `update_emitters()` function calls. A helper more than one
+  system needs is shared in a header instead: `find_player_position()` lives
+  in `player_utils.hpp`.
 - `damage_system.cpp` — `tick_invulnerability()`, `handle_player_death()`, and
   `handle_enemy_death()` break the damage system into focused steps.
 

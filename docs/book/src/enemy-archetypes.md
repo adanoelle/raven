@@ -130,8 +130,8 @@ for walls and sliding
 along them to avoid getting cornered; if truly boxed in, it darts back
 *past* the player to escape. All the while it never stops firing.
 
-The current boss is a Coward with a Legendary nova pattern and 10× grunt
-health: a fight where the player chases a fleeing gun through its own
+The current boss is a Coward with a Legendary nova pattern and 40 HP against
+a grunt's 1 (`assets/data/enemies.json`): a fight where the player chases a fleeing gun through its own
 bullet curtain — and where melee-disarming it means catching the fastest
 thing in the game. That is the intended experience: **the boss fight is the
 disarm economy at maximum stakes.**

@@ -5,15 +5,15 @@ ramps that takes. This page sets direction for palettes; the rules for building
 a single ramp stay in [Color Theory and Palette Design](color-theory.md) and
 [Tileset Palette Design](tileset-palette.md).
 
-**Status:** Draft, 2026-11-29. The setting, the three labs and the use of
-Pigment are decided. Everything under "Proposed" is a starting point to be
-tested against real colors sampled from the reference boards.
+**Status:** Draft, 2026-11-29; setting confirmed 2026-12-01. The setting,
+the three labs and the use of Pigment are decided. Everything under
+"Proposed" is a starting point to be tested against real colors sampled from
+the reference boards.
 
-> **This page changes the setting.** The
-> [Creative Vision](../creative-vision.md) and the tileset palette guide
-> describe ruins of an ancient runic civilization and an alien threat. The
-> setting below replaces that. Those pages have not been rewritten yet; see
-> [Open questions](#open-questions) for what the change leaves undecided.
+The setting below is the game's setting, and the
+[Creative Vision](../creative-vision.md) now states it too. It replaced an
+earlier one (ruins of a runic civilization and an alien threat); see
+[Open questions](#open-questions) for what that change leaves undecided.
 
 ---
 
@@ -41,7 +41,10 @@ things on screen are the ones that glow.
 - **The arc.** Zelda-like greens and greys on the outskirts, then progressively
   darker and harsher environments.
 - **Three labs, one level each.** Their look takes inspiration from OpenAI,
-  Anthropic and DeepSeek.
+  Anthropic and DeepSeek. The game does not name those companies: each lab
+  has an invented name and mark (decided 2026-12-01; the names are still to
+  be written).
+- **The forest edge is built first**, as the area of the vertical slice.
 - **Lab logo colors exist in the world** and are part of the palette.
 - **Pigment is the source of the ramps.** Colors are sampled from reference
   boards, fitted to ramps in [Pigment](pigment.md), then adjusted by eye.
@@ -75,8 +78,11 @@ player choose between two areas after a boss, which would suit the labs.
 | Labs, chosen or in order | Three lab towers                    | Shared dark interior, one accent each |
 | Finale, fixed            | The buried datacenters              | Darkest; all three accents together   |
 
-The forest edge is the existing ruins tileset: purple-grey stone with olive
-growth.
+The forest edge has its own palette (`art/palettes/forest-edge.pigment`, six
+ramps) and a placeholder tileset generated from it
+(`assets/tilesets/forest-edge.png`), waiting for drawn tiles. The earlier
+ruins tileset (purple-grey stone with olive growth) is what the three older
+rooms use.
 
 ## Proposed: The Three Labs
 
@@ -183,23 +189,26 @@ Step 5, and how to keep the game updating as a palette is edited, is in
 
 ### What Pigment may need
 
-None of these has been checked against what Pigment does today.
+The last of these exists. The others have not been checked against what
+Pigment does today.
 
 - Ramps shared across several palettes, so each area is a palette that shares
   ramps with its neighbors.
 - A check that no two lit ramps share a swatch.
 - A contrast check of character ramps against each area's ramps.
 - A view of all areas side by side.
-- An export of lookup tables that runs from a command (Pigment issue 38). Step 5
-  depends on it.
+- An export of lookup tables that runs from a command. Built: `pigment table`,
+  which `just lighting-tables` runs. It also refuses a palette in which two
+  lit ramps share a swatch, which covers the second item in part.
 
 ---
 
 ## Open Questions
 
-1. **Names and logos.** The labs are inspired by real companies. Invented names
-   and marks that keep only the colors and mood would avoid the legal risk of
-   real marks on a commercial game's villains.
+1. **Names and logos.** Decided 2026-12-01: the labs are modelled on the big
+   AI labs but not named after them. Each gets an invented name and mark that
+   keeps only the colors and mood. Still open: what the three names and marks
+   are.
 2. **Area count and order.** How many opening areas, and whether the player
    chooses the order of the labs or the route is fixed.
 3. **The blue clash.** Which of the two fixes above to take.

@@ -40,8 +40,8 @@ The engine foundation.
   ([Input](../architecture/input.md)).
 - **`settings.hpp / .cpp`**, **`save_data.hpp / .cpp`** — User settings and
   save data, stored as JSON under SDL's pref path.
-- **`fs.hpp / .cpp`** — Whole-file read and write on SDL I/O. The only place
-  that touches the filesystem.
+- **`fs.hpp / .cpp`** — Whole-file read and write on SDL I/O, and a file's
+  modified time. The only place that touches the filesystem.
 - **`paths.hpp / .cpp`** — Resolves asset paths next to the executable.
 - **`string_id.hpp`** — `StringId` and the `StringInterner` behind sheet,
   clip and pattern names.
@@ -73,7 +73,7 @@ file. `GameScene::update` calls them in a fixed order
 | Enemies | `ai_system`, `emitter_system`, `wave_system` (also the stage loader and exits) |
 | Movement and collision | `movement_system`, `tile_collision_system`, `collision_system` |
 | Damage, pickups, cleanup | `damage_system`, `pickup_system`, `cleanup_system` |
-| Animation and drawing | `animation_system`, `render_system`, `tilemap_render_system`, `hud_system` |
+| Animation and drawing | `animation_system`, `render_system`, `tilemap_render_system`, `hud_system`, `light_system` (this frame's lights, for the shader lighting) |
 | Shared helpers | `hitbox_math.hpp`, `ability_hits.hpp`, `bullet_spawn`, `player_utils.hpp` |
 
 ### `src/rendering/`
@@ -89,6 +89,11 @@ SDL3 rendering abstraction.
 - **`tilemap.hpp / .cpp`**, **`tilemap_loader.cpp`** — Rooms loaded from the
   LDtk map: tiles, the collision grid and spawn points.
 - **`bitmap_font.hpp / .cpp`** — The pixel font used by menus and the HUD.
+- **`lighting.hpp`**, **`lighting_tables.hpp / .cpp`**,
+  **`lighting_pass.hpp / .cpp`**, **`shaders/`** — Shader lighting, behind
+  `RAVEN_ENABLE_SHADER_LIGHTING`: its settings, the check of its lookup
+  tables, the pass itself, and the shader sources with their compiled headers
+  ([Rendering](../architecture/rendering.md#shader-lighting)).
 
 ### `src/audio/`
 
@@ -127,8 +132,11 @@ Data-driven bullet patterns.
 Development-only tooling.
 
 - **`debug_overlay.hpp / .cpp`** — Dear ImGui overlay with FPS graph, entity
-  inspector, and player state panel. Compiled only when `RAVEN_ENABLE_IMGUI` is
-  set; toggled with F1.
+  inspector, player state panel and, in a lighting build, the lighting
+  controls. Compiled only when `RAVEN_ENABLE_IMGUI` is set; toggled with F1.
+- **`lighting_check.hpp / .cpp`**, **`lighting_benchmark.hpp / .cpp`** — The
+  `--check-lighting` and `--bench-lighting` runs. Compiled only with
+  `RAVEN_ENABLE_LIGHTING_TOOLS`.
 
 ## `tests/`
 
@@ -154,6 +162,7 @@ assets/
 └── data/
     ├── config.json    Read-only game data: sprite sheets and sounds to load
     ├── enemies.json   Named enemy definitions
+    ├── lighting/      Lookup tables for the shader lighting, a directory per set
     ├── patterns/      Bullet patterns, listed in manifest.json
     └── stages/        Stages (a room and its waves), listed in stage_manifest.json
 ```
@@ -161,9 +170,11 @@ assets/
 ## `art/`
 
 Aseprite sources, grouped by kind (`characters/`, `enemies/`, `bosses/`,
-`tiles/`, `ui/`, `vfx/`), with canvas templates in `templates/` and palettes
-in `palettes/`. `just export-art` turns them into `assets/sprites/`
-([Tools](../tools.md#exporting-art)).
+`tiles/`, `ui/`, `vfx/`), with canvas templates in `templates/`, painted
+mockups of an area in `mockups/`, and palettes in `palettes/` as Pigment
+projects. `just export-art` turns sprites into `assets/sprites/`
+([Tools](../tools.md#exporting-art)); `just export-tiles` turns `tiles/` into
+`assets/tilesets/`.
 
 ## `tools/`
 
@@ -171,6 +182,17 @@ in `palettes/`. `just export-art` turns them into `assets/sprites/`
 - `gen_placeholder_sprites.py`, `gen_font.py`, `gen_sfx.py` — generate the
   placeholder sprites, the bitmap font and the placeholder sound effects.
 - `gen_templates.lua` — Aseprite script that makes the canvas templates.
+- `export_tileset.sh`, `export_tileset.lua` — the tileset export behind
+  `just export-tiles`.
+- `gen_tileset_template.lua`, `gen_mockup.lua`, `recolor_aseprite.lua` —
+  Aseprite scripts for an area's tileset file, its mockup, and moving drawn
+  art to a changed palette
+  ([Working with Pigment](../art/working-with-pigment.md)).
+- `forest_edge_test_room.py`, `ruins_test_rooms.py` — write the placeholder
+  tiles and test rooms into the LDtk map. They repaint the levels they own.
+- `shader_lighting/build_tables.py` — builds the "whole game" lighting tables
+  by guessing ramps from the existing art. Tables for an authored palette
+  come from Pigment instead.
 - `lint_files.sh` — picks the sources clang-tidy runs on for a set of
   changed files (CI and `just lint-changed`).
 

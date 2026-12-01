@@ -37,7 +37,8 @@ shade.
 ## 2. Bank the winner (optional, worth it)
 
 Save the winning head/torso/leg masses as
-`art/templates/chibi_mannequin_32x32.aseprite` and as locked
+`art/templates/chibi_mannequin_32x32.aseprite` (no mannequin exists yet;
+this would be the first) and as locked
 [custom brushes](art-aseprite-guide.md#4-silhouette-blocking). Twenty
 minutes now, and every future character and frame starts from consistent
 volumes.
@@ -52,12 +53,15 @@ undersuit — see the
 armor, a hue-shifted ramp for the gold, ramp linking so both share a
 dark end.
 
-- Export **`.gpl`** → save as `art/palettes/raven.gpl`. The
-  [shared game palette](art-organization.md) has to start somewhere; the
-  first character's colors are its founding entries
-- Fallback if Pigment fights the work: pick hexes directly in Aseprite
-  and save the palette from there (Palette options > **Save Palette** —
-  the round trip works in both directions)
+- Save the Pigment project in `art/palettes/` and export its **`.gpl`**
+  beside it. The project is the source of truth
+  ([Art Files and Organization](art-organization.md)); where a character's
+  palette sits next to the area palettes is not decided yet (2026-12-01), so
+  check [Working with Pigment](working-with-pigment.md) before naming the
+  file
+- If Pigment gets in the way, note what it would not do rather than
+  picking hexes in Aseprite: a color that exists only in Aseprite is not in
+  the project, and the next export from Pigment will not have it
 
 ## 4. Load palette + render the key frame
 
@@ -66,7 +70,7 @@ dark end.
   working file** from here on; the sketches stay behind as design
   history
 - Load the palette: palette options button (top-left of the palette
-  panel) → **Load Palette** → `art/palettes/raven.gpl`
+  panel) → **Load Palette** → the `.gpl` exported above
 - Copy the winning silhouette in, then render frame 1 fully: outline,
   hair, armor, sword
 - Run the [context checks](character-animation-process.md#3-context-checks-before-animating-anything)

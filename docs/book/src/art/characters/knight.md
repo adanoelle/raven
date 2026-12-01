@@ -119,12 +119,13 @@ Before finalizing the palette, verify these at 1x zoom in Aseprite:
 
 - [ ] **Squint test:** Zoom out to actual game size. The gold hair should be the
       first thing the eye finds — a bright warm dot on a dark shape.
-- [ ] **Dark level test:** Place sprite against the darkest planned background (deep
-      blue-grey ruins). Black outline should hold. Armor must not disappear into dark
+- [ ] **Dark level test:** Place sprite against the darkest planned background (the
+      datacenters, near-monochrome blue-black; until that area exists, the
+      forest edge at a low ambient level). Black outline should hold. Armor must not disappear into dark
       tiles — if it does, bump the armor base value or lean harder on the metallic
       highlight.
 - [ ] **Bright level test:** Place sprite against the brightest planned background
-      (daylit overgrown ruins). Gold hair must not wash out.
+      (the forest edge in sunlight). Gold hair must not wash out.
 - [ ] **Multiplayer test:** Place all four characters side by side at actual size.
       The knight must be instantly distinguishable by color alone (even if
       silhouettes were identical).

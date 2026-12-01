@@ -1,6 +1,11 @@
 # 1. C++20 with EnTT and SDL2
 
-Date: 2026-02-08 Status: Accepted
+Date: 2026-02-08 Status: Accepted; the choice of SDL2 is superseded by
+[ADR-0013](0013-sdl3-migration.md)
+
+> **Note (2026-12-01).** The game is on SDL3. C++20 and EnTT stand as decided
+> here; wherever this record says SDL2, read
+> [ADR-0013](0013-sdl3-migration.md).
 
 ## Context
 

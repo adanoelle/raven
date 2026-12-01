@@ -50,9 +50,9 @@ struct PreviousTransform {
 };
 ```
 
-Only entities that need smooth rendering get this component (currently just the
-player). Bullets, effects, and other entities render at their exact
-`Transform2D` position with no overhead.
+Only entities that need smooth rendering get this component. Today that is
+everything that moves: the player, enemies, bullets and dropped pickups. An
+entity without it renders at its exact `Transform2D` position.
 
 ### Snapshot before integration
 
@@ -141,8 +141,10 @@ The `Input` class splits its work into three phases:
 
 1. **`begin_frame()`** — saves the previous state, zeros the current state.
    Called once at the start of the frame.
-2. **`process_event(event)`** — handles discrete SDL events (quit, gamepad
-   hot-plug). Called inside the `SDL_PollEvent` loop.
+2. **`process_event(event)`** — handles discrete SDL events: quit, gamepad
+   hot-plug, and latching button presses and menu directions so a tap
+   between two polls is not lost ([Input Handling](input.md)). Called inside
+   the `SDL_PollEvent` loop.
 3. **`update()`** — polls `SDL_GetKeyboardState` and gamepad axes, computes
    edge-detected button presses. Called once _after_ the event loop.
 
@@ -156,7 +158,7 @@ pause.
 begin_frame()          zero current state
   |
   v
-for each SDL event:    handle quit, controller plug/unplug
+for each SDL event:    quit, controller plug/unplug, latch presses
   process_event()
   |
   v

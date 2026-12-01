@@ -81,8 +81,8 @@ studio machine — three things travel with it:
 
 New work gets judged in the game, not just in the editor: sprites on the
 darkest and brightest rooms, music looping for ten minutes, effects
-layered over full combat. Notes tie back to the spec ("gold washes out on
-the daylight palette — see the readability tests in the knight page"), not
+layered over full combat. Notes tie back to the spec ("gold washes out in
+the sunlit forest edge — see the readability tests in the knight page"), not
 vibes, and a piece iterates as many rounds as it needs before it's
 committed and appears in the next build.
 

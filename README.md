@@ -36,7 +36,9 @@ just test
 
 `just lint-changed` lints only what the branch changes relative to main,
 `just export-art` turns the Aseprite sources in `art/` into sprite sheets, and
-`just watch` rebuilds and runs on every source change. `just --list` shows
+`just watch` rebuilds and runs on every source change. `just run-lit` builds
+and runs with the shader lighting, which is behind the
+`RAVEN_ENABLE_SHADER_LIGHTING` option and off by default. `just --list` shows
 everything.
 
 ### Offline / console builds

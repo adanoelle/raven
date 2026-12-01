@@ -8,9 +8,26 @@ new alien threat.
 aftermath" — not bleak post-apocalypse, but a world that has moved on. There is
 sadness in the ruins but also beauty in how nature has embraced them.
 
-> **Setting under revision (2026-11-29).** The
-> [World and Color Script](color-script.md) replaces the runic setting and
-> the level variants on this page. The guidance on building ramps stands.
+> **Read this first (2026-12-01).** This page was written before the
+> setting changed and before the game was lit by a shader
+> ([ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md)). Three
+> things on it no longer hold:
+>
+> - **The setting.** The runic civilization, the runic glow and the alien
+>   threat are replaced by the setting in the
+>   [World and Color Script](color-script.md).
+> - **Light drawn into tiles.** Draw tiles **evenly lit**. Do not paint a lit
+>   side and a shaded side, or warm tops and cool faces: the game adds light
+>   and shadow by moving each color along its ramp. The "role" columns in the
+>   ramp tables below describe where a swatch sits on its ramp, not which
+>   surface to paint it on.
+> - **Level palette variants.** A darker or cooler room is the same tiles
+>   under a different ambient level and different lights, not a second
+>   palette. The variants section is kept as a description of moods only.
+>
+> What stands: hue shifting along a ramp, the saturation curve, and thinking
+> in materials. The working method is in
+> [Working with Pigment](working-with-pigment.md).
 
 ---
 
@@ -18,11 +35,13 @@ sadness in the ruins but also beauty in how nature has embraced them.
 
 The game uses a **top-down view with a slight angle** to show depth. This means:
 
-- The primary light source comes from above and slightly toward the viewer.
-- **Horizontal surfaces** (ground, tops of walls, tree canopy crowns) catch the
-  warmest highlights.
-- **Vertical faces** (wall sides, cliff edges, pillar fronts) sit in the cooler
-  mid-to-shadow range.
+- Form still needs shading: a wall's top and its face are different planes,
+  and a tile may use a lighter swatch for one and a darker for the other so
+  the shape reads.
+- What a tile must **not** carry is a direction the light comes from or a
+  color the light has: no sunlit side, no warm highlights on tops against
+  cool faces. That is the lighting's job now, and baked light fights it
+  when a fire or an electric light sits on the other side.
 - Very little sky is visible — possibly a sliver at screen edges on outdoor levels,
   or none at all. Sky color matters more as an **ambient light tint** that influences
   shadow colors than as a directly visible element.
@@ -54,8 +73,10 @@ Saturation is not uniform across a ramp:
 
 - **Peaks in the midtones**, not at the extremes.
 - Darkest and lightest swatches are less saturated.
-- At the extremes, colors from different ramps converge — very dark shadows across
-  stone and vegetation start to look similar, which actually helps cohesion.
+- At the extremes, colors from different ramps come close — very dark shadows
+  across stone and vegetation look similar, which helps cohesion. They must
+  stay different colors: two lit ramps cannot share a swatch, except
+  near-black outline (below lightness 0.15).
 
 ### Brightness Progression
 
@@ -67,18 +88,15 @@ Saturation is not uniform across a ramp:
 
 For 16x16 tiles at 480x270 resolution, ramps should be small:
 
-- **3-4 swatches** for simple materials (earth, wood).
-- **4-5 swatches** for primary materials (stone, vegetation).
+- **4 to 6 swatches** a ramp
+  ([Working with Pigment](working-with-pigment.md#drawing-for-lit-art)).
 - More swatches are rarely needed — the limited palette is a feature, not a
   constraint. It forces cohesion.
 
-> **Proposed change (2026-11-24, revised 2026-11-29).**
-> [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md) would
-> have light move tile pixels up and down these ramps. Each lit material
-> then needs steps above and below the colours its art uses, and a second
-> version of its ramp for each coloured light. A colour stands for its
-> ramp, so two lit materials cannot share a swatch. The sizes above stand
-> until the ADR is decided.
+Light moves tile pixels up and down these ramps. The lighting tables stretch
+each ramp to 24 steps, above and below the colours the art uses, and hold a
+second version of the ramp for each coloured light. Pigment generates those
+steps; they are not drawn.
 
 ---
 

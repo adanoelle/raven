@@ -1,5 +1,12 @@
 # Switch Port Plan
 
+> **Note (2026-12-01).** Two things have changed since this plan was
+> written. The owner is arranging Nintendo developer access (step 3.1).
+> And the game is to release lit on every platform, so the shader lighting
+> ([ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md)) has
+> to run on the console; this plan predates the lighting and has no step
+> for it yet.
+
 Where the codebase stands after the 2026-09-02 readiness pass
 ([devlog](../devlog/2026-09-02-switch-port-readiness.md)), and the
 ordered steps from here to a build running on hardware. Each step
