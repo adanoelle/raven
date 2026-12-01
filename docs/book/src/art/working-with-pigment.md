@@ -65,7 +65,8 @@ panel "Reload tables" reads the files again.
 
 `just lit-live` starts in `Forest_Edge`, a room built to show the palette
 under light: grass, a dirt path, a stone ruin with mossy slabs, a pond and a
-ring of trees, with three fires. Moss is drawn in the grass's greens
+ring of trees, with three fires. It is a clearing at midday, so its `ambient`
+is -1, close to the colors as painted. Moss is drawn in the grass's greens
 and fallen leaves in the wood's browns; the White and Red ramps have no
 placeholder tiles yet. Its tiles are placeholders made by
 `tools/forest_edge_test_room.py`: noise and a few strokes, in which every pixel

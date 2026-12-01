@@ -494,6 +494,9 @@ LEVEL_FIELDS = [
     ("ambient", "Int", "Ambient light in ramp steps; negative darkens. Null for the default."),
 ]
 LEVEL_LIGHTING = "forest-edge"
+# Ramp steps: the game's default, -4, is dusk under trees. This is a clearing
+# at midday, drawn nearly as painted, with a step left for fires to add.
+LEVEL_AMBIENT = -1
 
 
 def level_fields(project, level_name, values):
@@ -712,7 +715,7 @@ def build_level(project):
     for index, cell_xy in enumerate(FIRES):
         entities.append(entity(like("Fire"), "Fire", cell_xy, iid(30 + index), level))
     layers["Entities"]["entityInstances"] = entities
-    level_fields(project, LEVEL, {"lighting": LEVEL_LIGHTING})
+    level_fields(project, LEVEL, {"lighting": LEVEL_LIGHTING, "ambient": LEVEL_AMBIENT})
     return len(ground), len(overlay), len(entities), len(auto)
 
 
