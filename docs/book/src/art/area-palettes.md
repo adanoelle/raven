@@ -148,6 +148,73 @@ places: characters and bullets must still read against white, and a bright
 room leaves the lighting little headroom, so its lights would tint more than
 they brighten.
 
+## The Run as a Descent Into Nightmare
+
+The owner's aim (2026-12-01): the game should feel progressively more like a
+dark and creepy nightmare the closer the players get to the final boss.
+
+A nightmare is not only dark. It is a familiar place going wrong. So the plan
+below has a column for what is *wrong* in each area, and the wrongness grows
+even where the brightness does not fall. Everything in this section is
+proposed.
+
+### The plan, area by area
+
+Ambient is in ramp steps on the level (the forest edge is at -1). The numbers
+are first guesses to try in the game.
+
+| Area             | Brightness (ambient) | Environment color      | Light                         | What is wrong                                   |
+| ---------------- | -------------------- | ---------------------- | ----------------------------- | ----------------------------------------------- |
+| Forest edge      | Bright (-1)          | Full, natural          | Sun and fire                  | Nothing. This is the world to lose              |
+| Suburbs, streets | Dimmer (-3)          | Faded, dusty           | Overcast; a few lamps         | Empty homes; the first bleached lab colors      |
+| Clean-room lab   | Brightest (0)        | Almost none            | Flat, cold, from everywhere   | Spotless and maintained. By what?               |
+| Warm lab         | Low (-5)             | Cream and wood, dulled | Lamps, low and pinkish        | Looks safe and is not                           |
+| Flooded lab      | Dark (-7)            | Blue-black             | From below, through water     | The floor cannot be trusted                     |
+| Datacenters      | Darkest (-9)         | None of its own        | Only what glows               | The building is alive                           |
+| The final boss   | Black beyond reach   | None                   | The boss and the players only | The forest again, made of machine               |
+
+The order of the three labs is undecided, and may be the players' choice. If
+it is fixed, the clean room works best first: it is the sharpest break from
+the streets, and the two labs after it then fall away into the dark.
+
+### Ways to make it a nightmare
+
+In rough order of when they enter the run.
+
+- **Familiar things in the wrong place.** A swing set in a server hall. A
+  church pew in a corridor. Cheap, and it starts in the suburbs.
+- **Too much order, then too little.** The clean room repeats one panel
+  perfectly. Deeper down the repetition starts to slip: a tile turned, a
+  corridor that is a little too long.
+- **Shadows take a color they should not have.** Outdoors, shadows are blue
+  from the sky. Further in, the dark end of each ramp can lean toward the
+  nearest lab's accent, so stone in shadow looks faintly sick. This is a
+  change to the ramps' dark swatches only.
+- **The light shrinks to what the players carry.** In the datacenters the
+  ambient is so low that the room is seen only near a light: the players'
+  shots, enemy fire, a screen. What is beyond is black.
+- **Light that breathes.** Slow pulsing from the machines, in place of a
+  fire's flicker. The planned flicker-reducing setting must cover it.
+- **The machine grows like a plant.** Cables hang and root like vines; racks
+  stand like trunks. The last area can repeat the forest edge's shapes, and
+  its layout, in steel and cable. The players began in a forest that nature
+  took back, and end in one the machine grew.
+- **All three accents at once, where each used to mean one place.** Until
+  the datacenters a lab's color told the players where they were. There the
+  colors mix, and that reading stops working.
+- **The world's own color is gone.** By the end the stone ramp is near-black
+  and grey. Any color on screen is emitted, and it is aimed at the players.
+
+### What this asks of the palettes
+
+- Each area's ramps need usable swatches at the *low* end of the ladder, not
+  only the middle, because that is where the later areas live.
+- The reserved accents must stay out of every earlier palette, or mixing
+  them at the end means nothing.
+- Characters and bullets are unlit and keep their colors, so they get
+  stronger against the world as it drains. Check that they are not garish in
+  the last areas.
+
 ## Stone Across the Run
 
 Stone appears in every area, and it changes as the run goes in. Proposed:
