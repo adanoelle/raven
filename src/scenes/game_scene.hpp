@@ -63,9 +63,11 @@ class GameScene : public Scene {
     /// @brief Gather this frame's lights and light the world drawn so far.
     /// @param game The game, for the registry and the renderer.
     /// @param alpha Interpolation factor, as passed to the sprite renderer.
-    void apply_lighting(Game& game, float alpha);
+    /// @return True if the world is now lit.
+    bool apply_lighting(Game& game, float alpha);
 
-    /// @brief Draw a stand-in flame at each fire placed in the room.
+    /// @brief Draw a stand-in flame at each fire placed in the room. Only
+    /// for a lit room: unlit, a fire is not drawn at all.
     /// @param game The game, for the renderer.
     void draw_fires(Game& game);
 #endif

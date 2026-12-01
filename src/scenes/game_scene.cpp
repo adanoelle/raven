@@ -426,14 +426,15 @@ void GameScene::render(Game& game) {
     // room, so players, enemies and bullets keep the colours they were
     // drawn in whatever the light is doing.
     const bool light_sprites = game.registry().ctx().emplace<LightingSettings>().light_sprites;
-    if (!light_sprites) {
-        apply_lighting(game, alpha);
-    }
+    bool lit = !light_sprites && apply_lighting(game, alpha);
     systems::render_sprites(game.registry(), r, game.sprites(), alpha);
     if (light_sprites) {
-        apply_lighting(game, alpha);
+        lit = apply_lighting(game, alpha);
     }
-    draw_fires(game);
+    // Unlit, the room is drawn exactly as a build without lighting draws it
+    if (lit) {
+        draw_fires(game);
+    }
 #else
     systems::render_sprites(game.registry(), r, game.sprites(), alpha);
 #endif
@@ -443,17 +444,17 @@ void GameScene::render(Game& game) {
 }
 
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
-void GameScene::apply_lighting(Game& game, float alpha) {
+bool GameScene::apply_lighting(Game& game, float alpha) {
     auto& reg = game.registry();
     const auto& settings = reg.ctx().emplace<LightingSettings>();
     if (!settings.enabled) {
-        return;
+        return false;
     }
 
     // Persistent scratch buffer, as the sprite renderer keeps.
     auto& lights = reg.ctx().emplace<std::vector<Light>>();
     systems::gather_lights(reg, settings, reg.ctx().emplace<LightClock>().seconds, alpha, lights);
-    game.renderer().apply_lighting(settings, lights);
+    return game.renderer().apply_lighting(settings, lights);
 }
 
 void GameScene::draw_fires(Game& game) {
