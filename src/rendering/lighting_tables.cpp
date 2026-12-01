@@ -99,11 +99,12 @@ std::optional<TableLayout> read_table_layout(const SDL_Surface* ramps, const SDL
             if (texel[3] < 128) {
                 continue; // a colour outside the palette
             }
-            if (texel[0] >= layout.ramps || texel[1] >= layout.steps) {
-                error = "the reverse table names ramp " + std::to_string(texel[0]) + ", step " +
-                        std::to_string(texel[1]) + ", but there are " +
-                        std::to_string(layout.ramps) + " ramps of " + std::to_string(layout.steps) +
-                        " steps";
+            const int ramp = texel[0];
+            const int step = texel[1];
+            if (ramp >= layout.ramps || step >= layout.steps) {
+                error = "the reverse table names ramp " + std::to_string(ramp) + ", step " +
+                        std::to_string(step) + ", but there are " + std::to_string(layout.ramps) +
+                        " ramps of " + std::to_string(layout.steps) + " steps";
                 return std::nullopt;
             }
         }

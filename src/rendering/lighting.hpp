@@ -99,12 +99,11 @@ enum class GpuRendererChoice {
     constexpr std::string_view SOFTWARE_NAMES[] = {"llvmpipe", "lavapipe", "swiftshader",
                                                    "basic render", "software"};
     const auto contains = [device_name](std::string_view word) {
-        const auto found = std::search(
-            device_name.begin(), device_name.end(), word.begin(), word.end(),
-            [](char a, char b) { return SDL_tolower(static_cast<unsigned char>(a)) == b; });
-        return found != device_name.end();
+        return !std::ranges::search(device_name, word, [](char a, char b) {
+                    return SDL_tolower(static_cast<unsigned char>(a)) == b;
+                }).empty();
     };
-    return std::any_of(std::begin(SOFTWARE_NAMES), std::end(SOFTWARE_NAMES), contains);
+    return std::ranges::any_of(SOFTWARE_NAMES, contains);
 }
 
 /// @brief Tunable values for the shader lighting (ADR-0028).
