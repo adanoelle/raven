@@ -209,8 +209,94 @@ In rough order of when they enter the run.
 - **The world's own color is gone.** By the end the stone ramp is near-black
   and grey. Any color on screen is emitted, and it is aimed at the players.
 
+### The watching screens
+
+The owner's idea (2026-12-01): as the players get closer to the labs, TV
+screens show eyes that follow the playable characters. The eyes take the hue
+of the AI labs. Everything below the idea is a suggestion and is untested.
+
+It suits the plan because a screen that watches is a familiar thing going
+wrong, it needs no darkness, and it is the world reacting to the players
+where most of the list above is set dressing.
+
+**The conflict to design around.** A lab's accent is also its robots' accent,
+and enemy bullets carry it
+([World and Color Script](color-script.md)). An eye in the pure accent can
+read as a threat or a bullet. Three ways to keep them apart:
+
+- Only the iris takes the accent, a few pixels, and it moves slowly.
+- Screens go on walls and room edges, out of the space bullets fly in.
+- The eyes use a dulled step of the accent. The pure hue stays with robots
+  and bullets.
+
+**How it could grow across the run:**
+
+| Area         | The eyes                                                          |
+| ------------ | ----------------------------------------------------------------- |
+| Suburbs      | One or two dead TVs. A grey eye opens after the players pass      |
+| First lab    | Eyes in that lab's hue, following the players                     |
+| Later labs   | More screens, each lab's eyes in its own hue                      |
+| Datacenters  | All three hues at once; eyes split between the players in co-op   |
+| Final boss   | See below                                                         |
+
+Grey eyes in the suburbs keep the lab accents out of the earlier palettes.
+
+**Undecided:**
+
+- Whether the eyes only watch, or mean something in play, such as blinking
+  before a wave of enemies.
+- What the game needs to draw them: a placed screen that picks its frame
+  from the direction to the nearest player. Not built.
+
+### The final boss
+
+The owner's idea (2026-12-01), not settled: the final boss might be a giant
+eye in a box, which moves on power cables like tentacles. The cables should
+mirror the roots of trees in the natural world. The rest of this section is
+suggestion.
+
+This joins the two motifs. The watching screens lead to the one great eye,
+and the cables are the plan's "forest again, made of machine".
+
+- **The box can be the last screen.** If it reads as a giant television or
+  monitor, every watching TV on the way in was a smaller copy of it.
+- **The players never see all of it.** The room is black beyond reach, lit
+  by the boss and the players only. The eye gives light, and the cables fade
+  into the dark.
+
+**Ways to draw the mirror:**
+
+- **Same outline, different material.** Redraw a forest edge root as cable:
+  the same curve and fork, with even thickness, clamps and hard highlights
+  where the root had bark.
+- **Where roots grip, cables plug in.** Roots wrap stone in the forest.
+  Cables end in sockets in the same stone, on the carried-over stone ramp.
+- **Roots feed a tree; cables feed the eye.** Pulses of light travel along
+  the cables toward the box, in the rhythm of the light that breathes.
+- **A tree turned over.** Seen whole, the boss is an uprooted tree walking on
+  what should be underground.
+
+**Costs and risks:**
+
+- **Moving cables are the expensive part.** Drawing long cables frame by
+  frame is a lot of art. The usual answer is for the game to build each
+  cable from a chain of small pieces that bend, so the art is one segment,
+  one joint and one tip. Cables that do not move can be ordinary tiles.
+- **Players must see which cables hurt.** One way: a resting cable is dark,
+  and a cable about to strike lights up along its length first. The light
+  is also the warning.
+
+**Undecided:** the eye's color. It could cycle through the three lab accents,
+or be a color seen nowhere else in the game, which would say the labs only
+served it.
+
 ### What this asks of the palettes
 
+- **The forest edge needs a root shape worth copying.** The mirror only works
+  if the players remember the trees. Settle one distinct, repeated root
+  shape in the forest edge tileset, so the cables can copy it.
+- Each lab accent needs a dulled step for the watching eyes, if they are
+  kept apart from robots and bullets that way.
 - Each area's ramps need usable swatches at the *low* end of the ladder, not
   only the middle, because that is where the later areas live.
 - The reserved accents must stay out of every earlier palette, or mixing
