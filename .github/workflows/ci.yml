@@ -217,7 +217,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers xvfb
           xvfb-run -a ./build/bin/raven --check-lighting lighting-check-linux.png
           # Again with the forest edge's tables, which have a warm layer
-          RAVEN_LIGHTING_TABLES=1 xvfb-run -a ./build/bin/raven --check-lighting lighting-check-linux-forest-edge.png
+          RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge xvfb-run -a ./build/bin/raven --check-lighting lighting-check-linux-forest-edge.png
         env:
           LD_LIBRARY_PATH: ${{ env.SDL_PREFIX }}/lib
           SDL_AUDIODRIVER: dummy
@@ -284,7 +284,7 @@ jobs:
           echo "running $exe"
           "$exe" --check-lighting lighting-check-windows.png
           # Again with the forest edge's tables, which have a warm layer
-          RAVEN_LIGHTING_TABLES=1 "$exe" --check-lighting lighting-check-windows-forest-edge.png
+          RAVEN_LIGHTING_TABLES=1 RAVEN_START_ROOM=Forest_Edge "$exe" --check-lighting lighting-check-windows-forest-edge.png
         env:
           SDL_GPU_DRIVER: direct3d12
           SDL_AUDIODRIVER: dummy

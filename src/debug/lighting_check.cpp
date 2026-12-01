@@ -118,9 +118,13 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path) {
         spdlog::error("Lighting check: the lighting pass is not available");
         return 1;
     }
+    // The room must be drawn in the colours of the tables being checked:
+    // RAVEN_START_ROOM names one to use in place of the ruins test room.
+    const char* named = SDL_getenv("RAVEN_START_ROOM");
+    const char* level = named && *named ? named : "Test_Room";
     Tilemap room;
-    if (!room.load(renderer.sdl_renderer(), paths::asset("assets/maps/raven.ldtk"), "Test_Room")) {
-        spdlog::error("Lighting check: could not load the room");
+    if (!room.load(renderer.sdl_renderer(), paths::asset("assets/maps/raven.ldtk"), level)) {
+        spdlog::error("Lighting check: could not load the room '{}'", level);
         return 1;
     }
 
