@@ -3,6 +3,7 @@
 #include "rendering/lighting_pass.hpp"
 
 #include "core/fs.hpp"
+#include "rendering/lighting_tables.hpp"
 #include "rendering/shaders/light.frag.dxil.h"
 #include "rendering/shaders/light.frag.msl.h"
 #include "rendering/shaders/light.frag.spv.h"
@@ -11,12 +12,29 @@
 #include "rendering/shaders/lighting.frag.spv.h"
 
 #include <SDL3_image/SDL_image.h>
-#include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
 
 #include <algorithm>
+#include <optional>
+#include <string>
 
 namespace {
+
+/// @brief Load a PNG as an RGBA surface with its bytes unchanged.
+/// @return A surface the caller destroys, or null with the failure logged.
+SDL_Surface* load_table(const std::string& path) {
+    SDL_Surface* loaded = IMG_Load(path.c_str());
+    if (!loaded) {
+        spdlog::error("Lighting: failed to load '{}': {}", path, SDL_GetError());
+        return nullptr;
+    }
+    SDL_Surface* rgba = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
+    SDL_DestroySurface(loaded);
+    if (!rgba) {
+        spdlog::error("Lighting: failed to convert '{}': {}", path, SDL_GetError());
+    }
+    return rgba;
+}
 
 /// Matches the cbuffer in lighting.frag.hlsl.
 struct Uniforms {
@@ -29,24 +47,17 @@ struct Uniforms {
 
 namespace raven {
 
-SDL_Texture* LightingPass::load_table(const std::string& path) {
-    SDL_Surface* loaded = IMG_Load(path.c_str());
-    if (!loaded) {
-        spdlog::error("Lighting: failed to load '{}': {}", path, SDL_GetError());
-        return nullptr;
-    }
-    SDL_Surface* rgba = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32);
-    SDL_DestroySurface(loaded);
-    if (!rgba) {
-        return nullptr;
-    }
+SDL_Texture* LightingPass::create_table_texture(SDL_Surface* table) {
     SDL_Texture* texture = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32,
-                                             SDL_TEXTUREACCESS_STATIC, rgba->w, rgba->h);
-    if (texture) {
-        SDL_UpdateTexture(texture, nullptr, rgba->pixels, rgba->pitch);
-        SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
+                                             SDL_TEXTUREACCESS_STATIC, table->w, table->h);
+    if (!texture) {
+        return nullptr;
     }
-    SDL_DestroySurface(rgba);
+    if (!SDL_UpdateTexture(texture, nullptr, table->pixels, table->pitch) ||
+        !SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST)) {
+        SDL_DestroyTexture(texture);
+        return nullptr;
+    }
     return texture;
 }
 
@@ -108,8 +119,35 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         return false;
     }
 
-    reverse_ = load_table(reverse_path);
-    ramps_ = load_table(ramps_path);
+    // The tables are checked before the shader is let near them: it
+    // reads them by position and trusts what it finds
+    std::optional<std::string> description;
+    if (!description_path.empty()) {
+        description = fs::read_text(description_path);
+        if (!description) {
+            spdlog::error("Lighting: could not read '{}'", description_path);
+            shutdown();
+            return false;
+        }
+    }
+    SDL_Surface* ramps = load_table(ramps_path);
+    SDL_Surface* reverse = load_table(reverse_path);
+    std::string problem;
+    const auto layout =
+        read_table_layout(ramps, reverse, description ? &*description : nullptr, problem);
+    if (layout) {
+        ramps_ = create_table_texture(ramps);
+        reverse_ = create_table_texture(reverse);
+    } else {
+        spdlog::error("Lighting: the tables '{}' and '{}' cannot be used: {}", ramps_path,
+                      reverse_path, problem);
+    }
+    SDL_DestroySurface(ramps);
+    SDL_DestroySurface(reverse);
+    if (!layout) {
+        shutdown();
+        return false;
+    }
     light_buffer_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET,
                                       width, height);
     white_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, 1, 1);
@@ -119,46 +157,20 @@ bool LightingPass::init(SDL_Renderer* renderer, const std::string& ramps_path,
         shutdown();
         return false;
     }
-    // Tables from Pigment name their layers. Without that, the ramps are
-    // there twice: as drawn, then under the cool light.
-    layers_ = 2;
-    cool_layer_ = 1;
-    warm_layer_ = 0;
-    if (const auto text = fs::read_text(description_path)) {
-        const auto description = nlohmann::json::parse(*text, nullptr, false);
-        const auto layers =
-            description.is_object() ? description.find("layers") : description.end();
-        if (description.is_object() && layers != description.end() && layers->is_array() &&
-            !layers->empty()) {
-            layers_ = static_cast<int>(layers->size());
-            cool_layer_ = 0;
-            for (int i = 1; i < layers_; ++i) {
-                const auto& name = (*layers)[static_cast<size_t>(i)];
-                if (name.is_string() && name.get_ref<const std::string&>() == COOL_LAYER_NAME) {
-                    cool_layer_ = i;
-                } else if (name.is_string() &&
-                           name.get_ref<const std::string&>() == WARM_LAYER_NAME) {
-                    warm_layer_ = i;
-                }
-            }
-        } else {
-            spdlog::warn("Lighting: '{}' names no layers; taking the ramps to have two",
-                         description_path);
-        }
-    }
-    steps_ = ramps_->w;
-    ramps_count_ = ramps_->h / layers_;
-    if (ramps_count_ < 1 || ramps_->h % layers_ != 0) {
-        spdlog::error("Lighting: '{}' is {} rows, which is not {} layers of ramps", ramps_path,
-                      ramps_->h, layers_);
+    steps_ = layout->steps;
+    ramps_count_ = layout->ramps;
+    layers_ = layout->layers;
+    cool_layer_ = layout->cool_layer;
+    warm_layer_ = layout->warm_layer;
+    const Uint32 white_pixel = 0xFFFFFFFF;
+    if (!SDL_UpdateTexture(white_, nullptr, &white_pixel, sizeof(white_pixel)) ||
+        !SDL_SetTextureScaleMode(white_, SDL_SCALEMODE_NEAREST) ||
+        !SDL_SetTextureBlendMode(white_, SDL_BLENDMODE_ADD) || // lights sum in the buffer
+        !SDL_SetTextureScaleMode(light_buffer_, SDL_SCALEMODE_NEAREST)) {
+        spdlog::error("Lighting: could not set up the light buffer: {}", SDL_GetError());
         shutdown();
         return false;
     }
-    const Uint32 white_pixel = 0xFFFFFFFF;
-    SDL_UpdateTexture(white_, nullptr, &white_pixel, sizeof(white_pixel));
-    SDL_SetTextureScaleMode(white_, SDL_SCALEMODE_NEAREST);
-    SDL_SetTextureBlendMode(white_, SDL_BLENDMODE_ADD); // lights sum in the buffer
-    SDL_SetTextureScaleMode(light_buffer_, SDL_SCALEMODE_NEAREST);
 
     SDL_GPUSamplerCreateInfo sampler_info{};
     sampler_info.min_filter = SDL_GPU_FILTER_NEAREST;

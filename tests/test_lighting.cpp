@@ -1,11 +1,16 @@
 #include "ecs/components.hpp"
 #include "ecs/systems/light_system.hpp"
 #include "rendering/lighting.hpp"
+#include "rendering/lighting_tables.hpp"
 
 #include <entt/entt.hpp>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
 #include <vector>
 
 using namespace raven;
@@ -30,7 +35,124 @@ entt::entity make_bullet(entt::registry& reg, Bullet::Owner owner, float x, floa
     return bullet;
 }
 
+/// @brief A surface that is destroyed with its owner.
+using Surface = std::unique_ptr<SDL_Surface, decltype(&SDL_DestroySurface)>;
+
+/// @brief A ramps table of the given size, every texel opaque black.
+Surface make_ramps(int steps, int rows) {
+    Surface ramps{SDL_CreateSurface(steps, rows, SDL_PIXELFORMAT_RGBA32), SDL_DestroySurface};
+    SDL_FillSurfaceRect(ramps.get(), nullptr, 0xFF000000);
+    return ramps;
+}
+
+/// @brief A reverse table that knows no colours.
+Surface make_reverse(int size = REVERSE_TABLE_SIZE) {
+    Surface reverse{SDL_CreateSurface(size, size, SDL_PIXELFORMAT_RGBA32), SDL_DestroySurface};
+    SDL_ClearSurface(reverse.get(), 0.f, 0.f, 0.f, 0.f);
+    return reverse;
+}
+
+/// @brief Make one colour of a reverse table known, as a ramp and a step.
+void know(SDL_Surface* reverse, int x, int y, std::uint8_t ramp, std::uint8_t step) {
+    auto* texel = static_cast<std::uint8_t*>(reverse->pixels) +
+                  static_cast<size_t>(y) * static_cast<size_t>(reverse->pitch) +
+                  static_cast<size_t>(x) * 4;
+    texel[0] = ramp;
+    texel[1] = step;
+    texel[2] = 0;
+    texel[3] = 255;
+}
+
 } // namespace
+
+TEST_CASE("Tables without a description hold the ramps twice", "[lighting]") {
+    const Surface ramps = make_ramps(24, 38);
+    const Surface reverse = make_reverse();
+    know(reverse.get(), 5, 7, 18, 23);
+
+    std::string error;
+    const auto layout = read_table_layout(ramps.get(), reverse.get(), nullptr, error);
+    REQUIRE(layout);
+    CHECK(layout->steps == 24);
+    CHECK(layout->ramps == 19);
+    CHECK(layout->layers == 2);
+    CHECK(layout->cool_layer == 1);
+    CHECK(layout->warm_layer == 0);
+}
+
+TEST_CASE("A description names the layers coloured light reads", "[lighting]") {
+    const Surface ramps = make_ramps(24, 18);
+    const Surface reverse = make_reverse();
+    std::string error;
+
+    const std::string both = R"({"layers": ["palette", "Electric", "Ember"], "steps": 24,
+                                 "cubeLevels": 64})";
+    auto layout = read_table_layout(ramps.get(), reverse.get(), &both, error);
+    REQUIRE(layout);
+    CHECK(layout->ramps == 6);
+    CHECK(layout->layers == 3);
+    CHECK(layout->cool_layer == 1);
+    CHECK(layout->warm_layer == 2);
+
+    // A light the game has no name for is carried but not read
+    const std::string other = R"({"layers": ["palette", "Ember", "Moon"]})";
+    layout = read_table_layout(ramps.get(), reverse.get(), &other, error);
+    REQUIRE(layout);
+    CHECK(layout->cool_layer == 0);
+    CHECK(layout->warm_layer == 1);
+
+    // No lights at all: one layer, and coloured light only brightens
+    const std::string plain = R"({"layers": ["palette"]})";
+    layout = read_table_layout(ramps.get(), reverse.get(), &plain, error);
+    REQUIRE(layout);
+    CHECK(layout->ramps == 18);
+    CHECK(layout->cool_layer == 0);
+    CHECK(layout->warm_layer == 0);
+}
+
+TEST_CASE("Tables the shader would read outside of are refused", "[lighting]") {
+    const Surface ramps = make_ramps(24, 18);
+    const Surface reverse = make_reverse();
+    const std::string three = R"({"layers": ["palette", "Electric", "Ember"]})";
+    std::string error;
+
+    SECTION("a reverse table of another size") {
+        const Surface small = make_reverse(256);
+        CHECK_FALSE(read_table_layout(ramps.get(), small.get(), &three, error));
+        CHECK_FALSE(error.empty());
+    }
+    SECTION("ramps that do not divide into the layers") {
+        const Surface odd = make_ramps(24, 17);
+        CHECK_FALSE(read_table_layout(odd.get(), reverse.get(), &three, error));
+        CHECK_FALSE(error.empty());
+    }
+    SECTION("a reverse table naming a ramp there is not") {
+        know(reverse.get(), 100, 200, 6, 0); // six ramps: 0 to 5
+        CHECK_FALSE(read_table_layout(ramps.get(), reverse.get(), &three, error));
+        CHECK_FALSE(error.empty());
+    }
+    SECTION("a reverse table naming a step there is not") {
+        know(reverse.get(), 511, 511, 0, 24);
+        CHECK_FALSE(read_table_layout(ramps.get(), reverse.get(), &three, error));
+    }
+    SECTION("a description that is not one") {
+        for (const std::string bad : {"", "not json", "[]", "{}", R"({"layers": []})",
+                                      R"({"layers": "Electric"})", R"({"layers": ["a", 2]})"}) {
+            INFO("description: " << bad);
+            CHECK_FALSE(read_table_layout(ramps.get(), reverse.get(), &bad, error));
+        }
+    }
+    SECTION("a description of other tables") {
+        const std::string steps = R"({"layers": ["palette"], "steps": 16})";
+        CHECK_FALSE(read_table_layout(ramps.get(), reverse.get(), &steps, error));
+        const std::string cube = R"({"layers": ["palette"], "cubeLevels": 32})";
+        CHECK_FALSE(read_table_layout(ramps.get(), reverse.get(), &cube, error));
+    }
+    SECTION("a table that did not load") {
+        CHECK_FALSE(read_table_layout(nullptr, reverse.get(), &three, error));
+        CHECK_FALSE(read_table_layout(ramps.get(), nullptr, &three, error));
+    }
+}
 
 TEST_CASE("A level's lighting name finds its table set", "[lighting]") {
     CHECK(table_set_named("whole-game") == 0);

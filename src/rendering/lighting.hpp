@@ -18,12 +18,13 @@ struct LightingTableSet {
     const char* id;        ///< What a level calls it, in its "lighting" field in LDtk.
     const char* name;      ///< What the debug overlay calls it.
     const char* directory; ///< Relative to the executable, as paths::asset() takes it.
+    bool described;        ///< Whether Pigment wrote them, and table.json with them.
 };
 
 /// The table sets a level can ask for.
 inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
-    {"whole-game", "Whole game (guessed from the art)", "assets/data/lighting"},
-    {"forest-edge", "Forest edge (from Pigment)", "assets/data/lighting/forest-edge"},
+    {"whole-game", "Whole game (guessed from the art)", "assets/data/lighting", false},
+    {"forest-edge", "Forest edge (from Pigment)", "assets/data/lighting/forest-edge", true},
 };
 
 /// @brief Find a table set by the name levels use for it.

@@ -28,9 +28,9 @@ class LightingPass {
     /// @param ramps_path PNG of the ramps, one row per ramp.
     /// @param reverse_path PNG mapping colour to ramp and step.
     /// @param description_path JSON written beside the tables by `pigment
-    ///        table`, which says how many layers the ramps have. Where there
-    ///        is no such file the ramps are taken to have two: as drawn, and
-    ///        under the cool light.
+    ///        table`, which names the layers of the ramps. Empty for
+    ///        tables without one, which are taken to have two layers: as
+    ///        drawn, and under the cool light.
     /// @param width Width of the frames apply() will be given, in pixels.
     /// @param height Height of those frames.
     /// @return True when the pass is ready to use.
@@ -93,8 +93,8 @@ class LightingPass {
     /// @brief Clear the light buffer and draw the lights into it.
     void draw_light_buffer(const std::vector<Light>& lights);
 
-    /// @brief Load a PNG as a nearest-sampled texture with its bytes unchanged.
-    SDL_Texture* load_table(const std::string& path);
+    /// @brief Make a nearest-sampled texture holding a table's bytes unchanged.
+    SDL_Texture* create_table_texture(SDL_Surface* table);
 };
 
 } // namespace raven

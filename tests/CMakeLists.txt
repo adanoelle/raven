@@ -42,6 +42,7 @@ add_executable(raven_tests
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/emitter_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/pickup_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/damage_system.cpp
+    ${CMAKE_SOURCE_DIR}/src/rendering/lighting_tables.cpp
     ${CMAKE_SOURCE_DIR}/src/rendering/tilemap.cpp
     ${CMAKE_SOURCE_DIR}/src/rendering/tilemap_loader.cpp
     ${CMAKE_SOURCE_DIR}/src/rendering/animation_library.cpp

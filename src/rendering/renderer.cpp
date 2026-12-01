@@ -186,10 +186,12 @@ void Renderer::init_lighting() {
     if (!lit_target_) {
         return;
     }
-    const std::string directory = LIGHTING_TABLE_SETS[table_set_].directory;
+    const LightingTableSet& set = LIGHTING_TABLE_SETS[table_set_];
+    const std::string directory = set.directory;
     lighting_.init(renderer_, paths::asset(directory + "/ramps.png"),
                    paths::asset(directory + "/reverse.png"),
-                   paths::asset(directory + "/table.json"), VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+                   set.described ? paths::asset(directory + "/table.json") : std::string{},
+                   VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
     tables_modified_ = modified_time(paths::asset(directory + "/table.json"));
 }
 #endif
