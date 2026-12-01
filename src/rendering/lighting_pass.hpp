@@ -74,14 +74,27 @@ class LightingPass {
     }
 
     /// @brief Draw `source` into `target` through the lighting shader.
-    ///
-    /// Does nothing when the tables of settings.table_set are not loaded.
     /// @param source The world as drawn, in colour.
     /// @param target The render target that receives the lit frame.
     /// @param settings Table set, ambient shift, dither band, light ceiling and tint.
     /// @param lights This frame's lights; any number.
-    void apply(SDL_Texture* source, SDL_Texture* target, const LightingSettings& settings,
-               const std::vector<Light>& lights);
+    /// @return True if the lit frame was drawn. False when the tables of
+    ///         settings.table_set are not loaded or SDL refused a step;
+    ///         `target` is then not to be shown.
+    [[nodiscard]] bool apply(SDL_Texture* source, SDL_Texture* target,
+                             const LightingSettings& settings, const std::vector<Light>& lights);
+
+    /// @brief Run the pass once and read back whether it drew anything.
+    ///
+    /// SDL builds the pipeline for a shader when it is first drawn with,
+    /// and skips the draw without a word if that fails. Creating the pass
+    /// succeeding therefore does not mean it draws; this finds out, so a
+    /// machine where it does not gets the unlit game and not a blank one.
+    /// Both textures are drawn over.
+    /// @param source A render target the size of the frame.
+    /// @param target Another, of the format lit frames are drawn into.
+    /// @return True if both the lights and the lit frame reached their targets.
+    [[nodiscard]] bool verify(SDL_Texture* source, SDL_Texture* target);
 
     /// @brief Read back the light buffer as apply() last drew it.
     ///
@@ -118,7 +131,8 @@ class LightingPass {
                                  Uint32 uniform_buffers);
 
     /// @brief Clear the light buffer and draw the lights into it.
-    void draw_light_buffer(const std::vector<Light>& lights);
+    /// @return False if SDL refused a step.
+    [[nodiscard]] bool draw_light_buffer(const std::vector<Light>& lights);
 
     /// @brief Make a nearest-sampled texture holding a table's bytes unchanged.
     SDL_Texture* create_table_texture(SDL_Surface* table);

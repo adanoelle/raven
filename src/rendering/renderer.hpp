@@ -69,12 +69,14 @@ class Renderer {
     ///
     /// Call after the world is drawn and before the HUD. What is drawn
     /// afterwards lands on top of the lit frame and is not lit. Does
-    /// nothing when the lighting pass is unavailable.
+    /// nothing when the lighting pass is unavailable; if the pass fails
+    /// it is given up for the rest of the run and the frame stays as drawn.
     /// @param settings Ambient shift and dither band.
     /// @param lights This frame's lights, in virtual-resolution pixels.
     /// @param passes Times to run the pass. More than one is only for the
     ///        benchmark, which finds the cost of a pass from the difference.
-    void apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
+    /// @return True if the frame is now lit.
+    bool apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
                         int passes = 1);
 
     /// @brief Block until the GPU has finished everything submitted so far.

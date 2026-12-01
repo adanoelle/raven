@@ -191,6 +191,11 @@ void Renderer::init_lighting() {
     for (int set = 0; set < LightingPass::TABLE_SETS; ++set) {
         load_lighting_tables(set);
     }
+    // Having built the pass does not mean it draws: see verify()
+    if (!lighting_.verify(render_target_, lit_target_)) {
+        spdlog::warn("The lighting pass does not work here; the game runs unlit");
+        lighting_.shutdown();
+    }
 }
 
 bool Renderer::load_lighting_tables(int set) {
@@ -231,7 +236,7 @@ void Renderer::begin_frame() {
 }
 
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
-void Renderer::apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
+bool Renderer::apply_lighting(const LightingSettings& settings, const std::vector<Light>& lights,
                               int passes) {
     // The debug overlay can ask for the tables to be read again.
     const int set = std::clamp(settings.table_set, 0, LightingPass::TABLE_SETS - 1);
@@ -256,16 +261,23 @@ void Renderer::apply_lighting(const LightingSettings& settings, const std::vecto
     }
     if (!lighting_.has_tables(set) || !render_target_ || !lit_target_ ||
         current_target_ != render_target_) {
-        return;
+        return false;
     }
     LightingSettings clamped = settings;
     clamped.table_set = set;
     for (int pass = 0; pass < passes; ++pass) {
-        lighting_.apply(render_target_, lit_target_, clamped, lights);
+        if (!lighting_.apply(render_target_, lit_target_, clamped, lights)) {
+            // Keep showing the world as drawn, and stop trying
+            spdlog::error("The lighting pass failed ({}); the game runs unlit", SDL_GetError());
+            lighting_.shutdown();
+            SDL_SetRenderTarget(renderer_, render_target_);
+            return false;
+        }
     }
     // The rest of the frame (HUD, overlays) draws on top of the lit world.
     current_target_ = lit_target_;
     SDL_SetRenderTarget(renderer_, lit_target_);
+    return true;
 }
 #endif
 

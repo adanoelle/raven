@@ -260,14 +260,16 @@ void LightingPass::shutdown() {
     }
 }
 
-void LightingPass::draw_light_buffer(const std::vector<Light>& lights) {
-    SDL_SetRenderTarget(renderer_, light_buffer_);
-    SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
-    SDL_RenderClear(renderer_);
-    SDL_SetGPURenderState(renderer_, light_state_);
+bool LightingPass::draw_light_buffer(const std::vector<Light>& lights) {
+    bool drawn = SDL_SetRenderTarget(renderer_, light_buffer_) &&
+                 SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255) && SDL_RenderClear(renderer_) &&
+                 SDL_SetGPURenderState(renderer_, light_state_);
     const auto width = static_cast<float>(light_buffer_->w);
     const auto height = static_cast<float>(light_buffer_->h);
     for (const Light& light : lights) {
+        if (!drawn) {
+            break;
+        }
         if (light.radius <= 0.f || light.level <= 0) {
             continue;
         }
@@ -282,13 +284,14 @@ void LightingPass::draw_light_buffer(const std::vector<Light>& lights) {
         // Red carries the strength; green the part of it that is cool
         // light, blue the part that is warm
         const float strength = static_cast<float>(std::min(light.level, MAX_LEVEL)) / 255.f;
-        SDL_SetTextureColorModFloat(white_, strength,
-                                    light.tint == LightTint::Cool ? strength : 0.f,
-                                    light.tint == LightTint::Warm ? strength : 0.f);
         const SDL_FRect square{x - reach, y - reach, 2.f * reach, 2.f * reach};
-        SDL_RenderTexture(renderer_, white_, nullptr, &square);
+        drawn = SDL_SetTextureColorModFloat(white_, strength,
+                                            light.tint == LightTint::Cool ? strength : 0.f,
+                                            light.tint == LightTint::Warm ? strength : 0.f) &&
+                SDL_RenderTexture(renderer_, white_, nullptr, &square);
     }
-    SDL_SetGPURenderState(renderer_, nullptr);
+    // Whatever happened, later drawing must not go through the lights' shader
+    return SDL_SetGPURenderState(renderer_, nullptr) && drawn;
 }
 
 SDL_Surface* LightingPass::read_light_buffer() {
@@ -302,13 +305,15 @@ SDL_Surface* LightingPass::read_light_buffer() {
     return read;
 }
 
-void LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const LightingSettings& settings,
+bool LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const LightingSettings& settings,
                          const std::vector<Light>& lights) {
     if (!has_tables(settings.table_set)) {
-        return;
+        return false;
     }
     const Tables& tables = tables_[settings.table_set];
-    draw_light_buffer(lights);
+    if (!draw_light_buffer(lights)) {
+        return false;
+    }
     Uniforms u{};
     u.frame[0] = static_cast<float>(source->w);
     u.frame[1] = static_cast<float>(source->h);
@@ -323,11 +328,74 @@ void LightingPass::apply(SDL_Texture* source, SDL_Texture* target, const Lightin
     u.tint[1] = static_cast<float>(std::max(settings.cool_full, 0));
     u.tint[2] = static_cast<float>(std::max(settings.warm_full, 0));
 
-    SDL_SetGPURenderStateFragmentUniforms(tables.state, 0, &u, sizeof(u));
-    SDL_SetRenderTarget(renderer_, target);
-    SDL_SetGPURenderState(renderer_, tables.state);
-    SDL_RenderTexture(renderer_, source, nullptr, nullptr);
-    SDL_SetGPURenderState(renderer_, nullptr);
+    const bool drawn = SDL_SetGPURenderStateFragmentUniforms(tables.state, 0, &u, sizeof(u)) &&
+                       SDL_SetRenderTarget(renderer_, target) &&
+                       SDL_SetGPURenderState(renderer_, tables.state) &&
+                       SDL_RenderTexture(renderer_, source, nullptr, nullptr);
+    // Whatever happened, later drawing must not go through the lighting shader
+    return SDL_SetGPURenderState(renderer_, nullptr) && drawn;
+}
+
+bool LightingPass::verify(SDL_Texture* source, SDL_Texture* target) {
+    int set = 0;
+    while (set < TABLE_SETS && !has_tables(set)) {
+        ++set;
+    }
+    if (set == TABLE_SETS || !source || !target) {
+        return false;
+    }
+    // A black frame lit by nothing comes out black, whatever the tables
+    // hold; the target starts as a colour that is not black. One light in
+    // the middle must show in the light buffer.
+    const SDL_Rect corner{0, 0, 1, 1};
+    const SDL_Rect middle{light_buffer_->w / 2, light_buffer_->h / 2, 1, 1};
+    LightingSettings settings;
+    settings.table_set = set;
+    settings.ambient = 0;
+    const std::vector<Light> lights = {{static_cast<float>(middle.x) + 0.5f,
+                                        static_cast<float>(middle.y) + 0.5f, 4.f, MAX_LEVEL,
+                                        LightTint::None}};
+    SDL_Texture* previous = SDL_GetRenderTarget(renderer_);
+    bool works = SDL_SetRenderTarget(renderer_, target) &&
+                 SDL_SetRenderDrawColor(renderer_, 255, 0, 255, 255) &&
+                 SDL_RenderClear(renderer_) && SDL_SetRenderTarget(renderer_, source) &&
+                 SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255) && SDL_RenderClear(renderer_) &&
+                 apply(source, target, settings, lights);
+
+    /// The red of one pixel of the current render target, or -1.
+    const auto red_at = [this](const SDL_Rect& where) {
+        int red = -1;
+        if (SDL_Surface* read = SDL_RenderReadPixels(renderer_, &where)) {
+            Uint8 g = 0;
+            Uint8 b = 0;
+            Uint8 r = 0;
+            if (SDL_ReadSurfacePixel(read, 0, 0, &r, &g, &b, nullptr)) {
+                red = r;
+            }
+            SDL_DestroySurface(read);
+        }
+        return red;
+    };
+    if (works) {
+        // apply() leaves the lit frame as the render target
+        const int frame_red = red_at(corner);
+        SDL_SetRenderTarget(renderer_, light_buffer_);
+        const int light_red = red_at(middle);
+        if (frame_red != 0) {
+            spdlog::error("Lighting: the lighting shader drew nothing (read {} where it should "
+                          "have drawn 0)",
+                          frame_red);
+            works = false;
+        }
+        if (light_red <= 0) {
+            spdlog::error("Lighting: the lights' shader drew nothing into the light buffer");
+            works = false;
+        }
+    } else {
+        spdlog::error("Lighting: the pass could not be run: {}", SDL_GetError());
+    }
+    SDL_SetRenderTarget(renderer_, previous);
+    return works;
 }
 
 } // namespace raven
