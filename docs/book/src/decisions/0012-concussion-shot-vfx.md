@@ -2,6 +2,11 @@
 
 Date: 2026-02-12 Status: Accepted
 
+> **Note (2026-12-01).** Accepted but not built. The concussion shot still has
+> no ring, no additive draw and no screen shake, and there is no art for it
+> in `art/vfx/`. It is item 6 of Phase 1 in the
+> [Production Plan](../production-plan.md).
+
 ## Context
 
 The Sharpshooter's concussion shot ability (45px radius AOE, 0.1s duration, 400
