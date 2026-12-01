@@ -140,14 +140,15 @@ real values come from the reference boards.
 Count ramps by material, not by object: a knight's armor, a metal crate and an
 iron grate can share one steel ramp. A ramp is drawn as 5 to 7 swatches.
 
-| Group                        | Ramps | Examples                                    |
-| ---------------------------- | ----- | ------------------------------------------- |
-| Outskirts and city           | 6-8   | Stone, earth, wood, foliage, concrete, rust |
-| Labs, shared                 | 4     | Concrete, steel, glass, cabling             |
-| Labs, one accent each        | 3     | Teal, clay orange, deep blue                |
-| Labs, own materials          | 3-6   | White panel; paper and wood; water          |
-| Characters and props, shared | 4-5   | Metal, skin, cloth, bone                    |
-| Unlit accents                | 2-3   | Player bullets, pickup glow                 |
+| Group                         | Ramps | Examples                                       |
+| ----------------------------- | ----- | ---------------------------------------------- |
+| Outskirts and city            | 6-8   | Stone, earth, wood, foliage, concrete, rust    |
+| Labs, shared                  | 4     | Concrete, steel, glass, cabling                |
+| Labs, one accent each         | 3     | Teal, clay orange, deep blue                   |
+| Labs, own materials           | 3-6   | White panel; paper and wood; water             |
+| Characters and props, shared  | 3-4   | Metal, cloth, bone                             |
+| Skin, one per human character | 3-4   | See [Color Theory](color-theory.md#skin-tones) |
+| Unlit accents                 | 2-3   | Player bullets, pickup glow                    |
 
 The datacenters reuse the shared lab ramps and all three accents. Some rows
 overlap (concrete, steel), so the total is nearer 20 than the sum.
