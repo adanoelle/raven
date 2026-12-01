@@ -16,7 +16,7 @@
       "name": "Electric"
     },
     {
-      "amount": 0.4,
+      "amount": 0.2,
       "color": "#e8843a",
       "name": "Ember"
     }
@@ -27,164 +27,214 @@
     {
       "drawn": [
         {
-          "color": "#2e2128",
-          "step": 6
-        },
-        {
-          "color": "#3f3036",
-          "step": 7
-        },
-        {
-          "color": "#514144",
+          "color": "#2e5137",
           "step": 9
         },
         {
-          "color": "#635253",
-          "step": 10
+          "color": "#3d6f40",
+          "step": 11
         },
         {
-          "color": "#756463",
-          "step": 12
-        },
-        {
-          "color": "#847875",
+          "color": "#5c8a51",
           "step": 14
+        },
+        {
+          "color": "#7ca664",
+          "step": 16
+        },
+        {
+          "color": "#9fc278",
+          "step": 18
+        },
+        {
+          "color": "#c3df8d",
+          "step": 21
         }
       ],
-      "name": "Stone",
+      "name": "Grass",
       "outline": [],
       "row": 0
     },
     {
       "drawn": [
         {
-          "color": "#4d4539",
-          "step": 9
+          "color": "#142f26",
+          "step": 6
         },
         {
-          "color": "#644f2b",
+          "color": "#1b4a36",
+          "step": 8
+        },
+        {
+          "color": "#376347",
           "step": 10
         },
         {
-          "color": "#745b30",
-          "step": 11
-        },
-        {
-          "color": "#836738",
-          "step": 12
-        },
-        {
-          "color": "#927441",
+          "color": "#557d59",
           "step": 13
+        },
+        {
+          "color": "#74986c",
+          "step": 15
         }
       ],
-      "name": "Moss",
+      "name": "Canopy",
       "outline": [],
       "row": 1
     },
     {
       "drawn": [
         {
-          "color": "#1f3a2c",
-          "step": 7
+          "color": "#435660",
+          "step": 10
         },
         {
-          "color": "#015b31",
-          "step": 9
-        },
-        {
-          "color": "#29763e",
+          "color": "#597275",
           "step": 12
         },
         {
-          "color": "#4c924c",
-          "step": 14
+          "color": "#768f89",
+          "step": 15
         },
         {
-          "color": "#6fae5a",
-          "step": 16
+          "color": "#99ab9c",
+          "step": 17
+        },
+        {
+          "color": "#bfc6b3",
+          "step": 19
+        },
+        {
+          "color": "#e5e2d4",
+          "step": 22
         }
       ],
-      "name": "Canopy",
+      "name": "Stone",
       "outline": [],
       "row": 2
     },
     {
       "drawn": [
         {
-          "color": "#3c5a2a",
-          "step": 10
-        },
-        {
-          "color": "#52772b",
-          "step": 12
-        },
-        {
-          "color": "#71933e",
+          "color": "#8f8361",
           "step": 14
         },
         {
-          "color": "#92af52",
+          "color": "#a9a07b",
           "step": 17
         },
         {
-          "color": "#b4cc68",
+          "color": "#c4bd98",
           "step": 19
+        },
+        {
+          "color": "#dfdcb5",
+          "step": 21
         }
       ],
-      "name": "Grass",
+      "name": "Path",
       "outline": [],
       "row": 3
     },
     {
       "drawn": [
         {
-          "color": "#4a3528",
-          "step": 8
+          "color": "#3f2e29",
+          "step": 7
         },
         {
-          "color": "#6a4a2f",
-          "step": 10
+          "color": "#5f412f",
+          "step": 9
         },
         {
-          "color": "#856341",
-          "step": 12
+          "color": "#78593f",
+          "step": 11
         },
         {
-          "color": "#9e7e56",
-          "step": 14
+          "color": "#8f7351",
+          "step": 13
         },
         {
-          "color": "#b89a6c",
-          "step": 17
+          "color": "#a58f65",
+          "step": 15
         }
       ],
-      "name": "Earth",
+      "name": "Wood",
       "outline": [],
       "row": 4
     },
     {
       "drawn": [
         {
-          "color": "#2a3a52",
-          "step": 8
+          "color": "#2f5174",
+          "step": 10
         },
         {
-          "color": "#495f78",
-          "step": 11
+          "color": "#4e7497",
+          "step": 13
         },
         {
-          "color": "#6b86a0",
-          "step": 14
+          "color": "#7098bb",
+          "step": 16
         },
         {
-          "color": "#8fb0c8",
-          "step": 18
+          "color": "#95bddd",
+          "step": 19
+        },
+        {
+          "color": "#cce1f1",
+          "step": 21
         }
       ],
       "name": "Water",
       "outline": [],
       "row": 5
+    },
+    {
+      "drawn": [
+        {
+          "color": "#91a1aa",
+          "step": 16
+        },
+        {
+          "color": "#aabcc2",
+          "step": 19
+        },
+        {
+          "color": "#c5d7da",
+          "step": 21
+        },
+        {
+          "color": "#eaf0f0",
+          "step": 23
+        }
+      ],
+      "name": "White",
+      "outline": [],
+      "row": 6
+    },
+    {
+      "drawn": [
+        {
+          "color": "#74342f",
+          "step": 9
+        },
+        {
+          "color": "#994d43",
+          "step": 12
+        },
+        {
+          "color": "#bc6b5a",
+          "step": 14
+        },
+        {
+          "color": "#df8a73",
+          "step": 17
+        }
+      ],
+      "name": "Red",
+      "outline": [],
+      "row": 7
     }
   ],
   "steps": 24,

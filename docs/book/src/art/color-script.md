@@ -3,7 +3,8 @@
 How color changes over a run, from the forest edge to the datacenters, and which
 ramps that takes. This page sets direction for palettes; the rules for building
 a single ramp stay in [Color Theory and Palette Design](color-theory.md) and
-[Tileset Palette Design](tileset-palette.md).
+[Tileset Palette Design](tileset-palette.md). What to decide before building
+one area's palette is in [Planning an Area's Palette](area-palettes.md).
 
 **Status:** Draft, 2026-11-29; setting confirmed 2026-12-01. The setting,
 the three labs and the use of Pigment are decided. Everything under
@@ -39,7 +40,12 @@ things on screen are the ones that glow.
 ## Decided
 
 - **The arc.** Zelda-like greens and greys on the outskirts, then progressively
-  darker and harsher environments.
+  darker and harsher environments. The run should feel like heading into the
+  belly of the beast, with the ruins of the former labs growing more imposing
+  the further in the players go (restated 2026-12-01). Darker is about
+  atmosphere, not only brightness.
+- **Stone carries over across areas** (2026-12-01). How it changes on the way
+  is in [Planning an Area's Palette](area-palettes.md#stone-across-the-run).
 - **Three labs, one level each.** Their look takes inspiration from OpenAI,
   Anthropic and DeepSeek. The game does not name those companies: each lab
   has an invented name and mark (decided 2026-12-01; the names are still to
@@ -78,8 +84,10 @@ player choose between two areas after a boss, which would suit the labs.
 | Labs, chosen or in order | Three lab towers                    | Shared dark interior, one accent each |
 | Finale, fixed            | The buried datacenters              | Darkest; all three accents together   |
 
-The forest edge has its own palette (`art/palettes/forest-edge.pigment`, six
-ramps) and a placeholder tileset generated from it
+The forest edge has its own palette (`art/palettes/forest-edge.pigment`, eight
+ramps: grass, canopy, stone, path, wood, water, a man-made white and a red
+accent), fitted on 2026-12-01 to a board of sunlit reference pictures and
+then muted. It has a placeholder tileset generated from it
 (`assets/tilesets/forest-edge.png`), waiting for drawn tiles. The earlier
 ruins tileset (purple-grey stone with olive growth) is what the three older
 rooms use.
@@ -212,7 +220,11 @@ Pigment does today.
 2. **Area count and order.** How many opening areas, and whether the player
    chooses the order of the labs or the route is fixed.
 3. **The blue clash.** Which of the two fixes above to take.
-4. **The bright lab.** Whether one level may break the steady darkening.
+4. **The bright lab.** Whether one level may break the steady darkening. The
+   owner's direction of 2026-12-01 is that the run gets progressively darker
+   in atmosphere, which need not mean in brightness, and that a bright lab
+   like a clean room "might be cool". Leaning yes; not settled. See
+   [Bright and ominous](area-palettes.md#bright-and-ominous).
 5. **What the old setting leaves behind.** The runic glow, the Runic Golem
    character and the four environment moods in the Creative Vision belong to the
    earlier setting. Each needs a replacement or a place in the new one.
@@ -223,5 +235,5 @@ Pigment does today.
 7. **The lights' colors.** A colored light is a layer of the tables, made by
    Pigment's `--light` option from one color. The forest edge has two: the
    prototype's blue (`#6aa5d2`) for electric light, and an orange (`#e8843a` at
-   40%) for fire. Both are first guesses. Which lights each area has, and their
+   20%, lowered from 40% on 2026-12-01) for fire. Both are first guesses. Which lights each area has, and their
    colors, is undecided; the lighting pass can hold three per area.

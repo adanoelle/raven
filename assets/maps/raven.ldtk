@@ -28672,10 +28672,17 @@
 				{
 					"__identifier": "ambient",
 					"__type": "Int",
-					"__value": null,
+					"__value": -1,
 					"__tile": null,
 					"defUid": 38,
-					"realEditorValues": []
+					"realEditorValues": [
+						{
+							"id": "V_Int",
+							"params": [
+								-1
+							]
+						}
+					]
 				}
 			],
 			"layerInstances": [

@@ -63,9 +63,12 @@ panel "Reload tables" reads the files again.
 
 ## The test room
 
-`just lit-live` starts in `Forest_Edge`, a room built to show every ramp of the
-palette under light: grass, a dirt path, a stone ruin with mossy slabs, a pond
-and a ring of trees, with three fires. Its tiles are placeholders made by
+`just lit-live` starts in `Forest_Edge`, a room built to show the palette
+under light: grass, a dirt path, a stone ruin with mossy slabs, a pond and a
+ring of trees, with three fires. It is a clearing at midday, so its `ambient`
+is -1, close to the colors as painted. Moss is drawn in the grass's greens
+and fallen leaves in the wood's browns; the White and Red ramps have no
+placeholder tiles yet. Its tiles are placeholders made by
 `tools/forest_edge_test_room.py`: noise and a few strokes, in which every pixel
 is a swatch of the palette.
 
@@ -180,7 +183,7 @@ A colored light is one layer of the tables, made from one color. The forest edge
 has two, named in the `lighting-tables` recipe in the `justfile`:
 
 ```
---light Electric=#6aa5d2 --light Ember=#e8843a:40
+--light Electric=#6aa5d2 --light Ember=#e8843a:20
 ```
 
 | Light      | Who casts it  | What it does                             |

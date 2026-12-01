@@ -452,13 +452,15 @@ TEST_CASE("A level's own lighting fields are read", "[tilemap]") {
     REQUIRE(sw.renderer);
     const std::string project = SOURCE_DIR + "assets/maps/raven.ldtk";
 
-    // The forest edge names its tables and leaves the ambient light alone
+    // The forest edge names its tables and its ambient light (Int fields come as text)
     Tilemap forest;
     REQUIRE(forest.load(sw.renderer, project, "Forest_Edge"));
     const std::string* lighting = forest.level_field(Tilemap::LIGHTING_FIELD);
     REQUIRE(lighting);
     CHECK(*lighting == "forest-edge");
-    CHECK(forest.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+    const std::string* ambient = forest.level_field(Tilemap::AMBIENT_FIELD);
+    REQUIRE(ambient);
+    CHECK(*ambient == "-1");
 
     // A level that sets neither field has neither
     Tilemap plain;
@@ -469,6 +471,7 @@ TEST_CASE("A level's own lighting fields are read", "[tilemap]") {
     // Loading another level forgets the last one's fields
     REQUIRE(forest.load(sw.renderer, project, "Test_Room"));
     CHECK(forest.level_field(Tilemap::LIGHTING_FIELD) == nullptr);
+    CHECK(forest.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
 }
 
 TEST_CASE("Hidden LDtk layers keep their collision and entities", "[tilemap]") {

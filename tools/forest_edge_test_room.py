@@ -108,6 +108,11 @@ def load_palette():
         palette[ramp["name"]] = [
             tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)) for c in colours
         ]
+    # A palette may leave out a ramp the tiles ask for and name another to
+    # stand in: moss drawn in the grass's greens, earth in the path's.
+    for name, stand_in in (("Moss", "Grass"), ("Earth", "Path")):
+        if name not in palette and stand_in in palette:
+            palette[name] = palette[stand_in]
     wanted = ["Stone", "Moss", "Canopy", "Grass", "Earth", "Water"]
     missing = [name for name in wanted if len(palette.get(name, [])) < 4]
     if missing:
@@ -273,9 +278,10 @@ def draw_tile(name, palette, rng):
         strokes(tile, rng, pick(canopy, 1.0), 3, 3, vertical=False)
     elif name == "leaves":
         tile = filled(None)
-        strokes(tile, rng, pick(earth, 0.75), 4, 2, vertical=False)
-        strokes(tile, rng, pick(earth, 1.0), 3, 2, vertical=False)
-        strokes(tile, rng, pick(earth, 0.0), 2, 2, vertical=False)
+        fallen = palette.get("Wood", earth)  # dead leaves, in the wood's browns if it has any
+        strokes(tile, rng, pick(fallen, 0.75), 4, 2, vertical=False)
+        strokes(tile, rng, pick(fallen, 1.0), 3, 2, vertical=False)
+        strokes(tile, rng, pick(fallen, 0.0), 2, 2, vertical=False)
     else:
         raise ValueError(name)
     return tile
@@ -488,6 +494,9 @@ LEVEL_FIELDS = [
     ("ambient", "Int", "Ambient light in ramp steps; negative darkens. Null for the default."),
 ]
 LEVEL_LIGHTING = "forest-edge"
+# Ramp steps: the game's default, -4, is dusk under trees. This is a clearing
+# at midday, drawn nearly as painted, with a step left for fires to add.
+LEVEL_AMBIENT = -1
 
 
 def level_fields(project, level_name, values):
@@ -706,7 +715,7 @@ def build_level(project):
     for index, cell_xy in enumerate(FIRES):
         entities.append(entity(like("Fire"), "Fire", cell_xy, iid(30 + index), level))
     layers["Entities"]["entityInstances"] = entities
-    level_fields(project, LEVEL, {"lighting": LEVEL_LIGHTING})
+    level_fields(project, LEVEL, {"lighting": LEVEL_LIGHTING, "ambient": LEVEL_AMBIENT})
     return len(ground), len(overlay), len(entities), len(auto)
 
 
