@@ -15,9 +15,10 @@ inline constexpr const char* KNIGHT = "knight";           ///< Knight class char
 inline constexpr const char* PROJECTILES = "projectiles"; ///< Bullets.
 inline constexpr const char* PICKUPS = "pickups";         ///< Weapon pickups and stabilizers.
 inline constexpr const char* PROPS = "props";             ///< Room props such as exits.
+inline constexpr const char* FIRE = "fire";               ///< A placed fire's flame.
 
 /// @brief Every sheet id above, for validation.
-inline constexpr std::array ALL = {PLAYER, KNIGHT, PROJECTILES, PICKUPS, PROPS};
+inline constexpr std::array ALL = {PLAYER, KNIGHT, PROJECTILES, PICKUPS, PROPS, FIRE};
 
 // Frame columns within the PICKUPS and PROPS sheets (all on row 0).
 

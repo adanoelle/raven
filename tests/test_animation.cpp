@@ -381,3 +381,25 @@ TEST_CASE("Player sprite faces the aim direction", "[animation]") {
     systems::update_player_animation(f.reg);
     CHECK_FALSE(sprite.flip_x);
 }
+
+TEST_CASE("frame_at finds a looping clip's frame from a clock", "[animation]") {
+    AnimationClip clip;
+    clip.frames = {{0, 0, 0.1f}, {1, 0, 0.2f}, {2, 0, 0.1f}};
+
+    CHECK(frame_at(clip, 0.f)->frame_x == 0);
+    CHECK(frame_at(clip, 0.05f)->frame_x == 0);
+    CHECK(frame_at(clip, 0.15f)->frame_x == 1);
+    CHECK(frame_at(clip, 0.35f)->frame_x == 2);
+    // It loops, whatever the clip's repeat count
+    clip.repeat = 1;
+    CHECK(frame_at(clip, 0.45f)->frame_x == 0);
+    CHECK(frame_at(clip, 4.15f)->frame_x == 1);
+    // Time before the clock started counts as its start
+    CHECK(frame_at(clip, -3.f)->frame_x == 0);
+
+    // No frames: nothing to show. No durations: the first frame.
+    CHECK(frame_at(AnimationClip{}, 1.f) == nullptr);
+    AnimationClip still;
+    still.frames = {{4, 0, 0.f}, {5, 0, 0.f}};
+    CHECK(frame_at(still, 9.f)->frame_x == 4);
+}

@@ -24,6 +24,7 @@
 - [Game Feel — Feedback Anchors](game-feel.md)
 - [Pigment — Palette Tool](art/pigment.md)
 - [Working with Pigment](art/working-with-pigment.md)
+- [The Art Loop: Pigment, Aseprite, the Game](art/art-loop.md)
 - [Tools and Generators](tools.md)
 - [Art Learning Resources](art/art-resources.md)
 - [Audio Specification](audio-spec.md)

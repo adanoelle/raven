@@ -25,7 +25,9 @@
         { "id": "enemies_mid",  "path": "assets/sprites/enemies_mid.png",  "frame_w": 32, "frame_h": 32 },
         { "id": "enemies_boss", "path": "assets/sprites/enemies_boss.png", "frame_w": 48, "frame_h": 48 },
         { "id": "pickups",      "path": "assets/sprites/pickups.png",      "frame_w": 16, "frame_h": 16 },
-        { "id": "props",        "path": "assets/sprites/props.png",        "frame_w": 16, "frame_h": 16 }
+        { "id": "props",        "path": "assets/sprites/props.png",        "frame_w": 16, "frame_h": 16 },
+        { "id": "fire",         "path": "assets/sprites/fire.png",         "frame_w": 16, "frame_h": 16,
+          "animations": "assets/sprites/fire.json" }
     ],
     "sprite_defs": {
         "projectile_small_red":   { "sheet": "projectiles", "frame_x": 0, "frame_y": 0 },

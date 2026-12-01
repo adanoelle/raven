@@ -238,6 +238,8 @@
     }
   ],
   "steps": 24,
-  "unlit": [],
+  "unlit": [
+    "Fire"
+  ],
   "version": 1
 }

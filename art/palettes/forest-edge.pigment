@@ -176,6 +176,28 @@
         "total": 4
       },
       "pinnedShapeId": null
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000009",
+      "name": "Fire",
+      "preset": null,
+      "params": {
+        "ambientLight": null,
+        "centerHue": 62.0,
+        "curveAccent": 0.3,
+        "curveMethod": "lame",
+        "gamutMask": null,
+        "harveyHue": false,
+        "hueCycle": 0.19,
+        "maxLightness": 0.95,
+        "maxSaturation": 0.46,
+        "minLightness": 0.4,
+        "minSaturation": 0.27,
+        "saturationCurvePreset": null,
+        "tintShadeHueShift": 0.0,
+        "total": 5
+      },
+      "pinnedShapeId": null
     }
   ],
   "gamutMask": {

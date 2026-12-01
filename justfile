@@ -39,8 +39,9 @@ bench-lit:
 # Needs Pigment's command-line tool: `just cli` in the Pigment repository,
 # then put the binary on PATH or name it in PIGMENT.
 lighting-tables:
-    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2 --light Ember=#e8843a:20
+    ${PIGMENT:-pigment} table art/palettes/forest-edge.pigment --out assets/data/lighting/forest-edge --light Electric=#6aa5d2 --light Ember=#e8843a:20 --unlit Fire
     ${PIGMENT:-pigment} export art/palettes/forest-edge.pigment --name "Raven forest edge" --gpl art/palettes/forest-edge.gpl --png-grid art/palettes/forest-edge.png
+    python3 tools/pad_palette.py art/palettes/forest-edge.gpl
 
 # Rebuild the forest edge's placeholder tiles and test room from its palette.
 # Run after `just lighting-tables` when a ramp's swatches have changed.
