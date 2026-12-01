@@ -269,6 +269,67 @@ ladder:
 | White  | 4        | 16 19 21 23         | Man-made: turbine, plaster   |
 | Red    | 4        | 9 12 14 17          | Accent: signs, rust          |
 
+## Notes from Neverway
+
+Neverway (Coldblood Inc., pixel art by Pedro Medeiros of Celeste) is a horror
+life sim with a drained, near-monochrome look. These notes were taken on
+2026-12-01 from previews and demo impressions, not from playing it, and no
+source described its lighting or shaders. Treat them as ideas to test, not as
+rules.
+
+### What it does
+
+- **A fixed palette, enforced by the engine.** Blues, purples, greens and
+  greys are built into the engine, so the artist cannot change them.
+  Medeiros says he normally starts limited and adds colors; here he did the
+  reverse.
+- **The palette came from one mockup**, inspired by Game Boy Color games. The
+  same limits apply to the UI.
+- **Near-monochrome, broken by a few vivid colors.** Reviewers describe it as
+  "drab and muted, but streaked with neons". The bright highlights look
+  uncanny because everything around them is drained.
+- **One saturated feature per character.** The protagonist's glowing cyan
+  eyes are what reviewers pick out.
+- **Cute on purpose.** The cute style is there to heighten the horror, not
+  only to contrast with it.
+- **Glitches as horror.** Small glitches appear on characters' faces in
+  conversation, and the UI shows noise and "corrupted data" warnings.
+- **One complaint about readability.** A demo player found map icons hard to
+  read at night, and said the world gets very dark.
+
+### What Raven can take
+
+- **The drained end of the run is safe ground.** The descent plan ends with
+  "any color on screen is emitted, and it is aimed at the players". Neverway
+  holds a look like that for a whole game.
+- **Keep accents rare.** Its neons work because they cover very little of the
+  screen. This backs the rule that the reserved lab accents stay out of every
+  earlier palette.
+- **Stay cute as it gets worse.** Round, friendly shapes for characters, and
+  even for enemies in the late areas, may unsettle more than grotesque ones.
+- **Glitches fit the AI labs.** Glitches on faces or the UI are wrongness
+  that needs no darkness, and could join
+  [Ways to make it a nightmare](#ways-to-make-it-a-nightmare). The planned
+  flicker-reducing setting must cover them.
+- **Draw the UI from the area's palette.** The HUD would then drain along
+  with the world. Untried in Raven.
+- **Darkness costs readability.** Neverway is a slow game and still drew the
+  complaint. Raven is full of bullets, so the datacenters need the test in
+  [Judge colors in the room](#8-judge-colors-in-the-room) more than any
+  other area.
+
+The main difference: Neverway has one palette for the whole game. Raven has
+one per area, with stone carried across.
+
+### Sources
+
+- [Creative Bloq, on the engine and the palette](https://www.creativebloq.com/3d/video-game-design/why-this-indie-dev-built-its-own-game-engine-to-push-pixel-art-further)
+- [Nintendo Life, preview](https://www.nintendolife.com/previews/feature-life-horror-and-a-bit-of-zelda-why-neverway-is-one-of-our-most-anticipated-games-of-2026)
+- [RPGamer, demo impression](https://rpgamer.com/2026/04/neverway-demo-impression/)
+- [RPGFan, prologue demo](https://www.rpgfan.com/2026/04/09/neverway-prologue-demo-from-farm-to-nightmare/)
+- [Gaming Trend, demo preview](https://gamingtrend.com/previews/neverway-demo-preview/)
+- [Hardcore Gamer, preview](https://hardcoregamer.com/preview-neverway/)
+
 ## Checklist for a New Area
 
 1. Place the area on the run: darker than the one before, by how much?
