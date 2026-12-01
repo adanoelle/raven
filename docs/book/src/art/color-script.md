@@ -78,8 +78,10 @@ player choose between two areas after a boss, which would suit the labs.
 | Labs, chosen or in order | Three lab towers                    | Shared dark interior, one accent each |
 | Finale, fixed            | The buried datacenters              | Darkest; all three accents together   |
 
-The forest edge has its own palette (`art/palettes/forest-edge.pigment`, six
-ramps) and a placeholder tileset generated from it
+The forest edge has its own palette (`art/palettes/forest-edge.pigment`, eight
+ramps: grass, canopy, stone, path, wood, water, a man-made white and a red
+accent), fitted on 2026-12-01 to a board of sunlit reference pictures and
+then muted. It has a placeholder tileset generated from it
 (`assets/tilesets/forest-edge.png`), waiting for drawn tiles. The earlier
 ruins tileset (purple-grey stone with olive growth) is what the three older
 rooms use.

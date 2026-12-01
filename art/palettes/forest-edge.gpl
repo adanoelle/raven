@@ -2,33 +2,42 @@ GIMP Palette
 Name: Raven forest edge
 Columns: 0
 #
- 46  33  40	Stone 1
- 63  48  54	Stone 2
- 81  65  68	Stone 3
- 99  82  83	Stone 4
-117 100  99	Stone 5
-132 120 117	Stone 6
- 77  69  57	Moss 1
-100  79  43	Moss 2
-116  91  48	Moss 3
-131 103  56	Moss 4
-146 116  65	Moss 5
- 31  58  44	Canopy 1
-  1  91  49	Canopy 2
- 41 118  62	Canopy 3
- 76 146  76	Canopy 4
-111 174  90	Canopy 5
- 60  90  42	Grass 1
- 82 119  43	Grass 2
-113 147  62	Grass 3
-146 175  82	Grass 4
-180 204 104	Grass 5
- 74  53  40	Earth 1
-106  74  47	Earth 2
-133  99  65	Earth 3
-158 126  86	Earth 4
-184 154 108	Earth 5
- 42  58  82	Water 1
- 73  95 120	Water 2
-107 134 160	Water 3
-143 176 200	Water 4
+ 46  81  55	Grass 1
+ 61 111  64	Grass 2
+ 92 138  81	Grass 3
+124 166 100	Grass 4
+159 194 120	Grass 5
+195 223 141	Grass 6
+ 20  47  38	Canopy 1
+ 27  74  54	Canopy 2
+ 55  99  71	Canopy 3
+ 85 125  89	Canopy 4
+116 152 108	Canopy 5
+ 67  86  96	Stone 1
+ 89 114 117	Stone 2
+118 143 137	Stone 3
+153 171 156	Stone 4
+191 198 179	Stone 5
+229 226 212	Stone 6
+143 131  97	Path 1
+169 160 123	Path 2
+196 189 152	Path 3
+223 220 181	Path 4
+ 63  46  41	Wood 1
+ 95  65  47	Wood 2
+120  89  63	Wood 3
+143 115  81	Wood 4
+165 143 101	Wood 5
+ 47  81 116	Water 1
+ 78 116 151	Water 2
+112 152 187	Water 3
+149 189 221	Water 4
+204 225 241	Water 5
+145 161 170	White 1
+170 188 194	White 2
+197 215 218	White 3
+234 240 240	White 4
+116  52  47	Red 1
+153  77  67	Red 2
+188 107  90	Red 3
+223 138 115	Red 4
