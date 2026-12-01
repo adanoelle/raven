@@ -121,6 +121,8 @@ The world is a city wrecked by a misaligned AI, from its overgrown outskirts
 to the datacenters under its labs. The
 [World and Color Script](color-script.md) sets how color changes over a run
 and which ramps that takes; it is the page to follow for area palettes.
+[Planning an Area's Palette](area-palettes.md) lists what to decide before
+building one.
 
 [Tileset Palette Design](tileset-palette.md) has older notes on material
 ramps. It predates the setting and the lighting, and says so at its top.

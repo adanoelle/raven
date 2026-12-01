@@ -1,0 +1,188 @@
+# Planning an Area's Palette
+
+What to decide before building the palette for a new area, and how each
+area's palette relates to the ones around it. The
+[World and Color Script](color-script.md) says what the run looks like as a
+whole; [Color Theory and Palette Design](color-theory.md) says how to build
+one ramp. This page sits between them: one area, planned as part of the set.
+
+**Status:** Written 2026-12-01, after the forest edge's palette was fitted to
+its reference board. The direction under "Decided" is the owner's. The
+principles are a starting point and have been tested on one area only.
+
+---
+
+## Decided
+
+- **The run gets darker as it goes.** Each area is darker than the one
+  before, as if the players were heading into the belly of the beast.
+- **The ruins of the labs become more imposing.** The further in, the more
+  the remains of the former AI labs dominate what is on screen.
+- **Stone carries over across areas.** It is the material that ties the
+  world together from the forest edge inward.
+
+How one bright lab level fits with a run that gets steadily darker is an
+open question in the [color script](color-script.md#open-questions).
+
+## Plan the Set Before the Palette
+
+Most of what makes an area's palette right is its place among the others.
+Decide these for the area before sampling a single color.
+
+### 1. Value comes first
+
+Decide where the area sits between dark and light before choosing any hue.
+The forest edge is high and bright: its grass runs up to the top of the
+lightness range. If each later area sits lower, the run reads as a descent
+even in greyscale.
+
+A useful test: turn a screenshot of each area grey and put them in order. The
+order of the run should be visible.
+
+### 2. Saturation carries the story
+
+The run goes from color that nature makes to color that machines emit. So,
+area by area:
+
+- the **environment** gets a little greyer, and
+- the **light sources** get more saturated.
+
+Plan this as one curve across all the areas, then fit each palette to its
+point on the curve. An area fitted on its own will drift toward whatever
+looks nicest alone.
+
+### 3. Reserve hues across the whole game
+
+Each lab owns one accent. Every earlier palette has to stay out of those
+hues, or the accent means nothing when it arrives. In the forest edge the
+ones to watch are the blue of the water and the teal in the shadows, which
+sit near two of the labs' accents.
+
+### 4. One temperature rule per area
+
+The forest edge is warm light and cool shadow, as sunlight gives. An area lit
+by screens is the reverse: cool light, and warm or neutral shadow. Flipping
+this is the strongest single signal that the players are somewhere else, so
+choose it on purpose for each area.
+
+### 5. Dominant, secondary, accent
+
+Pick three roles before picking colors, at roughly 60, 30 and 10 percent of
+the screen.
+
+| Area        | Dominant | Secondary       | Accent |
+| ----------- | -------- | --------------- | ------ |
+| Forest edge | Greens   | Stone and path  | Red    |
+
+### 6. Carry a ramp over
+
+Neighboring areas share a material, so the change between them feels like
+one world. Stone is that material (see [below](#stone-across-the-run)).
+
+### 7. Actors must read everywhere
+
+Each character's signature color, and every enemy bullet, needs contrast
+against the middle values of every area. Check this when each palette is
+made, not at the end.
+
+### 8. Judge colors in the room
+
+A color looks different next to different neighbors: the same grey looks
+warm on blue ground and cool on tan. Look at swatches in the game, in a room,
+under light. The swatch strip alone misleads.
+
+## Rules From the Lighting
+
+- **Leave headroom above the brightest swatch** if the area's lights should
+  brighten what they fall on. A swatch at the top of the range has nowhere
+  to go, and a light there can only tint.
+- **Tune light strength for the area.** A tint that suits a dark room is too
+  strong for a bright one, and the other way round.
+- **Set the ambient for the place.** The `ambient` field of a level is how
+  dark it starts. It is the main control for making each area darker than
+  the last without redrawing anything.
+
+## Darker and More Imposing
+
+Getting darker is more than lowering the ambient. These are the means, in
+rough order of strength. They are proposals to try, not decided.
+
+- **Lower key, harder contrast.** Early areas are mid-to-light with gentle
+  steps. Later areas sit low, with a few bright things against large dark
+  ones.
+- **Bigger dark masses.** A wall that fills a third of the screen in one or
+  two dark swatches is imposing. The same wall broken up by moss and
+  highlights is picturesque.
+- **Less of the sky's light.** Outdoors, shadows are blue because the sky
+  fills them. Indoors and underground they go neutral, then black.
+- **Light from the wrong place.** Sun and fire light from above and are
+  warm. Screens and LEDs light from the side or below and are cold.
+- **Nature retreats.** The share of the screen held by green falls area by
+  area, and the share held by lab material rises.
+- **Saturation only where something glows.** By the end, the only strong
+  color on screen is emitted by a machine.
+
+## Stone Across the Run
+
+Stone appears in every area, and it changes as the run goes in. Proposed:
+
+| Stage          | Stone looks like                        | How it differs                         |
+| -------------- | --------------------------------------- | -------------------------------------- |
+| Forest edge    | Cream in sun, blue-grey in shade        | The starting point                     |
+| Suburbs        | The same, weathered and dirtier         | Top swatch lower; less cream           |
+| Labs           | Concrete and cut stone, cold            | Darker overall; highlights turn cool   |
+| Under the labs | Near-black, lit only by what glows      | Lowest and greyest                     |
+
+Lighting tables are made for each area, so "carrying over" does not mean
+every area uses identical swatches. It means each area's Stone ramp is made
+from the one before: keep its shadow end, lower and cool its light end.
+Whether Pigment should share one ramp between projects, or each area keeps
+its own copy, is undecided.
+
+## What the Forest Edge Taught
+
+The forest edge's palette was fitted on 2026-12-01. What happened is worth
+keeping, because the next area will go the same way.
+
+1. **Sampling gave colors that were too vivid.** Ramps fitted straight to the
+   reference pictures looked like an arcade game in the room. Grass and
+   canopy were cut by 28% in saturation, water by 30%, and that was right.
+2. **A ramp between two far-apart hues goes through a third.** Stone fitted
+   from blue-grey shadow to cream highlight passed through green and looked
+   like sea-glass. Lowering the whole ramp's saturation fixed it.
+3. **A saturation preset is too blunt.** Pigment's pastel preset greyed the
+   grass and, at the same time, made the muted stone and white *more*
+   colorful, because it replaces each ramp's own settings with one curve.
+4. **Firelight at 40% was too strong for a bright room.** It turned stone
+   peach and grass mustard. At 20% it reads as a glow.
+5. **The default ambient is dusk.** At -4 the board's midday looked like
+   evening. The clearing is at -1.
+
+The palette as adopted, with each swatch's step on the 24-step lighting
+ladder:
+
+| Ramp   | Swatches | Steps               | Role                         |
+| ------ | -------- | ------------------- | ---------------------------- |
+| Grass  | 6        | 9 11 14 16 18 21    | Dominant                     |
+| Canopy | 5        | 6 8 10 13 15        | Dominant, darker             |
+| Stone  | 6        | 10 12 15 17 19 22   | Secondary; carried over      |
+| Path   | 4        | 14 17 19 21         | Secondary                    |
+| Wood   | 5        | 7 9 11 13 15        | Trunks, fallen leaves        |
+| Water  | 5        | 10 13 16 19 21      | Ponds                        |
+| White  | 4        | 16 19 21 23         | Man-made: turbine, plaster   |
+| Red    | 4        | 9 12 14 17          | Accent: signs, rust          |
+
+## Checklist for a New Area
+
+1. Place the area on the run: darker than the one before, by how much?
+2. Choose its temperature rule, and its dominant, secondary and accent.
+3. List its materials. Mark which ramp it takes from the area before
+   (stone, at least) and which are new.
+4. Check the list against the reserved lab hues.
+5. Collect the board, sample, and fit the ramps
+   ([From Reference Boards to Ramps](color-script.md#from-reference-boards-to-ramps)).
+6. Expect to mute the result. Look at it in a room in the game before
+   judging it.
+7. Set the area's ambient and the strength of its lights.
+8. Check the characters and bullets against it.
+9. Turn a screenshot grey and put it beside the other areas.
