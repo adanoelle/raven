@@ -17,32 +17,45 @@ small, deliberate engine so the game can go wherever SDL goes.
 
 ## The World
 
-> **Setting under revision (2026-11-29).** The
-> [World and Color Script](art/color-script.md) replaces the setting below
-> with the aftermath of a misaligned AI: a run goes from the forest edge of
-> a ruined city to the datacenters under its AI labs. This section has not
-> been rewritten yet.
+A misaligned AI has wrecked the neoliberal world. The AI labs are shattered
+and the AI now walks around in robot bodies. Human civilization is trying to
+survive.
 
-The game takes place in **the ruins of an ancient runic civilization**, long
-overgrown, now repurposed as shelter by people hiding from a new alien
-threat.
+A run starts at the forest outskirts of a major city, where nature has
+reclaimed stone churches and broken homes. Level by level the protagonists
+move toward the heart of the city, through the towers of the old AI labs,
+and down to the datacenters buried under them.
 
-The emotional target is **"beautiful aftermath"** — not bleak
-post-apocalypse. Think Studio Ghibli backgrounds and Zelda overworlds: there
-is sadness in the ruins, but also beauty in how thoroughly nature has
-embraced them. Runic stone still glows faintly with residual energy; vines
-drape the architecture; people have strung warm lights through cold tunnels.
-The world has moved on, and it is still worth fighting for.
+**The journey runs from color that nature makes to color that machines
+emit.** At the start, color belongs to the world: leaves, moss and weathered
+stone, lit by the sun. By the end the world has no color of its own, and the
+only saturated things on screen are the ones that glow.
 
-Four environment moods carry a run (detailed in the
-[Tileset Palette Design](art/tileset-palette.md)):
+The arc of a run (detailed in the
+[World and Color Script](art/color-script.md)):
 
-| Environment          | Mood                                                  |
-| -------------------- | ----------------------------------------------------- |
-| Dark Ruins           | Cool and compressed; runic glow is the light source   |
-| Overgrown Ruins      | Warm, dappled, lush; nature winning                   |
-| Open Daylight        | Bright, exposed, weathered; the widest value range    |
-| Underground Shelter  | Ancient stone meets makeshift human warmth            |
+| Stage              | Places                              | Look                                               |
+| ------------------ | ----------------------------------- | -------------------------------------------------- |
+| Outskirts          | Forest edge; broken suburbs/streets | Greens and warm greys; sun and fire                |
+| The labs           | Three lab towers                    | A shared dark interior, one reserved accent each   |
+| Under the labs     | The buried datacenters              | Darkest; lit only by screens and LEDs              |
+
+The three labs are modelled on the big AI labs of our own world. They are
+not named after them: each gets an invented name and mark, which are still
+to be written.
+
+The **forest edge is built first**. It is the area the vertical slice is
+made of ([Production Plan](production-plan.md)).
+
+This setting was decided on 2026-12-01 and replaces an earlier one (ruins of
+a runic civilization and an alien threat). Pages that still show traces of
+the earlier setting say so at the top.
+
+## Players
+
+Raven is playable **alone or in co-op, up to four players**. Both are aims
+of the game, and neither is the "real" way to play. No co-op code exists
+yet: the engine runs one player today.
 
 ## Design Pillars
 
@@ -64,8 +77,9 @@ drives nearly every visual rule: the 480x270 canvas
 ([ADR-0003](decisions/0003-virtual-resolution-480x270.md)),
 silhouette-first character design, black outlines on characters, the strict
 color hierarchy (muted environments, saturated actors, glowing projectiles —
-see [Color Theory](art/color-theory.md)), and the rule that runic scenery
-glow must never share a hue with enemy fire. Audio follows the same law:
+see [Color Theory](art/color-theory.md)), and the rule that a lab's
+reserved accent belongs to its robots and their fire, never to scenery that
+means nothing. Audio follows the same law:
 every gameplay event has a distinct, immediate sound.
 
 ### 3. Tight and fair
@@ -86,14 +100,17 @@ they are with their eyes closed.
 ## Characters
 
 Playable characters are **mechanical recipes plus a visual identity**. The
-engine currently ships two classes — the **Brawler** (melee-forward: Ground
-Slam, heavy knockback) and the **Sharpshooter** (ranged precision: charged
-piercing shots, Concussion Shot) — while the visual roster is being designed
-art-first, beginning with the [Knight](art/characters/knight.md): fast and
-armored, more Saber than slow medieval tank.
+engine currently ships three classes: the **Brawler** (melee-forward: Ground
+Slam, heavy knockback), the **Sharpshooter** (ranged precision: charged
+piercing shots, Concussion Shot) and the **Knight** (fast and armored, with a
+chained dash; see the [Knight page](art/characters/knight.md)).
 
-The mechanical classes and the visual roster will converge as designs are
-finalized; the constant is the design rule from the
+> **Open (2026-12-01).** The classes are to be revisited in light of the
+> setting above. These three were designed before it, and nothing here says
+> yet who the protagonists are in a world wrecked by an AI. Until that is
+> worked out, treat the roster as mechanics that work, not as a cast.
+
+The constant is the design rule from the
 [color system](art/color-theory.md): a closed roster of about five
 characters, each owning one signature color, all verified readable in every
 environment.
@@ -112,6 +129,12 @@ composer, not before one. What is already fixed:
   danger, and never smear into noise (the engine dedupes and caps voices to
   guarantee it).
 
+**An idea under consideration (2026-12-01):** the players' weapons are
+sounds, made by guitars played through hologram pedals. It is not decided.
+If it is taken up it settles much of the sonic identity at once, since
+every shot the player fires would be a guitar sound, and it bears on who the
+characters are.
+
 ## Touchstones
 
 | Influence           | What we take from it                                    |
@@ -122,6 +145,7 @@ composer, not before one. What is already fixed:
 | Celeste             | Animation economy; emotional range on a small canvas    |
 | Hyper Light Drifter | Atmosphere; a beautiful, wordless, ruined world         |
 | Studio Ghibli       | Backgrounds: nature reclaiming, warmth inside ruin      |
+| Zelda overworlds    | The outskirts' greens and greys                         |
 
 ## Where to Go Next
 

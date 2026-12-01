@@ -1,14 +1,16 @@
 # Introduction
 
 **Raven** is a pixel art roguelike inspired by
-[Blazing Beaks](https://blazingbeaks.com/): twin-stick combat through the
-overgrown ruins of an ancient civilization, where the best weapons are stolen
-from your enemies and every one of them is on a timer. It is built from
+[Blazing Beaks](https://blazingbeaks.com/): twin-stick combat from the
+overgrown outskirts of a ruined city to the datacenters under its AI labs,
+where the best weapons are stolen from your enemies and every one of them is
+on a timer. It is built from
 scratch in C++20 on SDL3 — no engine, one small codebase.
 
-Raven is in active development. The core game is playable end to end — two
+Raven is in active development. The core game is playable end to end — three
 character classes, three stages, persistent high scores, Windows and Linux
-builds — and the current focus is content: rooms, enemies, art, and music.
+builds — and the current focus is content: rooms, enemies, art, and music,
+beginning with the art of the first area, the forest edge.
 The [Development Log](devlog/2026-02-08-project-setup.md) tracks progress as
 it happens.
 
