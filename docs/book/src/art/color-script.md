@@ -42,7 +42,8 @@ things on screen are the ones that glow.
 - **The arc.** Zelda-like greens and greys on the outskirts, then progressively
   darker and harsher environments. The run should feel like heading into the
   belly of the beast, with the ruins of the former labs growing more imposing
-  the further in the players go (restated 2026-12-01).
+  the further in the players go (restated 2026-12-01). Darker is about
+  atmosphere, not only brightness.
 - **Stone carries over across areas** (2026-12-01). How it changes on the way
   is in [Planning an Area's Palette](area-palettes.md#stone-across-the-run).
 - **Three labs, one level each.** Their look takes inspiration from OpenAI,
@@ -220,9 +221,10 @@ Pigment does today.
    chooses the order of the labs or the route is fixed.
 3. **The blue clash.** Which of the two fixes above to take.
 4. **The bright lab.** Whether one level may break the steady darkening. The
-   owner's direction of 2026-12-01 is that the run gets progressively darker,
-   which the bright lab proposed above would interrupt for one level. It
-   has not been ruled in or out.
+   owner's direction of 2026-12-01 is that the run gets progressively darker
+   in atmosphere, which need not mean in brightness, and that a bright lab
+   like a clean room "might be cool". Leaning yes; not settled. See
+   [Bright and ominous](area-palettes.md#bright-and-ominous).
 5. **What the old setting leaves behind.** The runic glow, the Runic Golem
    character and the four environment moods in the Creative Vision belong to the
    earlier setting. Each needs a replacement or a place in the new one.

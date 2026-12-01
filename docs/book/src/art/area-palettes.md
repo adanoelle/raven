@@ -14,15 +14,18 @@ principles are a starting point and have been tested on one area only.
 
 ## Decided
 
-- **The run gets darker as it goes.** Each area is darker than the one
-  before, as if the players were heading into the belly of the beast.
+- **The run gets darker as it goes**, as if the players were heading into
+  the belly of the beast. Darker means a more ominous atmosphere. It does
+  not have to mean lower brightness: an area can be bright and still be the
+  most threatening place so far.
 - **The ruins of the labs become more imposing.** The further in, the more
   the remains of the former AI labs dominate what is on screen.
 - **Stone carries over across areas.** It is the material that ties the
   world together from the forest edge inward.
 
-How one bright lab level fits with a run that gets steadily darker is an
-open question in the [color script](color-script.md#open-questions).
+The owner is interested in one lab that is bright, something like a clean
+room (2026-12-01). It is not settled, but it fits the first point above: see
+[Bright and ominous](#bright-and-ominous).
 
 ## Plan the Set Before the Palette
 
@@ -33,11 +36,12 @@ Decide these for the area before sampling a single color.
 
 Decide where the area sits between dark and light before choosing any hue.
 The forest edge is high and bright: its grass runs up to the top of the
-lightness range. If each later area sits lower, the run reads as a descent
+lightness range. Most later areas sit lower, so the run reads as a descent
 even in greyscale.
 
 A useful test: turn a screenshot of each area grey and put them in order. The
-order of the run should be visible.
+shape of the run should be visible: a descent, with any bright area standing
+out as a deliberate break.
 
 ### 2. Saturation carries the story
 
@@ -104,8 +108,9 @@ under light. The swatch strip alone misleads.
 
 ## Darker and More Imposing
 
-Getting darker is more than lowering the ambient. These are the means, in
-rough order of strength. They are proposals to try, not decided.
+The aim is atmosphere: each area more ominous than the last. Lowering the
+ambient is one way and not the only one. These are the means, in rough order
+of strength. They are proposals to try, not decided.
 
 - **Lower key, harder contrast.** Early areas are mid-to-light with gentle
   steps. Later areas sit low, with a few bright things against large dark
@@ -121,6 +126,27 @@ rough order of strength. They are proposals to try, not decided.
   area, and the share held by lab material rises.
 - **Saturation only where something glows.** By the end, the only strong
   color on screen is emitted by a machine.
+
+### Bright and ominous
+
+A clean room is threatening in a different way from a dark cellar, and a
+bright lab can use that. What makes brightness ominous:
+
+- **Flat light with no source.** Even, cold light from everywhere, with few
+  cast shadows. Nothing is hidden, and nothing is comfortable.
+- **Almost no color.** White, pale grey and one reserved accent. After the
+  greens of the outskirts, the absence is the shock.
+- **Too clean.** Everything outside is overgrown and broken. A room that is
+  intact and spotless says something is still maintaining it.
+- **Nothing natural.** No plants, no wood, no dirt, no warm light.
+- **Hard edges and repetition.** Identical panels and straight lines, where
+  the outskirts had rubble and growth.
+- **Enemies have nowhere to blend in, and neither do the players.**
+
+Such an area also makes what follows feel darker. It needs care in two
+places: characters and bullets must still read against white, and a bright
+room leaves the lighting little headroom, so its lights would tint more than
+they brighten.
 
 ## Stone Across the Run
 
