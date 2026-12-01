@@ -144,6 +144,58 @@ At 24x24, each character has roughly 6-10 colors:
 | Undersuit / fill | 1      | Dark neutral in armor gaps and joints.    |
 | Exterior outline | 1      | Black. Non-negotiable.                    |
 
+### Skin Tones
+
+Skin is a material like any other. Each human character gets **their own skin
+ramp**, fitted in [Pigment](pigment.md) from reference for that character and
+adjusted by eye. Two swatches are drawn at this size (base and shadow); the ramp
+holds 3-4 so there is a highlight to reach for in portraits and larger art.
+
+Which characters have which skin is a casting decision, made per character.
+Nothing here ranks tones or makes one the default.
+
+**One ramp per character, not one ramp shared by all.** A single ramp running
+from deep to fair, with each character taking a few neighboring swatches, looks
+economical and is wrong for two reasons:
+
+- **Skin varies in hue as well as lightness**, and the two vary independently
+  ([Thong et al. 2023](https://arxiv.org/pdf/2309.05148)). One shared ramp gives
+  every character the same undertone at a given lightness.
+- **Light moves a color along its ramp.** Under the palette lighting in
+  [ADR-0028](../decisions/0028-shader-resolved-palette-lighting.md), a lit color
+  is replaced by a lighter or darker color of the same ramp. Characters take no
+  light today, and whether they should is an open question in that ADR. If they
+  ever do, a shared ramp would draw a character in another character's skin
+  whenever they stood near a fire or in shadow. Separate ramps keep that option
+  open.
+
+**Guidelines for building a skin ramp:**
+
+- **Value does most of the work.** A face is a few pixels. Next to each other,
+  characters are told apart by how light or dark the skin is far more than by
+  its hue. Hue still matters for the shadow swatch, which is where a ramp looks
+  alive or dead.
+- **Keep dark skin saturated.** The common failure is a dark skin ramp that
+  reads grey or ashy. Move its shadow towards deep red or purple and keep the
+  chroma up; do not darken towards black. The darkest skin swatch must stay
+  clearly lighter than the near-black outline, or the face disappears into it.
+- **Keep light skin off white.** Its highlight has to stay darker and warmer
+  than the white panels of the brightest lab.
+- **Stay clear of the reserved colors.** Skin sits near orange, as do firelight
+  and one lab's accent ([World and Color Script](color-script.md)). Skin stays
+  well below those in saturation, so it never reads as something that glows.
+- **Spend colors on it.** A palette built without darker skin in mind will not
+  have the swatches. Shovel Knight held itself to the NES palette and still
+  added colors to it, one of them so the cast could include darker skin
+  ([Yacht Club Games](https://www.yachtclubgames.com/blog/breaking-the-nes/)).
+
+**Checks.** Each skin ramp is looked at against every area's palette, the
+darkest and the brightest above all. The world ends cold and dark, and players
+of other games have complained of dark-skinned characters that nearly vanish in
+dim scenes
+([Kotaku](https://kotaku.com/love-and-deepspace-dark-skinned-lighting-invisible-2000640537)).
+Skin ramps are part of [Palette Verification](#palette-verification).
+
 ### Roster (WIP)
 
 | Character   | Class   | Silhouette        | Signature Color | Status  |
@@ -211,6 +263,9 @@ combination can be checked:
 - [ ] Each character signature reads against every level palette
 - [ ] Each character signature is distinct from every other character
 - [ ] Each character signature is distinct from every enemy accent
+- [ ] Each skin ramp reads against every level palette, darkest and brightest
+- [ ] Each skin ramp's darkest swatch is clearly lighter than the outline
+- [ ] No skin swatch is as saturated as a lab accent or a light's color
 - [ ] Enemy accents are distinct from environmental runic glow
 - [ ] Stolen weapon projectiles are distinguishable from enemy projectiles
 - [ ] All 4-player combinations maintain readability at 480x270
@@ -289,5 +344,9 @@ For rapid experimentation before bringing colors into Aseprite:
 - [Pixel Parmesan — Color Theory for Pixel Artists](https://pixelparmesan.com/blog/color-theory-for-pixel-artists-its-all-relative)
   — deeper theory on color relativity, gamut masking, and why rigid formulas are less
   important than observation and intentionality.
+- [Thong et al. — Beyond Skin Tone: A Multidimensional Measure of Apparent Skin Color](https://arxiv.org/pdf/2309.05148)
+  — why skin color needs hue as well as lightness to describe it.
+- [Yacht Club Games — Breaking the NES](https://www.yachtclubgames.com/blog/breaking-the-nes/)
+  — where Shovel Knight went beyond the NES palette, and why.
 - [Lospec — Hue Shifting Tutorials](https://lospec.com/pixel-art-tutorials/tags/hueshifting)
   — community tutorials on hue shifting techniques.
