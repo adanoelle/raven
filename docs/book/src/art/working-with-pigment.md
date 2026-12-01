@@ -199,6 +199,8 @@ stronger takes each pixel; they are not blended, because a blend would be a
 color outside the palette.
 
 Ramps that light should not act on are named in the same recipe, with `--unlit`.
+The forest edge has one, `Fire`: the flame of a placed fire is drawn after the
+lighting, in its own reds, oranges and yellows, and is not itself lit.
 
 The lighting pass has room for one more colored light per set of tables.
 
