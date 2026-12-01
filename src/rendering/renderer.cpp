@@ -32,6 +32,39 @@ SDL_Texture* create_virtual_target(SDL_Renderer* renderer) {
     return target;
 }
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+/// @brief Create SDL's "gpu" renderer, which the lighting shader needs.
+/// @param window The window to draw to.
+/// @param hardware_only Refuse a software GPU device.
+/// @return The renderer, or null if there is none to be had.
+SDL_Renderer* create_gpu_renderer(SDL_Window* window, bool hardware_only) {
+    SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetStringProperty(props, SDL_PROP_RENDERER_CREATE_NAME_STRING, SDL_GPU_RENDERER);
+    SDL_SetPointerProperty(props, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window);
+    SDL_SetBooleanProperty(props, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN, true);
+    SDL_Renderer* renderer = SDL_CreateRendererWithProperties(props);
+    SDL_DestroyProperties(props);
+    if (!renderer) {
+        spdlog::warn("No gpu renderer ({}); shader lighting is off", SDL_GetError());
+        return nullptr;
+    }
+    SDL_GPUDevice* device = SDL_GetGPURendererDevice(renderer);
+    const char* name = device ? SDL_GetStringProperty(SDL_GetGPUDeviceProperties(device),
+                                                      SDL_PROP_GPU_DEVICE_NAME_STRING, "")
+                              : "";
+    if (hardware_only && raven::is_software_gpu(name)) {
+        // Set SDL_RENDER_DRIVER=gpu to light the game on it all the same
+        spdlog::warn("The only GPU device is a software one ('{}'); shader lighting is off", name);
+        SDL_DestroyRenderer(renderer);
+        return nullptr;
+    }
+    spdlog::info("Shader lighting uses the GPU device '{}'", name);
+    return renderer;
+}
+#endif
+
 } // namespace
 
 namespace raven {
@@ -58,29 +91,61 @@ bool Renderer::init(const std::string& title, int window_scale, bool fullscreen,
     }
 
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
-    // The lighting shader needs SDL's "gpu" renderer. If it cannot be
-    // created, fall through to the default renderer and run unlit.
-    SDL_PropertiesID props = SDL_CreateProperties();
-    SDL_SetStringProperty(props, SDL_PROP_RENDERER_CREATE_NAME_STRING, SDL_GPU_RENDERER);
-    SDL_SetPointerProperty(props, SDL_PROP_RENDERER_CREATE_WINDOW_POINTER, window_);
-    SDL_SetBooleanProperty(props, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN, true);
-    SDL_SetBooleanProperty(props, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN, true);
-    SDL_SetBooleanProperty(props, SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN, true);
-    renderer_ = SDL_CreateRendererWithProperties(props);
-    SDL_DestroyProperties(props);
-    if (!renderer_) {
-        spdlog::warn("No gpu renderer ({}); shader lighting is off", SDL_GetError());
+    // The lighting shader needs SDL's "gpu" renderer. It is used only if
+    // lighting then works on it: otherwise the game runs on the renderer
+    // a build without lighting uses, and looks and performs as that does.
+    const GpuRendererChoice choice = gpu_renderer_choice(SDL_GetHint(SDL_HINT_RENDER_DRIVER));
+    if (choice == GpuRendererChoice::Never) {
+        spdlog::info("Another render driver was asked for; shader lighting is off");
+    } else {
+        renderer_ = create_gpu_renderer(window_, choice == GpuRendererChoice::Try);
     }
 #endif
     if (!renderer_) {
         renderer_ = SDL_CreateRenderer(window_, nullptr);
     }
-
     if (!renderer_) {
         spdlog::error("Failed to create renderer: {}", SDL_GetError());
         return false;
     }
+    if (!create_targets(vsync)) {
+        return false;
+    }
 
+#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+    init_lighting();
+    if (choice == GpuRendererChoice::Try && SDL_GetGPURendererDevice(renderer_) &&
+        !lighting_.ready()) {
+        // Nothing else has made a texture yet, so the renderer can still
+        // be exchanged
+        spdlog::warn("Lighting does not work on the gpu renderer; using the default renderer");
+        lighting_.shutdown();
+        SDL_DestroyTexture(lit_target_);
+        SDL_DestroyTexture(render_target_);
+        lit_target_ = render_target_ = current_target_ = nullptr;
+        SDL_DestroyRenderer(renderer_);
+        renderer_ = SDL_CreateRenderer(window_, nullptr);
+        if (!renderer_) {
+            spdlog::error("Failed to create renderer: {}", SDL_GetError());
+            return false;
+        }
+        if (!create_targets(vsync)) {
+            return false;
+        }
+    }
+#endif
+
+    // Set logical size for proper scaling on window resize
+    SDL_SetRenderLogicalPresentation(renderer_, VIRTUAL_WIDTH, VIRTUAL_HEIGHT,
+                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
+
+    spdlog::info("Renderer initialized: {}x{} virtual, {}x{} window", VIRTUAL_WIDTH, VIRTUAL_HEIGHT,
+                 win_w, win_h);
+
+    return true;
+}
+
+bool Renderer::create_targets(bool vsync) {
     vsync_enabled_ = false;
     if (vsync) {
         if (SDL_SetRenderVSync(renderer_, 1)) {
@@ -93,25 +158,14 @@ bool Renderer::init(const std::string& title, int window_scale, bool fullscreen,
 
     // Set up virtual resolution render target
     render_target_ = create_virtual_target(renderer_);
-
     if (!render_target_) {
         spdlog::error("Failed to create render target: {}", SDL_GetError());
         return false;
     }
-
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
     lit_target_ = create_virtual_target(renderer_);
     current_target_ = render_target_;
-    init_lighting();
 #endif
-
-    // Set logical size for proper scaling on window resize
-    SDL_SetRenderLogicalPresentation(renderer_, VIRTUAL_WIDTH, VIRTUAL_HEIGHT,
-                                     SDL_LOGICAL_PRESENTATION_LETTERBOX);
-
-    spdlog::info("Renderer initialized: {}x{} virtual, {}x{} window", VIRTUAL_WIDTH, VIRTUAL_HEIGHT,
-                 win_w, win_h);
-
     return true;
 }
 

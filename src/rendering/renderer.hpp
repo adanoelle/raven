@@ -150,6 +150,11 @@ class Renderer {
     /// @brief Destroy and recreate the virtual resolution render target.
     void recreate_target();
 
+    /// @brief Set vsync on a new renderer and create the targets it draws into.
+    /// @param vsync Request vsync.
+    /// @return False if the virtual resolution target could not be created.
+    bool create_targets(bool vsync);
+
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
     /// @brief Build the lighting pass and load every set of tables,
     /// releasing any earlier pass first.

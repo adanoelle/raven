@@ -8,6 +8,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <iterator>
 #include <string_view>
 
 namespace raven {
@@ -51,6 +52,53 @@ inline constexpr LightingTableSet LIGHTING_TABLE_SETS[] = {
     const int last =
         static_cast<int>(sizeof(LIGHTING_TABLE_SETS) / sizeof(LIGHTING_TABLE_SETS[0])) - 1;
     return value ? std::clamp(SDL_atoi(value), 0, last) : 0;
+}
+
+/// @brief What the user's choice of SDL render driver means for lighting.
+enum class GpuRendererChoice {
+    Try,    ///< No choice made: use the gpu renderer if lighting works well on it.
+    Insist, ///< The gpu renderer was asked for by name: use it whatever it runs on.
+    Never,  ///< Another renderer was asked for: leave lighting off.
+};
+
+/// @brief Read the user's choice of render driver.
+/// @param hint The value of SDL_HINT_RENDER_DRIVER (the environment
+///        variable SDL_RENDER_DRIVER): a comma-separated list, or null.
+/// @return Whether lighting may, must or must not use the gpu renderer.
+[[nodiscard]] inline GpuRendererChoice gpu_renderer_choice(const char* hint) {
+    if (!hint || !*hint) {
+        return GpuRendererChoice::Try;
+    }
+    std::string_view rest{hint};
+    while (true) {
+        const size_t comma = rest.find(',');
+        if (rest.substr(0, comma) == "gpu") {
+            return GpuRendererChoice::Insist;
+        }
+        if (comma == std::string_view::npos) {
+            return GpuRendererChoice::Never;
+        }
+        rest.remove_prefix(comma + 1);
+    }
+}
+
+/// @brief Whether a GPU device is a software one, by its name.
+///
+/// SDL's gpu renderer accepts a software Vulkan or Direct3D device, which
+/// draws the whole game on the CPU: far slower than the ordinary renderer
+/// on the same machine's graphics hardware.
+/// @param device_name The device's name, as SDL_PROP_GPU_DEVICE_NAME_STRING gives it.
+/// @return True for Mesa's llvmpipe and lavapipe, SwiftShader and Microsoft's WARP.
+[[nodiscard]] inline bool is_software_gpu(std::string_view device_name) {
+    constexpr std::string_view SOFTWARE_NAMES[] = {"llvmpipe", "lavapipe", "swiftshader",
+                                                   "basic render", "software"};
+    const auto contains = [device_name](std::string_view word) {
+        const auto found = std::search(
+            device_name.begin(), device_name.end(), word.begin(), word.end(),
+            [](char a, char b) { return SDL_tolower(static_cast<unsigned char>(a)) == b; });
+        return found != device_name.end();
+    };
+    return std::any_of(std::begin(SOFTWARE_NAMES), std::end(SOFTWARE_NAMES), contains);
 }
 
 /// @brief Tunable values for the shader lighting (ADR-0028).

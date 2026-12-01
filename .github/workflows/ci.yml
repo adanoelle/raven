@@ -215,6 +215,9 @@ jobs:
         env:
           LD_LIBRARY_PATH: ${{ env.SDL_PREFIX }}/lib
           SDL_AUDIODRIVER: dummy
+          # The game leaves lighting off on a software GPU unless the gpu
+          # renderer is asked for by name
+          SDL_RENDER_DRIVER: gpu
 
       - name: Keep the lit frame
         if: matrix.lighting == 'ON' && always()

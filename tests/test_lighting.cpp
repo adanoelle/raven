@@ -154,6 +154,27 @@ TEST_CASE("Tables the shader would read outside of are refused", "[lighting]") {
     }
 }
 
+TEST_CASE("The render driver the user asks for decides whether lighting may run", "[lighting]") {
+    CHECK(gpu_renderer_choice(nullptr) == GpuRendererChoice::Try);
+    CHECK(gpu_renderer_choice("") == GpuRendererChoice::Try);
+    CHECK(gpu_renderer_choice("gpu") == GpuRendererChoice::Insist);
+    CHECK(gpu_renderer_choice("vulkan,gpu,opengl") == GpuRendererChoice::Insist);
+    CHECK(gpu_renderer_choice("opengl") == GpuRendererChoice::Never);
+    CHECK(gpu_renderer_choice("direct3d11,opengl") == GpuRendererChoice::Never);
+    CHECK(gpu_renderer_choice("gpux") == GpuRendererChoice::Never);
+}
+
+TEST_CASE("Software GPU devices are known by name", "[lighting]") {
+    CHECK(is_software_gpu("llvmpipe (LLVM 19.1.7, 256 bits)"));
+    CHECK(is_software_gpu("Lavapipe"));
+    CHECK(is_software_gpu("SwiftShader Device (Subzero)"));
+    CHECK(is_software_gpu("Microsoft Basic Render Driver"));
+    CHECK_FALSE(is_software_gpu("NVIDIA GeForce RTX 3060"));
+    CHECK_FALSE(is_software_gpu("AMD Radeon RX 6600 (RADV NAVI23)"));
+    CHECK_FALSE(is_software_gpu("Intel(R) UHD Graphics 620"));
+    CHECK_FALSE(is_software_gpu(""));
+}
+
 TEST_CASE("A level's lighting name finds its table set", "[lighting]") {
     CHECK(table_set_named("whole-game") == 0);
     CHECK(table_set_named("forest-edge") == 1);
