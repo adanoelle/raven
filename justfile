@@ -22,7 +22,7 @@ release:
 run: build
     ./build/bin/raven
 
-# Build and run with the shader lighting prototype (ADR-0028). F1 opens its controls.
+# Build and run with shader lighting (ADR-0028) and its development tools. F1 opens its controls.
 run-lit:
     cmake -B build-lit -G Ninja -DCMAKE_BUILD_TYPE=Debug -DRAVEN_ENABLE_SHADER_LIGHTING=ON -DRAVEN_ENABLE_TESTS=OFF
     cmake --build build-lit -j$(nproc)
@@ -31,7 +31,7 @@ run-lit:
 # Time the shader lighting prototype on this machine (Release build).
 # Prints a table and writes lighting-benchmark.csv.
 bench-lit:
-    cmake -B build-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAVEN_ENABLE_SHADER_LIGHTING=ON -DRAVEN_ENABLE_TESTS=OFF
+    cmake -B build-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAVEN_ENABLE_SHADER_LIGHTING=ON -DRAVEN_ENABLE_LIGHTING_TOOLS=ON -DRAVEN_ENABLE_TESTS=OFF
     cmake --build build-bench -j$(nproc)
     ./build-bench/bin/raven --bench-lighting lighting-benchmark.csv
 
@@ -187,7 +187,7 @@ shaders-check: shaders
 # Check the shader lighting works on this machine's GPU driver.
 # Saves the lit frame as lighting-check.png.
 check-lit:
-    cmake -B build-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAVEN_ENABLE_SHADER_LIGHTING=ON -DRAVEN_ENABLE_TESTS=OFF
+    cmake -B build-bench -G Ninja -DCMAKE_BUILD_TYPE=Release -DRAVEN_ENABLE_SHADER_LIGHTING=ON -DRAVEN_ENABLE_LIGHTING_TOOLS=ON -DRAVEN_ENABLE_TESTS=OFF
     cmake --build build-bench -j$(nproc)
     ./build-bench/bin/raven --check-lighting lighting-check.png
 

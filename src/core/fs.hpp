@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -25,5 +26,11 @@ namespace raven::fs {
 /// @param data Bytes to write.
 /// @return True if the file was written and moved into place.
 [[nodiscard]] bool write_text(const std::string& path, std::string_view data);
+
+/// @brief When a file was last written.
+/// @param path Path to the file.
+/// @return The time in nanoseconds since the Unix epoch, as SDL counts
+///         it, or 0 if there is no such file.
+[[nodiscard]] std::int64_t modified_time(const std::string& path);
 
 } // namespace raven::fs

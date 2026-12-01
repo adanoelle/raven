@@ -71,7 +71,7 @@ class Tilemap {
     /// @return True on success.
     bool load(SDL_Renderer* renderer, const std::string& ldtk_path, const std::string& level_name);
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
     /// @brief Draw one picture in place of the level's tiles.
     ///
     /// For looking at a painted mockup of an area under the game's lighting
@@ -127,7 +127,8 @@ class Tilemap {
 
     /// @brief Read one of the level's own custom fields, set on the level in LDtk.
     ///
-    /// Only the fields in LEVEL_FIELDS are read; Int fields come as text.
+    /// Only LIGHTING_FIELD and AMBIENT_FIELD are read; Int fields come as text.
+    /// A field of another type than the game expects is reported and left out.
     /// @param field The field's identifier in LDtk.
     /// @return The value, or nullptr if the level has no such field or it is null.
     [[nodiscard]] const std::string* level_field(const std::string& field) const;

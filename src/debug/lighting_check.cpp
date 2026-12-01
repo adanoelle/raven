@@ -1,4 +1,4 @@
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 
 #include "debug/lighting_check.hpp"
 
@@ -113,7 +113,8 @@ namespace raven {
 
 int run_lighting_check(Renderer& renderer, const std::string& png_path) {
     std::printf("\nLighting check: renderer '%s'\n", SDL_GetRendererName(renderer.sdl_renderer()));
-    if (!renderer.lighting_ready()) {
+    const LightingSettings settings; // as the game starts
+    if (!renderer.lighting_ready(settings.table_set)) {
         spdlog::error("Lighting check: the lighting pass is not available");
         return 1;
     }
@@ -123,7 +124,6 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path) {
         return 1;
     }
 
-    const LightingSettings settings; // as the game starts
     const std::vector<Light> none;
     const std::vector<Light> lights = {
         {PLAIN_X, LIGHT_Y, RADIUS, 48, LightTint::None},
@@ -231,7 +231,7 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path) {
     // must leave red-over-blue higher than the plain light does.
     const int buffer_warm_blue = warm_buffer.surface ? warm_buffer.pixel(px, y)[2] : -1;
     ok &= expect(buffer_warm_blue >= 44, "a warm light is marked as warm in the light buffer");
-    if (renderer.lighting_has_warm()) {
+    if (renderer.lighting_has_warm(settings.table_set)) {
         const Region warm_after = warm.sum(px, y, NEAR);
         const long warm_red = warm_after.red - warm_after.blue;
         const long plain_red = plain_after.red - plain_after.blue;
@@ -269,4 +269,4 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path) {
 
 } // namespace raven
 
-#endif // RAVEN_ENABLE_SHADER_LIGHTING
+#endif // RAVEN_ENABLE_LIGHTING_TOOLS

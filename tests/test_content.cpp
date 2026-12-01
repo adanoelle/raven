@@ -10,6 +10,8 @@
 #include "ecs/systems/wave_system.hpp"
 #include "patterns/pattern_library.hpp"
 #include "rendering/animation_library.hpp"
+#include "rendering/lighting.hpp"
+#include "rendering/lighting_tables.hpp"
 #include "rendering/sheet_ids.hpp"
 #include "rendering/tilemap.hpp"
 
@@ -22,6 +24,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
 #include <map>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -597,4 +600,110 @@ TEST_CASE("spawn_index follows the spawn points' index field when they have one"
     });
     const auto spawns = indexed.find_all_spawns("EnemySpawn");
     CHECK(spawn_position(indexed) == std::pair{spawns[3]->x, spawns[3]->y});
+}
+
+TEST_CASE("A level field of the wrong type is left out, and the level still loads", "[tilemap]") {
+    SoftwareRenderer sw;
+    REQUIRE(sw.renderer);
+
+    /// Set one of Test_Room's own fields, as LDtk would write it.
+    const auto set_field = [](nlohmann::json& project, const std::string& name,
+                              const std::string& type, const nlohmann::json& value) {
+        for (auto& def : project.at("defs").at("levelFields")) {
+            if (def.at("identifier") == name) {
+                def["__type"] = type;
+                def["type"] = "F_" + type;
+            }
+        }
+        for (auto& level : project.at("levels")) {
+            for (auto& field : level.at("fieldInstances")) {
+                if (field.at("__identifier") == name) {
+                    field["__type"] = type;
+                    if (level.at("identifier") == "Test_Room") {
+                        field["__value"] = value;
+                    }
+                }
+            }
+        }
+    };
+
+    // As the game expects them: both are read, the Int as text
+    const Tilemap right = load_modified_test_room(sw.renderer, [&](nlohmann::json& project) {
+        set_field(project, Tilemap::LIGHTING_FIELD, "String", "forest-edge");
+        set_field(project, Tilemap::AMBIENT_FIELD, "Int", -6);
+    });
+    REQUIRE(right.level_field(Tilemap::LIGHTING_FIELD));
+    CHECK(*right.level_field(Tilemap::LIGHTING_FIELD) == "forest-edge");
+    REQUIRE(right.level_field(Tilemap::AMBIENT_FIELD));
+    CHECK(*right.level_field(Tilemap::AMBIENT_FIELD) == "-6");
+
+    // The ambient light defined as a Float: left out, the other still read
+    const Tilemap wrong = load_modified_test_room(sw.renderer, [&](nlohmann::json& project) {
+        set_field(project, Tilemap::LIGHTING_FIELD, "String", "forest-edge");
+        set_field(project, Tilemap::AMBIENT_FIELD, "Float", -6.5);
+    });
+    CHECK(wrong.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+    REQUIRE(wrong.level_field(Tilemap::LIGHTING_FIELD));
+
+    // A project that defines neither field loads as before
+    const Tilemap none = load_modified_test_room(sw.renderer, [](nlohmann::json& project) {
+        project.at("defs").at("levelFields") = nlohmann::json::array();
+        for (auto& level : project.at("levels")) {
+            level.at("fieldInstances") = nlohmann::json::array();
+        }
+    });
+    CHECK(none.level_field(Tilemap::LIGHTING_FIELD) == nullptr);
+    CHECK(none.level_field(Tilemap::AMBIENT_FIELD) == nullptr);
+}
+
+// ── Lighting tables ─────────────────────────────────────────────────
+
+TEST_CASE("Every set of lighting tables can be lit with", "[content][lighting]") {
+    /// Load a table as the lighting pass does.
+    const auto load = [](const std::string& relative) {
+        SDL_Surface* loaded = IMG_Load((SOURCE_DIR + relative).c_str());
+        SDL_Surface* rgba = loaded ? SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        SDL_DestroySurface(loaded);
+        return rgba;
+    };
+    for (const LightingTableSet& set : LIGHTING_TABLE_SETS) {
+        INFO("table set: " << set.id);
+        const std::string directory = set.directory;
+        SDL_Surface* ramps = load(directory + "/ramps.png");
+        SDL_Surface* reverse = load(directory + "/reverse.png");
+        REQUIRE(ramps);
+        REQUIRE(reverse);
+        CHECK(source_file_exists(directory + "/table.json") == set.described);
+        std::optional<std::string> description;
+        if (set.described) {
+            description = fs::read_text(SOURCE_DIR + directory + "/table.json");
+            REQUIRE(description);
+        }
+        std::string error;
+        const auto layout =
+            read_table_layout(ramps, reverse, description ? &*description : nullptr, error);
+        INFO("refused because: " << error);
+        CHECK(layout);
+        // Enemy fire is cool light everywhere, so every set must tint it
+        if (layout) {
+            CHECK(layout->cool_layer > 0);
+        }
+        SDL_DestroySurface(ramps);
+        SDL_DestroySurface(reverse);
+    }
+}
+
+TEST_CASE("Every level's lighting is a set of tables the game has", "[content][lighting]") {
+    const auto project = read_json("assets/maps/raven.ldtk");
+    for (const auto& level : project.at("levels")) {
+        for (const auto& field : level.at("fieldInstances")) {
+            if (field.at("__identifier") != Tilemap::LIGHTING_FIELD ||
+                field.at("__value").is_null()) {
+                continue;
+            }
+            INFO("level: " << level.at("identifier").get<std::string>());
+            REQUIRE(field.at("__value").is_string());
+            CHECK(table_set_named(field.at("__value").get<std::string>()) >= 0);
+        }
+    }
 }

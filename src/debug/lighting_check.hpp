@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 
 #include <string>
 
@@ -29,4 +29,4 @@ int run_lighting_check(Renderer& renderer, const std::string& png_path);
 
 } // namespace raven
 
-#endif // RAVEN_ENABLE_SHADER_LIGHTING
+#endif // RAVEN_ENABLE_LIGHTING_TOOLS

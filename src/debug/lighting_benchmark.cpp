@@ -1,4 +1,4 @@
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 
 #include "debug/lighting_benchmark.hpp"
 
@@ -113,7 +113,7 @@ Timing run(raven::Renderer& renderer, const raven::Tilemap& room, const Case& c,
 namespace raven {
 
 int run_lighting_benchmark(Renderer& renderer, const std::string& csv_path) {
-    if (!renderer.lighting_ready()) {
+    if (!renderer.lighting_ready(LightingSettings{}.table_set)) {
         spdlog::error("Benchmark: the lighting pass is not available");
         return 1;
     }
@@ -170,4 +170,4 @@ int run_lighting_benchmark(Renderer& renderer, const std::string& csv_path) {
 
 } // namespace raven
 
-#endif // RAVEN_ENABLE_SHADER_LIGHTING
+#endif // RAVEN_ENABLE_LIGHTING_TOOLS

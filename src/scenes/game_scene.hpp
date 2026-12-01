@@ -8,6 +8,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -63,9 +64,11 @@ class GameScene : public Scene {
     /// @brief Gather this frame's lights and light the world drawn so far.
     /// @param game The game, for the registry and the renderer.
     /// @param alpha Interpolation factor, as passed to the sprite renderer.
-    void apply_lighting(Game& game, float alpha);
+    /// @return True if the world is now lit.
+    bool apply_lighting(Game& game, float alpha);
 
-    /// @brief Draw a stand-in flame at each fire placed in the room.
+    /// @brief Draw a stand-in flame at each fire placed in the room. Only
+    /// for a lit room: unlit, a fire is not drawn at all.
     /// @param game The game, for the renderer.
     void draw_fires(Game& game);
 #endif
@@ -76,17 +79,12 @@ class GameScene : public Scene {
     EnemyLibrary enemy_lib_;     ///< Enemy definitions that stages place by name.
     StageLoader stage_loader_;   ///< Loaded stage definitions.
     int current_stage_ = 0;      ///< Index of the current stage being played.
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
-    /// Seconds of simulated time, for lights that move. It advances in
-    /// update(), so lights hold still while the game is paused and repeat
-    /// under replay.
-    float light_time_ = 0.f;
-    std::string mockup_path_;       ///< A picture shown in place of a room's tiles; empty for none.
-    std::string mockup_room_;       ///< The room it is shown in.
-    SDL_Time mockup_time_ = 0;      ///< When the picture shown was written.
-    int mockup_watch_ = 0;          ///< Steps since the picture's file was last looked at.
-    bool showing_mockup_ = false;   ///< Whether the current room shows the picture.
-    std::vector<SDL_FPoint> fires_; ///< Where the room's fires are; set in enter_room().
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
+    std::string mockup_path_;      ///< A picture shown in place of a room's tiles; empty for none.
+    std::string mockup_room_;      ///< The room it is shown in.
+    std::int64_t mockup_time_ = 0; ///< When the picture shown was written.
+    int mockup_watch_ = 0;         ///< Steps since the picture's file was last looked at.
+    bool showing_mockup_ = false;  ///< Whether the current room shows the picture.
 #endif
 };
 

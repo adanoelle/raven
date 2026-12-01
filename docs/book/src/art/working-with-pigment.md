@@ -76,7 +76,10 @@ game: tiles are read when a room loads. Changing only the light, or what lies
 between and beyond the swatches, needs neither.
 
 To start in another room, set `RAVEN_START_ROOM` to a level's name in
-`assets/maps/raven.ldtk`. The first stage's enemies appear there.
+`assets/maps/raven.ldtk`. The first stage's enemies appear there. This, the
+mockup and the tables being read again as they change are development tools:
+they are built in only with `RAVEN_ENABLE_LIGHTING_TOOLS`, which is on for the
+debug builds these recipes make and off for a release build.
 
 ## Drawing an area's tiles
 

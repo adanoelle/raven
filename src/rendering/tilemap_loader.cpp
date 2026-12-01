@@ -11,6 +11,7 @@
 #include <ranges>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 namespace raven {
@@ -74,6 +75,27 @@ void read_field(const ldtk::Entity& entity, const ldtk::FieldDef& def, SpawnPoin
     }
 }
 
+/// @brief Read one optional field of a level into `fields`, as text.
+///
+/// The loader cannot say whether a field exists: asking for one the
+/// project does not define throws, as does asking for one of another
+/// type. Only the first is expected, so only the second is reported.
+template <typename T, typename ToText>
+void read_level_field(const ldtk::Level& level, const char* name, const std::string& level_name,
+                      std::unordered_map<std::string, std::string>& fields, ToText to_text) {
+    try {
+        if (const auto& field = level.getField<T>(name); !field.is_null()) {
+            fields[name] = to_text(field.value());
+        }
+    } catch (const std::exception& e) {
+        if (std::string_view{e.what()}.find("does not exist") == std::string_view::npos) {
+            spdlog::warn("LDtk level '{}': field '{}' could not be read, so the level gets the "
+                         "default ({})",
+                         level_name, name, e.what());
+        }
+    }
+}
+
 } // anonymous namespace
 
 bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
@@ -105,21 +127,12 @@ bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
     width_px_ = level->size.x;
     height_px_ = level->size.y;
 
-    // The level's own fields. The loader cannot list them, so each is asked
-    // for by name; asking for one the project does not define throws.
+    // The level's own fields
     level_fields_.clear();
-    try {
-        if (const auto& field = level->getField<std::string>(LIGHTING_FIELD); !field.is_null()) {
-            level_fields_[LIGHTING_FIELD] = field.value();
-        }
-    } catch (const std::exception&) { // NOLINT(bugprone-empty-catch): the field is optional
-    }
-    try {
-        if (const auto& field = level->getField<int>(AMBIENT_FIELD); !field.is_null()) {
-            level_fields_[AMBIENT_FIELD] = std::to_string(field.value());
-        }
-    } catch (const std::exception&) { // NOLINT(bugprone-empty-catch): the field is optional
-    }
+    read_level_field<std::string>(*level, LIGHTING_FIELD, level_name, level_fields_,
+                                  [](const std::string& value) { return value; });
+    read_level_field<int>(*level, AMBIENT_FIELD, level_name, level_fields_,
+                          [](int value) { return std::to_string(value); });
 
     // Resolve base directory from ldtk_path (no std::filesystem)
     std::string base_dir;
@@ -264,7 +277,7 @@ bool Tilemap::load(SDL_Renderer* renderer, const std::string& ldtk_path,
     return true;
 }
 
-#ifdef RAVEN_ENABLE_SHADER_LIGHTING
+#ifdef RAVEN_ENABLE_LIGHTING_TOOLS
 bool Tilemap::show_picture(SDL_Renderer* renderer, const std::string& picture_path) {
     SDL_Surface* surface = IMG_Load(picture_path.c_str());
     if (!surface) {
