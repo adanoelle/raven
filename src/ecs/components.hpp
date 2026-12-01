@@ -437,6 +437,13 @@ struct ExplosionVfx {};
 
 // ── Room / Wave ────────────────────────────────────────────────
 
+/// @brief A fire placed in a room ("Fire" entities in LDtk).
+///
+/// Gives warm light where the room is lit. Needs a Transform2D.
+struct Fire {
+    float phase = 0.f; ///< Offsets this fire's flicker from the others', in radians.
+};
+
 /// @brief Exit entity that transports the player to another room.
 struct Exit {
     std::string target_level; ///< LDtk level name to load.

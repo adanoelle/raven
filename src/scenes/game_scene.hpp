@@ -77,16 +77,11 @@ class GameScene : public Scene {
     StageLoader stage_loader_;   ///< Loaded stage definitions.
     int current_stage_ = 0;      ///< Index of the current stage being played.
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
-    /// Seconds of simulated time, for lights that move. It advances in
-    /// update(), so lights hold still while the game is paused and repeat
-    /// under replay.
-    float light_time_ = 0.f;
-    std::string mockup_path_;       ///< A picture shown in place of a room's tiles; empty for none.
-    std::string mockup_room_;       ///< The room it is shown in.
-    SDL_Time mockup_time_ = 0;      ///< When the picture shown was written.
-    int mockup_watch_ = 0;          ///< Steps since the picture's file was last looked at.
-    bool showing_mockup_ = false;   ///< Whether the current room shows the picture.
-    std::vector<SDL_FPoint> fires_; ///< Where the room's fires are; set in enter_room().
+    std::string mockup_path_;     ///< A picture shown in place of a room's tiles; empty for none.
+    std::string mockup_room_;     ///< The room it is shown in.
+    SDL_Time mockup_time_ = 0;    ///< When the picture shown was written.
+    int mockup_watch_ = 0;        ///< Steps since the picture's file was last looked at.
+    bool showing_mockup_ = false; ///< Whether the current room shows the picture.
 #endif
 };
 

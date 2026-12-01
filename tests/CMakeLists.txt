@@ -23,6 +23,7 @@ add_executable(raven_tests
     test_content.cpp
     test_animation.cpp
     test_enemies.cpp
+    test_lighting.cpp
 
     # Source files needed by integration tests
     ${CMAKE_SOURCE_DIR}/src/core/fs.cpp
@@ -50,6 +51,7 @@ add_executable(raven_tests
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/melee_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/dash_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/input_system.cpp
+    ${CMAKE_SOURCE_DIR}/src/ecs/systems/light_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/movement_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/wave_system.cpp
     ${CMAKE_SOURCE_DIR}/src/ecs/systems/ground_slam_system.cpp

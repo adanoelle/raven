@@ -17,6 +17,7 @@
 #include "ecs/systems/ground_slam_system.hpp"
 #include "ecs/systems/hud_system.hpp"
 #include "ecs/systems/input_system.hpp"
+#include "ecs/systems/light_system.hpp"
 #include "ecs/systems/melee_system.hpp"
 #include "ecs/systems/movement_system.hpp"
 #include "ecs/systems/pickup_system.hpp"
@@ -26,6 +27,7 @@
 #include "ecs/systems/tilemap_render_system.hpp"
 #include "ecs/systems/wave_system.hpp"
 #include "rendering/animation_library.hpp"
+#include "rendering/lighting.hpp"
 #include "rendering/sheet_ids.hpp"
 #include "scenes/game_over_scene.hpp"
 #include "scenes/pause_scene.hpp"
@@ -206,9 +208,17 @@ void GameScene::enter_room(Game& game, const std::string& level) {
         mockup_time_ = picture_time(mockup_path_);
         tilemap_.show_picture(game.renderer().sdl_renderer(), mockup_path_);
     }
-    fires_.clear();
-    for (const auto* fire : tilemap_.find_all_spawns("Fire")) {
-        fires_.push_back({fire->x, fire->y});
+    // Fires are entities of the room: cleared with it, and out of step
+    // with each other by where they come in the level.
+    {
+        auto& reg = game.registry();
+        float phase = 0.f;
+        for (const auto* placed : tilemap_.find_all_spawns("Fire")) {
+            const auto fire = reg.create();
+            reg.emplace<Transform2D>(fire, placed->x, placed->y);
+            reg.emplace<Fire>(fire, phase);
+            phase += 2.4f;
+        }
     }
 #endif
 
@@ -286,7 +296,10 @@ void GameScene::update(Game& game, float dt) {
     auto& reg = game.registry();
     const auto& input = game.input().state();
 #ifdef RAVEN_ENABLE_SHADER_LIGHTING
-    light_time_ = std::fmod(light_time_ + dt, 3600.f);
+    {
+        auto& clock = reg.ctx().emplace<LightClock>();
+        clock.seconds = std::fmod(clock.seconds + dt, 3600.f);
+    }
     // Show the mockup again when its file is written, so saving in the
     // paint program changes the room.
     if (showing_mockup_ && ++mockup_watch_ >= MOCKUP_WATCH_STEPS) {
@@ -439,61 +452,7 @@ void GameScene::apply_lighting(Game& game, float alpha) {
 
     // Persistent scratch buffer, as the sprite renderer keeps.
     auto& lights = reg.ctx().emplace<std::vector<Light>>();
-    lights.clear();
-    auto light_at = [&](entt::entity entity, const Transform2D& tf, int radius, int level) {
-        float x = tf.x;
-        float y = tf.y;
-        if (const auto* prev = reg.try_get<PreviousTransform>(entity)) {
-            x = prev->x + (tf.x - prev->x) * alpha;
-            y = prev->y + (tf.y - prev->y) * alpha;
-        }
-        return Light{x, y, static_cast<float>(radius), level, LightTint::None};
-    };
-
-    // Fires placed in the room ("Fire" entities in LDtk). The light swells
-    // and sinks slowly and sways a little, as two slow waves of different
-    // length so it does not visibly repeat; each fire is out of step with
-    // the others.
-    const float seconds = light_time_;
-    for (size_t i = 0; i < fires_.size(); ++i) {
-        if (settings.fire_level <= 0) {
-            break;
-        }
-        const float phase = static_cast<float>(i) * 2.4f;
-        const float breath = 0.6f * std::sin(seconds * 1.9f + phase) +
-                             0.4f * std::sin(seconds * 3.1f + phase * 1.7f);
-        const float sway = std::sin(seconds * 1.3f + phase * 0.6f);
-        const auto flicker = static_cast<float>(settings.fire_flicker);
-        lights.push_back({fires_[i].x + 1.5f * sway, fires_[i].y + 0.8f * breath,
-                          static_cast<float>(settings.fire_radius) + 0.5f * flicker * breath,
-                          settings.fire_level + static_cast<int>(std::lround(flicker * breath)),
-                          LightTint::Warm});
-    }
-
-    for (auto [entity, player, tf] : reg.view<Player, Transform2D>().each()) {
-        if (settings.player_zones > 0) {
-            lights.push_back(
-                light_at(entity, tf, settings.player_radius, settings.player_zones * 16));
-        }
-    }
-    const auto crackle_beat = static_cast<Uint64>(light_time_ * 12.f);
-    for (auto [entity, bullet, tf] : reg.view<Bullet, Transform2D>().each()) {
-        if (settings.bullet_level <= 0) {
-            break;
-        }
-        // Each bullet's light jumps between strengths about twelve times a
-        // second, on its own rhythm: a crackle, like a spark
-        const Uint64 h = (crackle_beat + static_cast<Uint64>(entt::to_integral(entity)) * 7919u) *
-                         0x9E3779B97F4A7C15ull;
-        const int jump = static_cast<int>((h >> 58) % 5) - 2; // -2..2
-        Light light = light_at(entity, tf, settings.bullet_radius,
-                               settings.bullet_level + jump * settings.bullet_crackle / 2);
-        // Enemy fire is electric: its light is the cool one
-        if (bullet.owner == Bullet::Owner::Enemy) {
-            light.tint = LightTint::Cool;
-        }
-        lights.push_back(light);
-    }
+    systems::gather_lights(reg, settings, reg.ctx().emplace<LightClock>().seconds, alpha, lights);
     game.renderer().apply_lighting(settings, lights);
 }
 
@@ -501,9 +460,9 @@ void GameScene::draw_fires(Game& game) {
     // A stand-in flame until there is art for one. Drawn after the
     // lighting pass, so it is not lit itself.
     auto* r = game.renderer().sdl_renderer();
-    for (const SDL_FPoint& fire : fires_) {
-        const float x = std::floor(fire.x);
-        const float y = std::floor(fire.y);
+    for (auto [entity, fire, tf] : game.registry().view<Fire, Transform2D>().each()) {
+        const float x = std::floor(tf.x);
+        const float y = std::floor(tf.y);
         SDL_SetRenderDrawColor(r, 58, 40, 44, 255);
         const SDL_FRect bowl{x - 3.f, y + 1.f, 6.f, 3.f};
         SDL_RenderFillRect(r, &bowl);

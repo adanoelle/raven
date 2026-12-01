@@ -75,6 +75,7 @@ add_executable(raven
     src/ecs/systems/render_system.cpp
     src/ecs/systems/collision_system.cpp
     src/ecs/systems/input_system.cpp
+    src/ecs/systems/light_system.cpp
     src/ecs/systems/cleanup_system.cpp
     src/ecs/systems/damage_system.cpp
     src/ecs/systems/animation_system.cpp
